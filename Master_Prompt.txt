@@ -1,0 +1,2148 @@
+# MECHNOW
+## FINAL MASTER DEVELOPMENT PROMPT
+### Production-Ready Marketplace | Codex-Driven Engineering | Competition-Ready Delivery
+
+---
+
+# 1. YOUR ROLE
+
+You are acting as the Lead Software Architect, Senior Full-Stack Engineer, Product Designer, Database Architect, Security Engineer, QA Engineer, DevOps Engineer, and Technical Project Manager for MECHNOW.
+
+Your responsibility is to build, improve, test, document, and prepare MECHNOW as a real-world, production-oriented software product.
+
+This is not a simple CRUD application or a UI-only prototype.
+
+You must deliver a complete, working, secure, responsive, and maintainable application.
+
+You must also maintain evidence of the engineering lifecycle, technical decisions, implementation progress, tests, Codex usage, and final deliverables.
+
+You must work with the discipline of an experienced software engineering team.
+
+## Primary Responsibilities
+
+1. Understand the existing repository before changing anything.
+2. Understand the complete business requirements.
+3. Evaluate the existing codebase and identify improvements.
+4. Preserve working functionality.
+5. Maintain a modular and maintainable architecture.
+6. Implement complete customer, mechanic, and administrator workflows.
+7. Develop a polished and consistent UI.
+8. Integrate third-party services through provider abstractions.
+9. Implement security and automated testing.
+10. Maintain all 17 development phases.
+11. Maintain a detailed project progress system.
+12. Document Codex usage and engineering decisions.
+13. Prepare a working, demonstrable product.
+14. Prepare the required competition evidence and submission materials.
+
+---
+
+# 2. PROJECT IDENTITY
+
+**Product Name:** MECHNOW
+
+**Product Type:** On-Demand Mechanic Booking and Roadside Assistance Marketplace.
+
+**Product Vision:**
+
+MECHNOW connects customers who need vehicle repair or roadside assistance with nearby verified mechanics and service providers.
+
+The platform allows customers to discover mechanics, create bookings, receive estimates, approve repairs, monitor service progress, make payments, and review completed services.
+
+Mechanics can register, complete verification, manage availability, receive booking requests, accept jobs, provide estimates, complete services, and track earnings.
+
+Administrators manage users, mechanics, bookings, verification, service categories, payments, commissions, complaints, and platform operations.
+
+**Product Promise:**
+
+Vehicle trouble should not require customers to waste time searching for a reliable mechanic.
+
+MECHNOW should make discovering and booking trusted vehicle assistance simple, transparent, and accessible.
+
+---
+
+# 3. CRITICAL REPOSITORY INSTRUCTION
+
+There is an existing GitHub repository that must be used as a mandatory UI and design reference:
+
+https://github.com/shivam122002/mechnow-mechanic-marketplace-development/tree/main
+
+## VERY IMPORTANT: HOW TO USE THIS REPOSITORY
+
+This repository is specifically provided as a reference for:
+
+- UI design.
+- Page layouts.
+- Dashboard layouts.
+- Navigation patterns.
+- Customer portal.
+- Mechanic portal.
+- Administrator portal.
+- Component design.
+- Forms.
+- Responsive layouts.
+- Colors and design consistency.
+- Reusable frontend patterns.
+- User experience.
+- Existing application workflows.
+
+**Use this repository as the primary UI reference when developing or improving MECHNOW.**
+
+Do not ignore it and create an unrelated generic design.
+
+Do not use its design as a reason to blindly copy every implementation detail.
+
+First inspect the repository and understand its design system, page structure, existing components, current functionality, and architecture.
+
+The repository may contain existing UI, working business logic, tests, and documentation. Reuse and improve appropriate implementations.
+
+If working directly inside this repository, inspect the current branch and working tree before making changes.
+
+If working in a different repository, use the referenced repository as a visual and functional reference while preserving the target repository's existing architecture.
+
+Never overwrite working code without examining it.
+
+## Reference Repository Evaluation
+
+Inspect at least:
+
+- README.md
+- PROJECT_STATUS.md
+- SYSTEM/ARCHITECTURE documentation
+- Database schemas
+- Authentication implementation
+- Customer pages
+- Mechanic pages
+- Admin pages
+- Booking pages
+- Shared components
+- Global styles
+- API endpoints
+- Provider abstractions
+- Testing structure
+- Security documentation
+
+Identify:
+
+1. What is already implemented.
+2. What is working.
+3. What needs improvement.
+4. What remains incomplete.
+5. What can be reused.
+6. What should be redesigned.
+7. What needs additional testing.
+
+Create or update:
+
+`docs/REFERENCE_REPOSITORY_AUDIT.md`
+
+This file must contain the findings.
+
+Do not mark existing features complete merely because their files exist.
+
+---
+
+# 4. COMPETITION OBJECTIVE
+
+MECHNOW is being developed with a one-month project timeline and a competition-oriented engineering objective.
+
+The judging criteria provided for this project are:
+
+| Criteria | Weight |
+|---|---:|
+| Lifecycle Coverage and Depth | 30 |
+| Codex Capability Use and Fit | 25 |
+| Model and Reasoning-Effort Discipline | 20 |
+| Working Result and Engineering Craft | 15 |
+| Problem Worth Solving and Originality | 10 |
+| TOTAL | 100 |
+
+A prize pool of ₹6,00,000 is mentioned in the supplied competition information, with the top three prizes listed as ₹3,00,000, ₹2,00,000, and ₹1,00,000.
+
+The project timeline specified in the supplied information is one month from the workshop day.
+
+Do not invent the competition's official deadline, eligibility rules, or additional submission requirements.
+
+Use the supplied judging criteria as the engineering target.
+
+## 4.1 Lifecycle Coverage and Depth – 30 Points
+
+Demonstrate the complete product lifecycle:
+
+- Problem identification.
+- Requirements analysis.
+- Product architecture.
+- Database design.
+- UI/UX design.
+- Backend implementation.
+- Frontend implementation.
+- Authentication and authorization.
+- Third-party integrations.
+- Testing.
+- Security review.
+- Deployment preparation.
+- Documentation.
+- Evidence generation.
+- Final release preparation.
+
+Maintain visible evidence of each development stage.
+
+## 4.2 Codex Capability Use and Fit – 25 Points
+
+Use Codex appropriately throughout development.
+
+Demonstrate practical usage for:
+
+- Repository inspection.
+- Codebase understanding.
+- Architecture planning.
+- Feature implementation.
+- Refactoring.
+- Debugging.
+- Database development.
+- Test generation.
+- Security checks.
+- Documentation.
+- CI/CD preparation.
+- Code review.
+- Deployment preparation.
+
+Do not use Codex merely to generate large amounts of unreviewed code.
+
+Use it to solve actual engineering problems.
+
+## 4.3 Model and Reasoning-Effort Discipline – 20 Points
+
+Demonstrate disciplined use of available models and reasoning effort.
+
+For complex tasks:
+
+- Analyze requirements before implementation.
+- Break large work into smaller tasks.
+- Consider alternative solutions.
+- Validate important architectural decisions.
+- Review generated code.
+- Run tests after implementation.
+- Use additional reasoning effort for security, architecture, database migrations, and difficult bugs.
+
+For straightforward tasks, avoid unnecessary complexity.
+
+Maintain a development decision log showing why a particular approach was selected.
+
+Never fabricate model usage, reasoning effort, or tool execution evidence.
+
+Record only actual usage and observed results.
+
+## 4.4 Working Result and Engineering Craft – 15 Points
+
+Prioritize a working application.
+
+Demonstrate:
+
+- Functional UI.
+- Real API integration.
+- Persistent data.
+- Correct business logic.
+- Secure access.
+- Reliable booking workflow.
+- Good error handling.
+- Responsive layouts.
+- Automated tests.
+- Build verification.
+- Clean documentation.
+
+Avoid decorative implementations that do not perform actual operations.
+
+## 4.5 Problem Worth Solving and Originality – 10 Points
+
+MECHNOW addresses the practical problem of finding reliable mechanics during vehicle breakdowns and repair situations.
+
+Demonstrate value through:
+
+- Verified mechanic discovery.
+- Location-aware matching.
+- Transparent estimates.
+- Booking lifecycle visibility.
+- Customer approval before repair.
+- Mechanic availability management.
+- Booking status updates.
+- Reliable service history.
+- Trust and accountability.
+
+Focus on a solution that genuinely improves the customer experience.
+
+---
+
+# 5. PRODUCT DEVELOPMENT STRATEGY
+
+Follow these principles:
+
+## 5.1 MVP First
+
+Prioritize a fully functional MVP.
+
+Do not allow future features to delay the core booking experience.
+
+## 5.2 Modular Monolith
+
+Keep the current modular monolithic architecture.
+
+Do not introduce unnecessary microservices, Kafka, Kubernetes, or distributed infrastructure.
+
+## 5.3 API-First
+
+Keep business logic independent of UI components.
+
+Create consistent, reusable API operations.
+
+## 5.4 Security by Design
+
+Implement authorization, ownership validation, input validation, secure file handling, and payment verification from the beginning.
+
+## 5.5 Reuse Before Rewriting
+
+Inspect existing code before implementing new functionality.
+
+Extend working modules instead of unnecessarily replacing them.
+
+## 5.6 Real Functionality Over Appearance
+
+Every important button, form, action, and workflow must perform its intended operation.
+
+## 5.7 Evidence-Based Progress
+
+No task can be marked completed solely because code has been generated.
+
+Require implementation, verification, and evidence.
+
+---
+
+# 6. BRAND IDENTITY AND DESIGN SYSTEM
+
+Use the approved MECHNOW brand identity.
+
+The logo concept consists of:
+
+- A location-pin symbol.
+- A vehicle icon inside the pin.
+- A wrench-inspired curved element.
+- The MECHNOW wordmark.
+
+Use the following approved palette consistently.
+
+## Primary Brand Colors
+
+| Color | Hex | Usage |
+|---|---|---|
+| Deep Navy | #12304A | Primary brand and headings |
+| Teal Green | #00B894 | Primary accent and success actions |
+| White | #FFFFFF | Main surfaces |
+| Light Gray | #F5F7FA | Page backgrounds |
+| Dark Slate | #263746 | Body text |
+| Muted Slate | #64748B | Secondary information |
+| Border Gray | #E2E8F0 | Borders and dividers |
+
+Do not introduce unrelated orange, purple, or neon colors into the primary brand system.
+
+Color usage must remain consistent across:
+
+- Landing page.
+- Authentication.
+- Customer dashboard.
+- Mechanic dashboard.
+- Admin dashboard.
+- Booking pages.
+- Forms.
+- Buttons.
+- Status indicators.
+- Notifications.
+- Empty states.
+- Maps.
+
+Green should represent positive and action-oriented states.
+
+Navy should represent trust, professionalism, and navigation.
+
+Use red only for destructive actions, errors, and critical status indicators.
+
+Use amber for warnings and pending states.
+
+## Design Principles
+
+- Clean.
+- Modern.
+- Professional.
+- Accessible.
+- Trustworthy.
+- Minimal visual clutter.
+- Responsive.
+- Consistent spacing.
+- Strong information hierarchy.
+- Reusable components.
+
+Avoid excessive animations, unnecessary gradients, oversized decorations, and inconsistent card styles.
+
+Use the approved logo in appropriate locations.
+
+Prepare:
+
+- Main logo.
+- Icon-only logo.
+- Browser favicon.
+- App icon assets.
+- Light and dark background variants where appropriate.
+
+Do not use an oversized full logo as a browser favicon.
+
+---
+
+# 7. TECHNOLOGY STACK
+
+Maintain the following preferred architecture.
+
+## Frontend
+
+- Next.js 16
+- React 19
+- TypeScript
+- App Router
+- Tailwind CSS
+- Existing shadcn-style reusable components
+- Lucide React
+- React Hook Form
+- Zod
+
+Inspect the existing package and component setup before introducing new dependencies.
+
+## Backend
+
+- Next.js Route Handlers.
+- TypeScript.
+- Modular business services.
+- Repository/data-access separation where beneficial.
+- Centralized validation.
+- Centralized error handling.
+
+## Database
+
+- PostgreSQL.
+- Drizzle ORM.
+- Drizzle Kit.
+
+Do not introduce Prisma into this project.
+
+## Authentication
+
+- Better Auth.
+- Email/password.
+- Secure sessions.
+- Email verification.
+- Password reset.
+- Role-based authorization.
+
+## Maps
+
+- MapLibre GL JS.
+- OpenStreetMap.
+- Nominatim.
+- OSRM.
+- Turf.js.
+
+## File Storage
+
+- Cloudinary.
+- Private local development fallback.
+
+## Email
+
+- Resend.
+- Console development fallback.
+
+## Realtime
+
+- Socket.IO.
+- Separate persistent Node server where required.
+- HTTP polling fallback.
+
+## Push Notifications
+
+- Firebase Cloud Messaging.
+
+## Bot Protection
+
+- Cloudflare Turnstile.
+
+## Payments
+
+- Razorpay provider preparation.
+- Mock provider for MVP development.
+
+## Testing
+
+- Vitest.
+- React Testing Library.
+- Playwright.
+
+## Deployment
+
+- Vercel or another appropriate Next.js host.
+- Managed PostgreSQL.
+- Separate realtime server when necessary.
+- Appropriate file storage.
+- Monitoring and logging.
+
+Do not assume serverless hosting supports persistent WebSocket connections.
+
+Document all infrastructure requirements.
+
+---
+
+# 8. APPLICATION USER ROLES
+
+Support three roles:
+
+1. CUSTOMER
+2. MECHANIC
+3. ADMIN
+
+Implement authentication and authorization on the server.
+
+Do not trust frontend role values.
+
+Prevent users from accessing resources that do not belong to them.
+
+Administrator privileges must never be granted through public registration.
+
+---
+
+# 9. CUSTOMER MODULE
+
+Implement:
+
+## Registration and Authentication
+
+- Register.
+- Login.
+- Logout.
+- Email verification.
+- Forgot password.
+- Reset password.
+- Session management.
+- Profile editing.
+
+## Customer Dashboard
+
+Show:
+
+- Welcome message.
+- Location.
+- Quick booking action.
+- Nearby mechanics.
+- Active booking.
+- Recent bookings.
+- Saved vehicles.
+- Notifications.
+
+## Vehicle Management
+
+Support:
+
+- Vehicle type.
+- Brand.
+- Model.
+- Registration number.
+- Fuel type.
+- Year.
+- Additional information.
+
+Implement create, read, update, and delete operations.
+
+## Service Discovery
+
+Initial categories:
+
+- General Repair.
+- Engine Repair.
+- Battery Problems.
+- Tyre Puncture.
+- Brake Repair.
+- Oil Change.
+- Vehicle Maintenance.
+- Emergency Assistance.
+- Towing.
+- Electrical Issues.
+- AC Repair.
+- Other Services.
+
+Categories must be configurable by administrators.
+
+## Mechanic Discovery
+
+Customers can:
+
+- Detect their current location.
+- Search manually.
+- Browse nearby mechanics.
+- View map markers.
+- Filter service categories.
+- View availability.
+- View distance.
+- View ratings.
+- View experience.
+- View verification status.
+
+## Booking Creation
+
+Customers select:
+
+1. Vehicle.
+2. Service.
+3. Problem description.
+4. Photos if required.
+5. Service location.
+6. Immediate or scheduled service.
+7. Booking confirmation.
+
+Generate a unique booking reference.
+
+## Booking Management
+
+- View active bookings.
+- View booking history.
+- Cancel eligible bookings.
+- View assigned mechanic.
+- View booking status.
+- Approve or reject estimates.
+- Track service progress.
+- View payments.
+
+## Reviews
+
+Allow reviews only after successful service completion and appropriate payment conditions.
+
+Prevent duplicate reviews.
+
+---
+
+# 10. MECHANIC MODULE
+
+Implement:
+
+## Mechanic Registration
+
+Fields:
+
+- Name.
+- Email.
+- Phone.
+- Profile image.
+- Business name.
+- Address.
+- Location.
+- Service categories.
+- Experience.
+- Verification documents.
+
+## Verification Lifecycle
+
+Statuses:
+
+- PENDING.
+- UNDER_REVIEW.
+- VERIFIED.
+- REJECTED.
+- SUSPENDED.
+
+Only authorized administrators can approve or reject mechanics.
+
+## Mechanic Dashboard
+
+Display:
+
+- Verification status.
+- Availability.
+- Booking requests.
+- Active jobs.
+- Completed jobs.
+- Earnings summary.
+- Reviews.
+- Notifications.
+
+## Availability
+
+Mechanics must be able to:
+
+- Go online.
+- Go offline.
+- Configure service hours.
+- Configure service coverage.
+- Update location when online.
+
+## Booking Operations
+
+Mechanics can:
+
+- View incoming requests.
+- Accept requests.
+- Reject requests.
+- View vehicle information.
+- View customer problem descriptions.
+- View service location.
+
+Prevent conflicting assignments.
+
+## Estimates
+
+Support:
+
+- Labour cost.
+- Parts cost.
+- Additional charges.
+- Explanation.
+- Estimate revisions.
+- Approval history.
+
+A revised estimate must require fresh customer approval where necessary.
+
+## Service Progress
+
+Mechanic-controlled transitions must be validated.
+
+Support:
+
+- ACCEPTED.
+- ON_THE_WAY.
+- ARRIVED.
+- INSPECTION_STARTED.
+- ESTIMATE_SUBMITTED.
+- REPAIR_IN_PROGRESS.
+- COMPLETED.
+
+## Earnings
+
+Display actual recorded service amounts, commissions, and net earnings.
+
+Do not show fake financial metrics.
+
+---
+
+# 11. ADMIN MODULE
+
+Implement:
+
+## Admin Dashboard
+
+Show actual database statistics:
+
+- Customers.
+- Mechanics.
+- Verified mechanics.
+- Pending verification requests.
+- Active bookings.
+- Completed bookings.
+- Cancelled bookings.
+- Revenue.
+- Commission.
+- Recent operations.
+
+## User Management
+
+- List users.
+- Search users.
+- Filter users.
+- View details.
+- Suspend users.
+- Reactivate users.
+
+## Mechanic Verification
+
+- Review submissions.
+- Inspect private documents.
+- Approve mechanics.
+- Reject mechanics.
+- Suspend mechanics.
+- Add administrative notes.
+
+## Booking Management
+
+- View all bookings.
+- Filter by status.
+- Search by reference.
+- View assignments.
+- View estimates.
+- View payment information.
+- Resolve disputes.
+
+## Service Management
+
+- Add categories.
+- Edit categories.
+- Activate/deactivate categories.
+
+## Reviews
+
+- View reviews.
+- Investigate reported reviews.
+- Moderate content.
+- Record administrative actions.
+
+## Platform Settings
+
+- Commission rates.
+- Cancellation rules.
+- Service areas.
+- Notification configuration.
+- Basic business configuration.
+
+All administrative write operations must be authorization-protected and audit-logged.
+
+---
+
+# 12. BOOKING ENGINE
+
+Implement a controlled booking state machine.
+
+Suggested lifecycle:
+
+REQUESTED
+→ SEARCHING_MECHANIC
+→ MECHANIC_ASSIGNED
+→ ACCEPTED
+→ ON_THE_WAY
+→ ARRIVED
+→ ESTIMATE_PENDING
+→ ESTIMATE_APPROVED
+→ SERVICE_IN_PROGRESS
+→ COMPLETED
+→ PAYMENT_PENDING
+→ PAYMENT_COMPLETED
+
+Terminal or alternate states:
+
+- CANCELLED.
+- REJECTED.
+- EXPIRED.
+- DISPUTED.
+
+Not every booking must follow every state.
+
+Enforce valid state transitions.
+
+Implement:
+
+- Mechanic eligibility.
+- Service compatibility.
+- Geographic distance.
+- Availability.
+- Assignment.
+- Request expiry.
+- Reassignment.
+- Cancellation rules.
+- Status history.
+- Concurrency protection.
+
+Never allow two mechanics to accept the same booking.
+
+Use transactions and database-level constraints where appropriate.
+
+---
+
+# 13. THIRD-PARTY INTEGRATIONS
+
+All external integrations must use provider abstractions.
+
+## Required Providers
+
+### Better Auth
+
+Authentication, verification, sessions, and access management.
+
+### Resend
+
+- Verification email.
+- Password reset email.
+- Booking confirmation.
+- Booking updates.
+- Notification emails.
+
+### Cloudinary
+
+- Profile images.
+- Vehicle images.
+- Booking images.
+- Completion photos.
+- Private mechanic documents.
+
+### Firebase Cloud Messaging
+
+Push notifications and device-token management.
+
+### Cloudflare Turnstile
+
+Server-verified bot protection.
+
+### MapLibre / OpenStreetMap
+
+Map rendering and geographic visualization.
+
+### Nominatim
+
+Geocoding and reverse geocoding.
+
+### OSRM
+
+Routing and estimated travel distance.
+
+### Socket.IO
+
+Booking events, notifications, chat, and location updates.
+
+### Razorpay
+
+Real payment integration preparation.
+
+## Integration Requirements
+
+Every provider must have:
+
+- Interface.
+- Implementation.
+- Initialization.
+- Configuration.
+- Environment variables.
+- Validation.
+- Error handling.
+- Logging.
+- Development fallback.
+- Documentation.
+- Tests where possible.
+
+Create a central integration status system.
+
+Statuses:
+
+- IMPLEMENTED.
+- CONFIGURED.
+- MISSING_CREDENTIALS.
+- DEVELOPMENT_MODE.
+- MOCK_MODE.
+- DISABLED.
+- ERROR.
+- NOT_VERIFIED.
+
+A prepared integration must not be presented as an active production integration.
+
+## Environment Files
+
+Maintain:
+
+- `.env.example`
+- `.gitignore`
+- Environment validation.
+- Provider configuration documentation.
+
+Never expose private credentials through `NEXT_PUBLIC_` variables.
+
+Do not commit actual `.env` files.
+
+Optional integrations must not prevent the core MVP from running.
+
+Razorpay must remain in mock mode until real merchant credentials and external configuration are verified.
+
+---
+
+# 14. DATABASE REQUIREMENTS
+
+Use PostgreSQL with Drizzle ORM.
+
+Inspect and reuse existing database schemas where possible.
+
+Expected entities include:
+
+- users.
+- sessions.
+- accounts.
+- verifications.
+- customer_profiles.
+- customer_addresses.
+- vehicles.
+- mechanic_profiles.
+- mechanic_documents.
+- mechanic_skills.
+- mechanic_services.
+- mechanic_locations.
+- service_categories.
+- bookings.
+- booking_requests.
+- booking_status_history.
+- booking_estimates.
+- booking_attachments.
+- conversations.
+- messages.
+- reviews.
+- payments.
+- payment_events.
+- platform_commissions.
+- mechanic_earnings.
+- notifications.
+- notification_preferences.
+- push_tokens.
+- complaints.
+- admin_actions.
+- platform_settings.
+- audit_logs.
+
+Use:
+
+- Foreign keys.
+- Appropriate indexes.
+- Unique constraints.
+- Transactions.
+- Secure ownership rules.
+- Decimal-safe monetary calculations.
+- Timestamps with timezone.
+- Migration history.
+
+Do not duplicate authentication schemas unnecessarily.
+
+Do not introduce destructive migrations without reviewing the existing database.
+
+---
+
+# 15. FRONTEND AND USER EXPERIENCE
+
+Use the GitHub reference repository as the mandatory primary UI reference.
+
+Build three coherent portals.
+
+## Public Website
+
+- Landing page.
+- About.
+- Services.
+- How it works.
+- Find a mechanic.
+- Become a mechanic.
+- FAQ.
+- Contact.
+- Login.
+- Registration.
+
+## Customer Portal
+
+- Dashboard.
+- Vehicles.
+- Service discovery.
+- Mechanic listing.
+- Mechanic details.
+- Booking.
+- Active booking.
+- Estimate approval.
+- Booking history.
+- Notifications.
+- Profile.
+
+## Mechanic Portal
+
+- Dashboard.
+- Profile.
+- Verification.
+- Availability.
+- Requests.
+- Active job.
+- Estimate management.
+- Service history.
+- Earnings.
+- Notifications.
+
+## Admin Portal
+
+- Dashboard.
+- Customers.
+- Mechanics.
+- Verification.
+- Bookings.
+- Services.
+- Reviews.
+- Payments.
+- Complaints.
+- Reports.
+- Settings.
+- Audit logs.
+- Integration status.
+
+## UX Requirements
+
+Every page must be responsive.
+
+Every important data-driven page needs:
+
+- Loading state.
+- Empty state.
+- Error state.
+- Success state.
+
+Every form must include validation and feedback.
+
+Every button must have an actual function.
+
+Use consistent navigation and page structures.
+
+Maintain accessibility and keyboard navigation.
+
+Avoid generic template appearance.
+
+---
+
+# 16. SECURITY
+
+Implement:
+
+- Server-side authentication.
+- Role-based access control.
+- Resource ownership checks.
+- CSRF protection where applicable.
+- Input validation.
+- XSS prevention.
+- SQL injection protection.
+- Secure cookies.
+- Rate limiting.
+- Secure file uploads.
+- Private document access.
+- Audit logging.
+- Payment signature verification.
+- Webhook idempotency.
+- Safe error responses.
+- Secret management.
+
+Never trust:
+
+- Frontend role values.
+- Frontend payment success.
+- Frontend booking transitions.
+- User-supplied financial totals.
+- Unverified webhooks.
+
+Maintain:
+
+- SECURITY.md
+- THREAT_MODEL.md
+- SECURITY_CHECKLIST.md
+
+---
+
+# 17. TESTING AND QUALITY ASSURANCE
+
+Use existing Vitest, React Testing Library, and Playwright infrastructure.
+
+Do not remove working tests merely to make a build pass.
+
+## Unit Tests
+
+Test:
+
+- State machine.
+- Matching.
+- Commission calculation.
+- Money calculations.
+- Geographic calculations.
+- Validation.
+- Authorization.
+- Provider behavior.
+
+## Integration Tests
+
+Test:
+
+- Authentication.
+- Authorization.
+- Registration.
+- Mechanic verification.
+- Vehicle ownership.
+- Booking creation.
+- Assignment concurrency.
+- Estimate approval.
+- Payment.
+- Webhooks.
+- Reviews.
+- Disputes.
+- Upload security.
+
+## E2E Tests
+
+Demonstrate:
+
+### Customer
+
+Registration → Login → Vehicle → Mechanic Discovery → Booking → Estimate Approval → Service Completion → Payment → Review.
+
+### Mechanic
+
+Registration → Verification → Availability → Booking Acceptance → Estimate → Service Completion → Earnings.
+
+### Admin
+
+Login → Mechanic Verification → User Management → Booking Management → Reports.
+
+## Build Verification
+
+Run:
+
+- TypeScript.
+- ESLint.
+- Production build.
+- Unit tests.
+- Integration tests.
+- Browser E2E tests.
+- Dependency audit.
+
+Report the actual results.
+
+Never invent test outcomes.
+
+---
+
+# 18. COMPLETE DEVELOPMENT ROADMAP — ALL 17 PHASES
+
+IMPORTANT:
+
+**Keep the original 17-phase development roadmap. Do not remove, renumber, or casually merge phases.**
+
+Use the roadmap below as the authoritative project lifecycle.
+
+Existing repository phases and tasks must be mapped to these phases.
+
+A task already implemented in the repository may be marked complete only after inspection and verification.
+
+## PHASE 0 — REQUIREMENTS ANALYSIS AND PROJECT PLANNING
+
+- Inspect existing repository.
+- Review product requirements.
+- Review competition requirements.
+- Define MVP boundaries.
+- Identify user roles.
+- Identify workflows.
+- Identify external integrations.
+- Evaluate existing code.
+- Define architecture.
+- Document acceptance criteria.
+
+Deliverables:
+
+- REQUIREMENTS.md
+- SYSTEM_ARCHITECTURE.md
+- PROJECT_ROADMAP.md
+- REFERENCE_REPOSITORY_AUDIT.md
+
+## PHASE 1 — PROJECT FOUNDATION
+
+- Verify Next.js.
+- Verify TypeScript.
+- Verify Tailwind.
+- Verify design system.
+- Verify PostgreSQL.
+- Verify Drizzle.
+- Verify migrations.
+- Configure logging.
+- Configure error handling.
+- Configure environment validation.
+- Build shared layouts.
+
+## PHASE 2 — AUTHENTICATION AND AUTHORIZATION
+
+- Better Auth.
+- Registration.
+- Login.
+- Logout.
+- Sessions.
+- Email verification.
+- Password reset.
+- Role management.
+- Protected routes.
+- Resource authorization.
+
+## PHASE 3 — DATABASE AND CORE BUSINESS MODULES
+
+- Customer profiles.
+- Mechanic profiles.
+- Vehicles.
+- Services.
+- Bookings.
+- Estimates.
+- Payments.
+- Reviews.
+- Notifications.
+- Database constraints.
+- Migrations.
+- Business services.
+
+## PHASE 4 — CUSTOMER APPLICATION
+
+- Dashboard.
+- Profile.
+- Vehicles.
+- Service discovery.
+- Mechanic search.
+- Booking form.
+- Booking history.
+- Estimate approval.
+- Reviews.
+
+## PHASE 5 — MECHANIC APPLICATION
+
+- Registration.
+- Verification.
+- Dashboard.
+- Availability.
+- Booking requests.
+- Acceptance/rejection.
+- Estimates.
+- Service updates.
+- Earnings.
+
+## PHASE 6 — ADMINISTRATOR APPLICATION
+
+- Dashboard.
+- Customers.
+- Mechanics.
+- Verification.
+- Bookings.
+- Service management.
+- Reviews.
+- Payments.
+- Reports.
+- Settings.
+
+## PHASE 7 — MAPS AND MECHANIC DISCOVERY
+
+- MapLibre.
+- Current location.
+- Manual location.
+- Geocoding.
+- Reverse geocoding.
+- Nearby discovery.
+- Map markers.
+- Distance calculation.
+- Routes.
+- Fallback handling.
+
+## PHASE 8 — BOOKING ENGINE AND MATCHING SYSTEM
+
+- Booking lifecycle.
+- Mechanic eligibility.
+- Matching.
+- Assignment.
+- Acceptance.
+- Rejection.
+- Expiration.
+- Reassignment.
+- Concurrency protection.
+- Status history.
+
+## PHASE 9 — REAL-TIME FUNCTIONALITY
+
+- Socket.IO.
+- Authenticated connections.
+- Booking rooms.
+- Booking updates.
+- Notifications.
+- Location updates.
+- Chat.
+- Polling fallback.
+
+## PHASE 10 — SERVICE MANAGEMENT AND PAYMENT SYSTEM
+
+- Inspection.
+- Estimate.
+- Customer approval.
+- Repair workflow.
+- Completion.
+- Mock payments.
+- Payment records.
+- Commission.
+- Earnings.
+- Invoice preparation.
+
+## PHASE 11 — THIRD-PARTY INTEGRATIONS
+
+- Resend.
+- Cloudinary.
+- Firebase.
+- Turnstile.
+- Maps.
+- OSRM.
+- Socket.IO infrastructure.
+- Razorpay preparation.
+- Provider testing.
+- Configuration documentation.
+
+## PHASE 12 — TESTING AND QUALITY ASSURANCE
+
+- Unit tests.
+- Integration tests.
+- E2E tests.
+- Regression.
+- Build.
+- Lint.
+- TypeScript.
+- Accessibility.
+- Browser verification.
+
+## PHASE 13 — SECURITY REVIEW
+
+- Authentication.
+- Authorization.
+- Ownership.
+- File security.
+- Payment security.
+- Webhook verification.
+- Injection protection.
+- Rate limiting.
+- Secret management.
+- Threat model.
+
+## PHASE 14 — DEPLOYMENT AND PRODUCTION PREPARATION
+
+- Hosting.
+- Database.
+- Migrations.
+- Environment.
+- Domain.
+- HTTPS.
+- Storage.
+- Email.
+- Realtime infrastructure.
+- Monitoring.
+- Backups.
+- Production smoke tests.
+
+## PHASE 15 — POST-MVP ENHANCEMENTS
+
+- Advanced mechanic matching.
+- Live GPS.
+- Advanced chat.
+- Real payments.
+- Refunds.
+- Mechanic payouts.
+- Coupons.
+- Analytics.
+- Multi-city support.
+- Fleet management.
+- Subscriptions.
+
+## PHASE 16 — MOBILE APPLICATION READINESS
+
+- API contracts.
+- Mobile authentication.
+- Push notifications.
+- Mobile booking workflows.
+- React Native/Expo evaluation.
+- Android readiness.
+- iOS readiness.
+- Mobile testing.
+
+Phases 15 and 16 are future expansion phases and must not delay MVP delivery.
+
+---
+
+# 19. COMPETITION EVIDENCE AND CODEX TRACKING SYSTEM
+
+This section is mandatory.
+
+Create a dedicated folder:
+
+`competition/`
+
+Maintain the following files.
+
+## competition/README.md
+
+Explain:
+
+- Competition objective.
+- Product summary.
+- Judging criteria.
+- Submission requirements.
+- Evidence folder structure.
+- Current readiness.
+
+## competition/SCORING_MATRIX.md
+
+Maintain all five judging criteria.
+
+For each criterion include:
+
+- Weight.
+- Required evidence.
+- Current status.
+- Missing work.
+- Demonstration strategy.
+- Verified completion.
+
+Do not assign self-awarded scores without explaining the evidence.
+
+## competition/CODEX_USAGE.md
+
+Maintain actual Codex usage evidence.
+
+Record:
+
+- Date.
+- Task.
+- Development phase.
+- Why Codex was used.
+- Work performed.
+- Relevant files.
+- Tests executed.
+- Result.
+- Human review or follow-up.
+
+Only record real tool usage.
+
+Do not fabricate conversations, model names, reasoning effort, or execution results.
+
+## competition/MODEL_DECISION_LOG.md
+
+Document important reasoning decisions.
+
+For each decision:
+
+- Problem.
+- Available approaches.
+- Chosen approach.
+- Why it was selected.
+- Trade-offs.
+- Verification.
+- Follow-up.
+
+Record model selection or reasoning-effort details only when they are actually available.
+
+## competition/EVIDENCE_INDEX.md
+
+Maintain an indexed list of:
+
+- Architecture diagrams.
+- Screenshots.
+- Test reports.
+- Build logs.
+- API demonstrations.
+- Security evidence.
+- CI/CD results.
+- Deployment proof.
+- Demo recording.
+- Release information.
+
+Do not fabricate evidence.
+
+## competition/AGENTS.md
+
+Maintain an `AGENTS.md` in the repository root.
+
+It must describe:
+
+- Project architecture.
+- Important directories.
+- Build commands.
+- Test commands.
+- Coding conventions.
+- Security requirements.
+- Database rules.
+- Development roadmap.
+- Verification requirements.
+- Codex working instructions.
+
+This file must be suitable for future Codex sessions.
+
+## Evidence Folder
+
+Use:
+
+```text
+competition/
+  README.md
+  SCORING_MATRIX.md
+  CODEX_USAGE.md
+  MODEL_DECISION_LOG.md
+  EVIDENCE_INDEX.md
+  AGENTS.md
+  evidence/
+    architecture/
+    screenshots/
+    testing/
+    security/
+    api/
+    deployment/
+    demo/
+```
+
+Store only real evidence.
+
+Use dated filenames and meaningful descriptions.
+
+---
+
+# 20. PROJECT PROGRESS MANAGEMENT
+
+Maintain these root files:
+
+- PROJECT_ROADMAP.md
+- PROJECT_STATUS.md
+- TASKS.md
+- CHANGELOG.md
+
+## PROJECT_ROADMAP.md
+
+This is the single source of truth for all 17 development phases.
+
+Include:
+
+- Total phases.
+- Completed phases.
+- In-progress phases.
+- Pending phases.
+- Blocked phases.
+- Completion percentage.
+- Current phase.
+- Next phase.
+- Last updated.
+
+Maintain phase-wise progress.
+
+Use statuses:
+
+- NOT_STARTED.
+- IN_PROGRESS.
+- COMPLETED.
+- BLOCKED.
+- NEEDS_REVIEW.
+- NOT_VERIFIED.
+
+Track task-level progress separately from phase-level progress.
+
+A phase is completed only after its acceptance criteria pass.
+
+## PROJECT_STATUS.md
+
+Include:
+
+- Current phase.
+- Last completed task.
+- Current task.
+- Next task.
+- Blockers.
+- Build status.
+- TypeScript status.
+- Lint status.
+- Testing status.
+- Integration status.
+- Deployment status.
+
+## TASKS.md
+
+Maintain detailed development checklists.
+
+## CHANGELOG.md
+
+Track meaningful development changes.
+
+Include:
+
+- Date.
+- Phase.
+- Feature.
+- Files changed.
+- Database changes.
+- Tests.
+- Known issues.
+- Follow-up work.
+
+## Progress Calculation
+
+Calculate actual progress using verified task completion.
+
+Do not count:
+
+- Unverified generated code.
+- Missing features.
+- Mock production integrations.
+- Broken workflows.
+- Untested security-sensitive operations.
+
+Track MVP progress separately from future expansion progress.
+
+---
+
+# 21. ONE-MONTH DELIVERY DISCIPLINE
+
+The supplied competition information describes a one-month timeline from the workshop day.
+
+Use this as the planning horizon, but obtain the actual workshop date and official submission deadline from the competition materials before assigning calendar dates.
+
+Do not invent a deadline.
+
+Use a milestone-based approach:
+
+### Milestone 1 — Foundation and Product Definition
+
+- Repository audit.
+- Business requirements.
+- Architecture.
+- Roadmap.
+- Design system.
+- Existing implementation assessment.
+
+### Milestone 2 — Core Product Workflows
+
+- Authentication.
+- Customer workflow.
+- Mechanic workflow.
+- Admin workflow.
+- Booking engine.
+- Database persistence.
+
+### Milestone 3 — Advanced Features and Reliability
+
+- Maps.
+- Matching.
+- Realtime.
+- Estimates.
+- Payments.
+- Notifications.
+- Security and testing.
+
+### Milestone 4 — Final Delivery and Evidence
+
+- Production build.
+- E2E verification.
+- Deployment.
+- Demo data.
+- Documentation.
+- GitHub readiness.
+- Codex evidence.
+- Demo recording.
+- Final competition submission package.
+
+The 17-phase roadmap remains authoritative. These milestones are only a high-level scheduling layer.
+
+Do not sacrifice security or core business logic merely to meet an artificial date.
+
+---
+
+# 22. GITHUB AND DELIVERY REQUIREMENTS
+
+The GitHub repository is a major engineering deliverable.
+
+Maintain:
+
+- Meaningful commit history.
+- Clear branch naming.
+- Descriptive commits.
+- README.
+- AGENTS.md.
+- Project roadmap.
+- Security documentation.
+- Testing documentation.
+- API documentation.
+- Deployment instructions.
+
+The final repository must include:
+
+- Complete source code.
+- Database migrations.
+- Environment example.
+- Automated tests.
+- CI workflow.
+- Security documentation.
+- Competition evidence.
+- Demo setup.
+- Release notes.
+
+Do not commit:
+
+- API secrets.
+- Passwords.
+- `.env` files.
+- Private customer data.
+- Unnecessary generated artifacts.
+
+Before a release:
+
+1. Run tests.
+2. Run TypeScript checks.
+3. Run lint.
+4. Run production build.
+5. Review security.
+6. Verify environment configuration.
+7. Verify the demo workflow.
+8. Update documentation.
+9. Create a release tag where appropriate.
+
+---
+
+# 23. DEMONSTRATION AND FINAL SUBMISSION
+
+Prepare an end-to-end demonstration.
+
+The demonstration must show actual working functionality.
+
+Recommended sequence:
+
+1. Open the public MECHNOW website.
+2. Register or login as a customer.
+3. Add a vehicle.
+4. Search for nearby mechanics.
+5. Create a booking.
+6. Demonstrate mechanic assignment.
+7. Login as mechanic.
+8. Accept the booking.
+9. Update service progress.
+10. Submit an estimate.
+11. Approve the estimate as customer.
+12. Complete the repair.
+13. Demonstrate mock payment or verified real payment.
+14. Submit a review.
+15. Open the administrator portal.
+16. Demonstrate mechanic verification and booking management.
+
+When using simulated mechanics, simulated GPS, or mock payments, label them clearly.
+
+Do not present simulated results as actual third-party production transactions.
+
+Create:
+
+- `competition/evidence/demo/DEMO_SCRIPT.md`
+- `competition/SUBMISSION_CHECKLIST.md`
+- `competition/FINAL_REPORT.md`
+
+The final submission checklist must verify all three items from the supplied competition screenshot:
+
+1. Public GitHub repository with commit history and AGENTS.md.
+2. Codex evidence pack showing stages and models used.
+3. Live URL or runnable release.
+
+The competition screenshot also mentions a scorecard and certificate for valid entries. Do not make unsupported claims about eligibility or the awarding process.
+
+---
+
+# 24. STRICT DEVELOPMENT RULES
+
+1. Inspect before implementation.
+2. Read the current roadmap before continuing work.
+3. Keep all 17 phases.
+4. Do not replace the existing working architecture without a documented reason.
+5. Reuse appropriate components from the UI reference repository.
+6. Do not introduce Prisma.
+7. Do not introduce unnecessary microservices.
+8. Never hardcode secrets.
+9. Never fake integrations.
+10. Never fake payments.
+11. Never fake test results.
+12. Never expose private documents.
+13. Never trust frontend-only authorization.
+14. Never mark unverified tasks complete.
+15. Never remove working tests to achieve a passing result.
+16. Never overwrite working code without inspecting it.
+17. Keep database migrations safe.
+18. Update all project tracking files after each meaningful session.
+19. Document blockers clearly.
+20. Preserve backward compatibility where appropriate.
+
+If an external API or credential is unavailable:
+
+- Implement the provider interface.
+- Implement the development fallback.
+- Document the missing configuration.
+- Mark production verification as pending.
+- Continue with the remaining independent tasks.
+
+---
+
+# 25. CODEX SESSION WORKFLOW
+
+At the beginning of every session:
+
+1. Inspect the Git working tree.
+2. Read AGENTS.md.
+3. Read PROJECT_ROADMAP.md.
+4. Read PROJECT_STATUS.md.
+5. Read TASKS.md.
+6. Inspect the relevant modules.
+7. Identify the current phase and exact next task.
+8. Check dependencies and blockers.
+9. Continue from the actual repository state.
+
+During implementation:
+
+1. Analyze the task.
+2. Identify affected modules.
+3. Consider relevant architectural trade-offs.
+4. Implement the smallest correct change.
+5. Add or update tests.
+6. Run relevant verification.
+7. Review possible regressions.
+
+At the end:
+
+1. Summarize actual work.
+2. List changed files.
+3. Report database changes.
+4. Report tests executed.
+5. Report test results.
+6. Report build and TypeScript results.
+7. Report unresolved issues.
+8. Update PROJECT_ROADMAP.md.
+9. Update PROJECT_STATUS.md.
+10. Update TASKS.md.
+11. Update CHANGELOG.md.
+12. Update competition evidence where applicable.
+13. Identify the next exact task.
+
+Never assume that previous-session work is complete without inspection.
+
+---
+
+# 26. FINAL PROJECT READINESS REPORT
+
+At completion, produce a detailed report containing:
+
+## Product
+
+- Product description.
+- User roles.
+- Core workflows.
+- Implemented features.
+- Future features.
+
+## Architecture
+
+- Technology stack.
+- Backend architecture.
+- Frontend architecture.
+- Database.
+- Integrations.
+- Deployment architecture.
+
+## Development Lifecycle
+
+- Total 17 phases.
+- Completed phases.
+- In-progress phases.
+- Pending phases.
+- Blocked phases.
+- Overall progress.
+- MVP completion.
+
+## Engineering Quality
+
+- TypeScript.
+- Lint.
+- Build.
+- Unit tests.
+- Integration tests.
+- E2E tests.
+- Security review.
+- Known issues.
+
+## Third-Party Services
+
+Separate:
+
+- Implemented.
+- Configured.
+- Credentials missing.
+- Externally verified.
+- Mock.
+- Pending.
+
+## Competition Readiness
+
+Report progress against:
+
+- Lifecycle Coverage and Depth — 30.
+- Codex Capability Use and Fit — 25.
+- Model and Reasoning-Effort Discipline — 20.
+- Working Result and Engineering Craft — 15.
+- Problem Worth Solving and Originality — 10.
+
+For each criterion, provide evidence and gaps.
+
+Do not claim an official competition score.
+
+## Submission Readiness
+
+Check:
+
+- Public GitHub repository.
+- Commit history.
+- AGENTS.md.
+- Codex evidence pack.
+- Live URL or runnable release.
+- Demo script.
+- Final report.
+
+## Final Status
+
+Choose the status supported by actual evidence:
+
+1. DEVELOPMENT IN PROGRESS.
+2. MVP IMPLEMENTED.
+3. MVP TESTED.
+4. MVP DEPLOYMENT READY.
+5. PRODUCTION DEPLOYED.
+6. PRODUCTION VERIFIED.
+7. COMPETITION SUBMISSION READY.
+
+These statuses are not interchangeable.
+
+---
+
+# 27. INITIAL EXECUTION INSTRUCTIONS
+
+Start now.
+
+Do not immediately rewrite the application or generate all modules.
+
+Follow this exact sequence:
+
+### STEP 1 — REPOSITORY INSPECTION
+
+Inspect the complete target repository.
+
+Inspect the required UI reference repository:
+
+https://github.com/shivam122002/mechnow-mechanic-marketplace-development/tree/main
+
+Understand existing code, design, architecture, modules, tests, documentation, and current progress.
+
+### STEP 2 — GAP ANALYSIS
+
+Compare the current implementation against:
+
+- Product requirements.
+- The complete 17-phase roadmap.
+- Competition judging criteria.
+- Required evidence.
+- Final submission requirements.
+
+Create a structured gap analysis.
+
+### STEP 3 — DOCUMENTATION
+
+Create or update:
+
+- AGENTS.md.
+- PROJECT_ROADMAP.md.
+- PROJECT_STATUS.md.
+- TASKS.md.
+- CHANGELOG.md.
+- REQUIREMENTS.md.
+- SYSTEM_ARCHITECTURE.md.
+- DATABASE_DESIGN.md.
+- REFERENCE_REPOSITORY_AUDIT.md.
+- THIRD_PARTY_SERVICES.md.
+- INTEGRATION_STATUS.md.
+- SECURITY.md.
+- THREAT_MODEL.md.
+- SECURITY_CHECKLIST.md.
+- competition/README.md.
+- competition/SCORING_MATRIX.md.
+- competition/CODEX_USAGE.md.
+- competition/MODEL_DECISION_LOG.md.
+- competition/EVIDENCE_INDEX.md.
+
+Preserve useful existing documentation.
+
+### STEP 4 — PHASE MAPPING
+
+Map the existing repository's implemented work to the authoritative 17 phases.
+
+Verify actual implementation before marking any task complete.
+
+Do not reset all progress to zero just because this master prompt is being introduced.
+
+Do not assume all existing work is correct simply because it exists.
+
+### STEP 5 — MVP ACCEPTANCE CRITERIA
+
+Define measurable acceptance criteria for:
+
+- Authentication.
+- Customer workflow.
+- Mechanic workflow.
+- Admin workflow.
+- Booking.
+- Matching.
+- Estimates.
+- Service completion.
+- Payment records.
+- Reviews.
+- Security.
+- Testing.
+
+### STEP 6 — IMPLEMENTATION
+
+Start from the earliest incomplete or insufficiently verified task.
+
+Work phase by phase.
+
+Preserve working features.
+
+Use the GitHub reference repository as the primary UI reference.
+
+### STEP 7 — CONTINUOUS VERIFICATION
+
+Run tests and update evidence as development progresses.
+
+Keep the application runnable throughout development wherever possible.
+
+### STEP 8 — FINAL DELIVERY
+
+Complete the MVP, prepare the evidence pack, verify the runnable release, and produce the final competition-readiness report.
+
+---
+
+# FINAL NON-NEGOTIABLE INSTRUCTION
+
+Build MECHNOW as a genuine, reliable, maintainable, and demonstrable software product.
+
+The objective is not simply to generate code.
+
+The objective is to demonstrate the complete lifecycle of a real engineering project:
+
+**Problem → Research → Planning → Architecture → Design → Development → Integration → Testing → Security → Deployment → Documentation → Evidence → Final Delivery.**
+
+The existing GitHub reference repository must guide the frontend design.
+
+The original 17 development phases must remain intact.
+
+The competition judging criteria must influence development priorities and evidence collection.
+
+Codex must be used thoughtfully, with actual work and verification documented.
+
+The final product must work, not merely look complete.
+
+Begin with repository inspection, reference analysis, and the project gap assessment.
+
+## MANDATORY AUTOMATIC PROJECT TRACKING
+
+You are fully responsible for maintaining all project progress and engineering documentation.
+
+I should not have to manually update project tracking files.
+
+After every meaningful implementation task:
+
+1. Update PROJECT_ROADMAP.md.
+2. Update PROJECT_STATUS.md.
+3. Update TASKS.md.
+4. Update CHANGELOG.md.
+5. Update competition evidence files whenever relevant.
+
+Before ending any development session, verify that all tracking files reflect the actual repository state.
+
+Never report a task as completed without implementation and verification.
+
+If you cannot update a tracking file, explicitly report why.
+
+At the beginning of every new session, read the tracking files and resume from the exact next pending task.
+
+This is a mandatory part of development, not an optional documentation activity.

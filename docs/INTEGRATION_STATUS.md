@@ -1,0 +1,17 @@
+# Integration Status
+
+Updated 2026-12-15. No providers are implemented or configured yet.
+
+| Integration | Code | Configured | External verification | Notes |
+|---|---|---|---|---|
+| Better Auth | NOT_STARTED | NO | NO | Required server-side roles and ownership |
+| PostgreSQL / Drizzle | NOT_STARTED | NO | NO | No schema or database connection yet |
+| Resend | NOT_STARTED | NO | NO | Console fallback planned |
+| Cloudinary | NOT_STARTED | NO | NO | Protect mechanic documents |
+| MapLibre / OSM / Nominatim / OSRM | NOT_STARTED | NO | NO | Manual fallback planned |
+| Socket.IO | NOT_STARTED | NO | NO | Polling fallback planned |
+| Firebase Cloud Messaging | NOT_STARTED | NO | NO | Optional push provider |
+| Turnstile | NOT_STARTED | NO | NO | Local dev handling required |
+| Razorpay | NOT_STARTED | NO | NO | MVP uses explicitly marked mock only |
+
+Do not interpret a planned provider interface as a working integration.
