@@ -1,34 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MECHNOW
 
-## Getting Started
+On-demand mechanic booking and roadside assistance marketplace. This is a new project; the application is at the beginning of Phase 1 and its current public landing page is an initial implementation, not a completed MVP.
 
-First, run the development server:
+## Current status
+
+- Phase 0 requirements and planning: in progress; master prompt, architecture, roadmap, security planning and measurable MVP acceptance criteria recorded.
+- Phase 1 foundation: in progress; Next.js 16 / React 19 / TypeScript / Tailwind 4 scaffold and responsive, reference-informed public landing experience started.
+- No authentication, database persistence, mechanic discovery data, booking operations, or external providers are implemented yet.
+- Required UI reference inspected at commit `c02de4df6038d996abb5d2e50e5d06f469a5dffa`; findings are in `docs/REFERENCE_REPOSITORY_AUDIT.md`.
+- Current brand tokens follow the approved identity: navy `#12304A`, teal `#00B894`, canvas `#F5F7FA`.
+
+## Requirements and project tracking
+
+Read [AGENTS.md](AGENTS.md), [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), and [TASKS.md](TASKS.md) before continuing development. The roadmap preserves source Phases 0–16 (17 phases total). MVP acceptance criteria are in `docs/MVP_ACCEPTANCE_CRITERIA.md`.
+
+## Local development
+
+Requirements: Node.js 22+, npm. A local PostgreSQL database is needed when database modules are implemented; the current public landing page does not need it.
 
 ```bash
+npm install
+Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Available checks and tools:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run db:generate
+npm run db:migrate
+npm run test:e2e
+```
 
-## Learn More
+Environment variables are validated in `src/lib/env.ts`; provider credentials are optional until the related providers are implemented. Never commit `.env` files or real credentials.
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The target is a modular monolith: Next.js App Router UI and route handlers, TypeScript business services, PostgreSQL with Drizzle, Better Auth, and replaceable provider adapters. Realtime uses a separate persistent Socket.IO process only when implemented and required, with HTTP polling fallback. Details and open decisions are in [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) and [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Security and evidence
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Security requirements and threat model are in `docs/`. Competition lifecycle evidence is maintained under `competition/`; only actual, dated results are recorded. Current status is DEVELOPMENT IN PROGRESS.

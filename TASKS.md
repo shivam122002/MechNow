@@ -5,13 +5,14 @@ Unchecked items are not complete. Completion requires implementation and recorde
 ## Requirements and Planning (Phase 0)
 - [x] Read supplied master prompt and extract stack, brand, requirements, roadmap, tracking, evidence obligations.
 - [x] Inspect target directory; confirm no existing application source or Git repository.
-- [ ] Obtain and inspect the reference repository; update `docs/REFERENCE_REPOSITORY_AUDIT.md` with verified findings.
+- [x] Inspect reference repository structure, docs, pages/components/style tokens and record file-level findings. Browser behavior and its claimed test results remain unverified.
 - [x] Define MVP acceptance criteria and map the exact Phase 0–16 roadmap.
 
 ## Foundation (Phase 1)
-- [ ] Create app scaffold, environment validation, base layout, responsive landing page using reference once inspected.
-- [ ] Run install, typecheck, lint, tests, and production build; record actual outcomes.
+- [x] Create Next.js/React/TypeScript/Tailwind scaffold, environment example/validation, responsive public landing page, and honest search placeholder.
+- [x] Run typecheck, lint, no-tests-yet command, production build and local HTTP smoke checks; outcomes recorded in `PROJECT_STATUS.md` (typecheck/lint/build pass; test files absent).
 - [ ] Establish database/Drizzle foundation and safe initial migration.
+- [ ] Add shared portal layouts, error handling and structured environment configuration.
 
 ## MVP workflow
 - [ ] Phase 2: Better Auth email/password, verification/reset configuration, role protection and ownership checks.
@@ -32,6 +33,6 @@ Unchecked items are not complete. Completion requires implementation and recorde
 - [x] Confirmed phase list: Phase 0 plus Phases 1–16 (17 total).
 
 ## Evidence and delivery
-- [ ] Keep dated verification artifacts in `competition/evidence/`.
+- [x] Initialize evidence directories and index real scaffold verification outcomes.
 - [ ] Create demo script, submission checklist, and final report as functionality becomes demonstrable.
 - [ ] Prepare CI, deployment, and runnable release evidence.

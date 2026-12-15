@@ -10,3 +10,12 @@
 - Known issues: UI reference remains inaccessible from this environment.
 - Scaffold dependency lookup: `npm view next@16 version` failed because npm is offline/cache-only and Next.js metadata is not cached; no scaffold was generated.
 - Follow-up: scaffold minimal runnable app and obtain reference repository access.
+
+## 2026-12-15 — Phase 0/1 — Reference audit and first runnable UI
+- Inspected required GitHub reference at commit `c02de4df6038d996abb5d2e50e5d06f469a5dffa`; documented design hierarchy, portal routes, reusable components, architecture and its palette conflict in `docs/REFERENCE_REPOSITORY_AUDIT.md`.
+- Added Next.js 16.5.1 / React 19.3.1 / TypeScript / Tailwind 4 scaffold, approved navy/teal landing page, responsive service cards and functioning location/service search submission to `/find-mechanic`.
+- Added Drizzle configuration, environment example/validation and initial test/build scripts. No database schema/migration or provider workflow implemented.
+- Verification: typecheck PASS; lint PASS with one config style warning; build PASS (must run outside sandbox due `spawn EPERM`); production HTTP smoke for `/` and search URL PASS; test command reports no test files. npm install reports four moderate advisories.
+- Known gaps: authentication, PostgreSQL schema/persistence, real mechanic search, customer/mechanic/admin workflows, tests and full integrations remain incomplete.
+- Follow-up: resolved Tailwind 4 PostCSS processing by configuring `@tailwindcss/postcss`; corrected ESLint peer alignment and removed the config lint warning. Final lint and typecheck reruns pass.
+- Updated Vitest config to its native ESM form; test runner starts without config warnings and explicitly reports no test files.
