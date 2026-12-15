@@ -1,11 +1,11 @@
-import { betterAuth } from "better-auth";
+﻿import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { getDatabase } from "@/db";
 import * as schema from "@/db/auth";
 import { serverEnv } from "@/lib/env";
 
 async function deliver(email:string, url:string, subject:string) {
- if (!serverEnv.RESEND_API_KEY) {
+ if (!serverEnv.RESEND_API_KEY || (process.env.NODE_ENV === "development" && process.env.MECHNOW_EMAIL_PROVIDER === "console")) {
    if (process.env.NODE_ENV === "development") { console.info(subject, url); return; }
    throw new Error("Email delivery is not configured");
  }
@@ -18,9 +18,12 @@ function configure() {
  secret:serverEnv.BETTER_AUTH_SECRET,baseURL:serverEnv.BETTER_AUTH_URL,
  database:drizzleAdapter(getDatabase(),{provider:"pg",schema}),
  user:{additionalFields:{role:{type:["CUSTOMER","MECHANIC","ADMIN"],input:false,defaultValue:"CUSTOMER"}}},
+ databaseHooks:{user:{create:{before:async(user,ctx)=>({data:{...user,role:ctx?.body?.accountType==="mechanic"?"MECHANIC":"CUSTOMER"}})}}},
  emailAndPassword:{enabled:true,requireEmailVerification:true,minPasswordLength:10,revokeSessionsOnPasswordReset:true,sendResetPassword:async({user,url})=>deliver(user.email,url,"Reset your MECHNOW password")},
  emailVerification:{sendOnSignUp:true,sendOnSignIn:true,sendVerificationEmail:async({user,url})=>deliver(user.email,url,"Verify your MECHNOW account")}
  });
 }
 let instance:ReturnType<typeof configure> | undefined;
 export function auth(){return instance ??= configure();}
+
+

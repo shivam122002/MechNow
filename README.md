@@ -45,3 +45,6 @@ The target is a modular monolith: Next.js App Router UI and route handlers, Type
 ## Security and evidence
 
 Security requirements and threat model are in `docs/`. Competition lifecycle evidence is maintained under `competition/`; only actual, dated results are recorded. Current status is DEVELOPMENT IN PROGRESS.
+
+## Phase 2 local account testing
+Use /register, select customer or mechanic, then verify the address before signing in. For local development set MECHNOW_EMAIL_PROVIDER=console in the development process. Verification and reset links appear in its private terminal. Keep these links and local server logs private. The protected dashboard redirects to the signed-in user's role portal. For the repeatable API check, use a dedicated dev server on localhost:3147 with BETTER_AUTH_URL=http://localhost:3147 and console delivery, then run node scripts/check-auth.mjs. The check creates a disposable account in the local database.

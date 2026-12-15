@@ -53,3 +53,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 At each phase boundary, report verification and give the user a chance to test. Wait for their go-ahead before advancing.
+Use C:\Users\shiva\Downloads\mechnow-mechanic-marketplace-development\src as the primary UI reference for every screen. Inspect the corresponding local page before editing. Match its hierarchy, spacing, controls and responsive navigation using the approved navy and teal palette. Check both narrow mobile and desktop layouts at each UI checkpoint.
