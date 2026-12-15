@@ -12,3 +12,5 @@ Only actual evidence is indexed. No screenshots, test reports, authenticated API
 Add dated artifacts only when actually produced and verified.
 - Phase 0 checkpoint: verified planning artifact presence and 17 roadmap rows; local landing and shell comparison recorded in docs/REFERENCE_REPOSITORY_AUDIT.md.
 - Phase 0 approved. Phase 1 public homepage now follows the local reference layout. Production build and typecheck passed. Browser comparison pending.
+- Phase 1 migration verified on isolated PostgreSQL 19. Two Drizzle migration runs succeeded and the service_categories query returned zero rows. Persistent development database configuration and visual review remain open.
+- Phase 1 ready for user review. Drizzle loads .env.local. Created the missing local project database and applied its initial migration. Production build passed and /api/health returned ready. Edge passed the Battery Problems search at 390 and 1440 pixels with no horizontal overflow. Screenshots: competition/evidence/screenshots/home-390.png and home-1440.png. Visual comparison awaits user review.

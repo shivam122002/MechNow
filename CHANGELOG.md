@@ -21,3 +21,5 @@
 - Updated Vitest config to its native ESM form; test runner starts without config warnings and explicitly reports no test files.
 - Phase 0 review checkpoint: verified five planning artifacts and all 17 roadmap rows. Compared local reference landing and portal layouts. Phase 1 paused for user testing.
 - Phase 0 approved. Phase 1 public homepage now follows the local reference layout. Production build and typecheck passed. Browser comparison pending.
+- Phase 1 migration verified on isolated PostgreSQL 19. Two Drizzle migration runs succeeded and the service_categories query returned zero rows. Persistent development database configuration and visual review remain open.
+- Phase 1 ready for user review. Drizzle loads .env.local. Created the missing local project database and applied its initial migration. Production build passed and /api/health returned ready. Edge passed the Battery Problems search at 390 and 1440 pixels with no horizontal overflow. Screenshots: competition/evidence/screenshots/home-390.png and home-1440.png. Visual comparison awaits user review.

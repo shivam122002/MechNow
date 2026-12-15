@@ -13,7 +13,7 @@ export function SiteHeader() {
           <Link href="/#faq" className="hover:text-ink">FAQ</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <button disabled title="Account access opens soon" className="text-sm text-muted">Log in</button><button disabled title="Registration opens soon" className="hidden rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white sm:block">Sign up</button>
+          <Link href="/login" className="text-sm">Log in</Link><Link href="/register" className="rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white">Sign up</Link>
         </div>
       </div>
     </header>
@@ -44,5 +44,6 @@ export function SiteFooter() {
     </footer>
   );
 }
+
 
 
