@@ -1,20 +1,20 @@
-# MECHNOW Project Roadmap
+﻿# MECHNOW Project Roadmap
 
 Last updated: 2026-12-15  
 Total phases: 17 (Phase 0 through Phase 16)  
-Completed: 0  
-In progress: 2  
+Completed: 1  
+In progress: 1; awaiting user review: 0  
 Pending: 15  
 Blocked: 0  
-Verified phase completion: 0%  
-Current phase: Phase 0 — Requirements Analysis and Project Planning  
-Next phase: Phase 1 — Project Foundation
+Verified phase completion: 5.9%  
+Current phase: Phase 1 — Project Foundation  
+Next phase: Phase 2 — Authentication and Authorization
 
 Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFIED. A phase counts complete only when its acceptance criteria are implemented and verified. The source prompt defines Phase 0 and Phases 1–16, totaling 17 phases.
 
 | # | Phase | Status | Verified progress / exit evidence |
 |---:|---|---|---|
-| 0 | Requirements Analysis and Project Planning | IN_PROGRESS | Requirements, acceptance criteria and evidence structure documented; initial reference code/design audit recorded. Runtime behavior of reference remains unverified. |
+| 0 | Requirements Analysis and Project Planning | COMPLETED | Requirements, acceptance criteria and evidence structure documented; initial reference code/design audit recorded. Runtime behavior of reference remains unverified. |
 | 1 | Project Foundation | IN_PROGRESS | Next.js 16 / React 19 / TypeScript / Tailwind scaffold and reference-informed landing/search placeholder implemented; typecheck, lint, production build and HTTP smoke check run. Database foundation and full shared layouts remain pending. |
 | 2 | Authentication and Authorization | NOT_STARTED | Better Auth, server roles, ownership and protected routes verified. |
 | 3 | Database and Core Business Modules | NOT_STARTED | Drizzle schema, migrations, constraints, services and persistence verified. |
@@ -36,5 +36,7 @@ Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFI
 0% verified. Acceptance criteria are in `docs/MVP_ACCEPTANCE_CRITERIA.md`. No feature is complete yet.
 
 ## Current blockers
-- GitHub UI reference is unreachable from this environment (web open failed; `git ls-remote` could not connect). Reference audit is provisional and the reference must be fetched and inspected before final UI decisions.
+- Local UI reference inspected. Phase 0 approved.
 - Competition workshop date/deadline is not supplied; no calendar deadline is assumed.
+
+

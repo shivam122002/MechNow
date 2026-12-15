@@ -10,3 +10,5 @@ Only actual evidence is indexed. No screenshots, test reports, authenticated API
 | E-004 | Verification | `PROJECT_STATUS.md` | Typecheck/lint/build and local HTTP smoke outcomes recorded 2026-12-15; no tests currently exist |
 
 Add dated artifacts only when actually produced and verified.
+- Phase 0 checkpoint: verified planning artifact presence and 17 roadmap rows; local landing and shell comparison recorded in docs/REFERENCE_REPOSITORY_AUDIT.md.
+- Phase 0 approved. Phase 1 public homepage now follows the local reference layout. Production build and typecheck passed. Browser comparison pending.

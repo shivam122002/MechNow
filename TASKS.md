@@ -36,3 +36,5 @@ Unchecked items are not complete. Completion requires implementation and recorde
 - [x] Initialize evidence directories and index real scaffold verification outcomes.
 - [ ] Create demo script, submission checklist, and final report as functionality becomes demonstrable.
 - [ ] Prepare CI, deployment, and runnable release evidence.
+- [ ] User reviews Phase 0 requirements, acceptance criteria and local reference findings before Phase 1 resumes.
+- Phase 0 approved. Phase 1 public homepage now follows the local reference layout. Production build and typecheck passed. Browser comparison pending.

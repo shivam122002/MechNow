@@ -19,3 +19,5 @@
 - Known gaps: authentication, PostgreSQL schema/persistence, real mechanic search, customer/mechanic/admin workflows, tests and full integrations remain incomplete.
 - Follow-up: resolved Tailwind 4 PostCSS processing by configuring `@tailwindcss/postcss`; corrected ESLint peer alignment and removed the config lint warning. Final lint and typecheck reruns pass.
 - Updated Vitest config to its native ESM form; test runner starts without config warnings and explicitly reports no test files.
+- Phase 0 review checkpoint: verified five planning artifacts and all 17 roadmap rows. Compared local reference landing and portal layouts. Phase 1 paused for user testing.
+- Phase 0 approved. Phase 1 public homepage now follows the local reference layout. Production build and typecheck passed. Browser comparison pending.

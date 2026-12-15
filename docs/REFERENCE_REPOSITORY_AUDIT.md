@@ -26,3 +26,6 @@ Reuse conceptually: service-first landing narrative; role-specific dashboard pri
 
 ## Status
 Repository file and design-pattern inspection completed for this initial audit. Browser rendering, accessibility behavior, runtime functionality, and the reference test claims are not independently verified. Update the audit during implementation if additional pages or source behavior are inspected.
+
+## Local reference and Phase 0 review
+The supplied Downloads copy is the primary visual baseline. Its public page uses a centered hero, search panel, customer and mechanic actions, then workflow steps, services, trust cards, testimonials, recruitment and FAQs. Its desktop portal sidebar becomes a four-item bottom navigation on small screens. Match ordering, proportions, navigation and responsive behavior using the approved navy and teal palette. The current split hero and services-before-steps order are Phase 1 differences to correct. Compare desktop and mobile renders before UI sign-off.
