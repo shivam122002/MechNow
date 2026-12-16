@@ -6,6 +6,7 @@ export function pageNumber(value: unknown) {
 }
 
 export const searchFilters = z.object({
+  mechanic: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/).optional(),
   location: z.string().trim().max(180).optional(),
   service: z.string().trim().max(80).optional(),
   type: z.enum(["", ...categories]).optional(),

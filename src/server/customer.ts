@@ -4,7 +4,8 @@ import { rejectionNotes } from "./booking";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { batches, batchSize, searchFilters } from "./queries";
 import { getDatabase } from "@/db";
-import { profiles, vehicles, bookings, user, reviews } from "@/db/schema";
+import { profiles, vehicles, bookings, user, reviews, audit } from "@/db/schema";
+import { z } from "zod";
 import { current, eligible } from "./profile";
 import { distance, point } from "@/lib/distance";
 
@@ -16,6 +17,20 @@ export async function customer(actor: Awaited<ReturnType<typeof current>>) {
     .where(and(eq(profiles.id, actor.id), eq(profiles.state, "COMPLETE")));
   return profile ? { actor, profile } : null;
 }
+export async function bookingDetail(owner: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  const db = getDatabase();
+  const owned = and(eq(bookings.id,id),eq(bookings.owner,owner));
+  const [item] = await db.select({job:bookings, review:reviews, notes:rejectionNotes})
+    .from(bookings).leftJoin(reviews,eq(reviews.booking,bookings.id)).where(owned).limit(1);
+  if (!item) return null;
+  const events = await db.select({
+    action:audit.action, at:sql<Date>`max(${audit.created})`.mapWith(audit.created),
+  }).from(audit).innerJoin(bookings,sql`${audit.target} = ${bookings.id}::text`)
+    .where(and(owned,eq(audit.entity,"bookings"))).groupBy(audit.action).limit(32);
+  return {...item, events};
+}
+
 export async function overview(owner: string) {
   const db = getDatabase();
   const [garage, jobs] = await Promise.all([
@@ -32,23 +47,15 @@ export async function overview(owner: string) {
   const history = jobs.filter(({ job }) =>
     ["COMPLETED", "PAYMENT_PENDING", "PAYMENT_COMPLETED"].includes(job.status),
   );
-  const active = jobs.filter(
-    ({ job }) =>
-      ![
-        "CANCELLED",
-        "REJECTED",
-        "EXPIRED",
-        "COMPLETED",
-        "PAYMENT_PENDING",
-        "PAYMENT_COMPLETED",
-      ].includes(job.status),
-  );
+  const cancelled = jobs.filter(({job}) => ["CANCELLED","REJECTED","EXPIRED"].includes(job.status));
+  const closed = new Set([...history,...cancelled]);
+  const active = jobs.filter(item => !closed.has(item));
   const pending = jobs.filter(
     ({ job, review }) =>
       ["ESTIMATE_PENDING", "PAYMENT_PENDING"].includes(job.status) ||
       (job.status === "PAYMENT_COMPLETED" && !review),
   );
-  return { garage, jobs, history, active, pending };
+  return { garage, jobs, history, active, cancelled, pending };
 }
 export type Query = Record<string, string>;
 export async function discover(query: Query) {
@@ -61,7 +68,7 @@ export async function discover(query: Query) {
     .select({ id: profiles.id, data: profiles.data, offers: profiles.offers })
     .from(profiles)
     .innerJoin(user, eq(user.id, profiles.id))
-    .where(and(eligible, after ? gt(profiles.id,after) : undefined))
+    .where(and(eligible, q.mechanic ? eq(profiles.id,q.mechanic) : undefined, after ? gt(profiles.id,after) : undefined))
     .orderBy(profiles.id).limit(batchSize), row => row.id);
   const ranked = db.select({
     id: bookings.mechanic, rating: reviews.rating, comment: reviews.comment,
@@ -70,7 +77,7 @@ export async function discover(query: Query) {
     .innerJoin(bookings, eq(bookings.id, reviews.booking))
     .innerJoin(profiles, eq(profiles.id, bookings.mechanic))
     .innerJoin(user, eq(user.id, profiles.id))
-    .where(and(eligible, eq(bookings.status,"PAYMENT_COMPLETED"), eq(reviews.moderation,"VISIBLE")))
+    .where(and(eligible, q.mechanic ? eq(profiles.id,q.mechanic) : undefined, eq(bookings.status,"PAYMENT_COMPLETED"), eq(reviews.moderation,"VISIBLE")))
     .as("ranked");
   const feedback = await batches(after => db.select({
     id: ranked.id,

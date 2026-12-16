@@ -1,5 +1,13 @@
 # Changelog
 
+- 2026-12-16 · Added booking pin selection, address confirmation, scheduling and stage-based mechanic location access. Apply migration 0007 before deployment. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)
+
+- 2026-12-16 · Booking chat · Two-party delivery, persistence, authorization, lost-response retry and submission limits verified with separate Better Auth sessions. Migration 0006 applied locally.
+
+- 2026-12-16 · Customer booking details · Owner-only deep links, filters, timeline and actions passed production browser tests across all 16 database states.
+
+- 2026-12-16 · Public mechanic profiles · Directory links, profile privacy and selected mechanic booking navigation passed production Edge checks on Extra-Features.
+
 - 2026-12-16 · Backend reliability · Duplicate creation and acceptance, assignment isolation, foreign keys and audit rollback verified on isolated PostgreSQL. Lint, typecheck, build and 50 tests passed.
 
 - 2026-12-16 · Admin operations · Application and complaint decisions, account controls, category validation and audit history passed isolated checks. Lint, typecheck, production build and 48 tests passed.

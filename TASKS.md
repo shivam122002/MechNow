@@ -1,5 +1,14 @@
 # MECHNOW Tasks
 
+- [ ] Verify live OSM tiles and device GPS on a phone, then review scheduled requests with an assigned mechanic. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)
+
+- [x] Verify persistent booking communication using the polling fallback.
+- [ ] Evaluate Socket.IO deployment and permitted contact options when configured.
+
+- [x] Test booking detail ownership, login return, stage-specific actions and filters.
+
+- [x] Verify public mechanic profiles and authenticated booking handoff with isolated accounts.
+
 - [ ] Add end-to-end pagination for large portal collections. Verify transactional financial writes when payment and earnings persistence exists.
 
 - [ ] Verify admin operations in a signed-in browser against a disposable test database.

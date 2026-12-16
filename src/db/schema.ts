@@ -1,4 +1,4 @@
-import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, uuid, serial, index, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const serviceCategories = pgTable("service_categories", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -97,6 +97,8 @@ export const bookings = pgTable("bookings", {
   business: text("business").notNull(),
   service: text("service").notNull(),
   address: text("address").notNull(),
+  servicePoint: text("service_point"),
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
   estimate: integer("estimate"),
   scope: text("scope"),
   completed: timestamp("completed", { withTimezone: true }),
@@ -105,6 +107,19 @@ export const bookings = pgTable("bookings", {
   status: bookingStatus("status").default("REQUESTED").notNull(),
   created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),
 });
+export const messages = pgTable("booking_messages", {
+  id: serial("id").primaryKey(),
+  booking: uuid("booking").notNull().references(() => bookings.id),
+  sender: text("sender").notNull().references(() => user.id),
+  clientId: uuid("client_id").notNull(),
+  body: text("body").notNull(),
+  created: timestamp("created", {withTimezone:true}).notNull().defaultNow(),
+}, table => [
+  uniqueIndex("booking_message_retry").on(table.booking, table.sender, table.clientId),
+  index("booking_message_history").on(table.booking, table.id),
+  index("booking_message_rate").on(table.sender, table.created),
+]);
+
 export const reviews = pgTable("reviews", {
   booking: uuid("booking")
     .primaryKey()

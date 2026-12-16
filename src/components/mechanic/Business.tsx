@@ -183,7 +183,7 @@ export async function Business({
             className="h-72 w-full rounded-xl"
             referrerPolicy="no-referrer"
             src={
-              "https://www.openstreetmap.org/export/embed.html?bbox=" +
+              (process.env.NEXT_PUBLIC_OSM_EMBED_URL ?? "https://www.openstreetmap.org/export/embed.html") + "?bbox=" +
               [
                 coords.lng - 0.04,
                 coords.lat - 0.04,

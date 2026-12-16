@@ -7,6 +7,7 @@ export function dashboard(role: Actor["role"]) {
 }
 
 export function safeNext(value: unknown) {
+  if (typeof value === "string" && /^\/customer\/bookings\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) return value;
   return typeof value === "string" && value.length <= 2048 &&
     /^\/(?:dashboard|portal\/(?:customer|mechanic|admin)|(?:customer|mechanic|admin)\/[a-z-]+)(?:\?[^#\\\s]*)?$/.test(value)
     ? value : "/dashboard";

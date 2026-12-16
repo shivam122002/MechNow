@@ -1,5 +1,13 @@
 # Evidence Index
 
+- 2026-12-16 · Booking location and scheduling. [Test evidence](evidence/testing/2026-12-16-booking-location.md)
+
+- [Booking chat](evidence/testing/2026-12-16-booking-chat.md)
+
+- [Customer booking details](evidence/testing/2026-12-16-customer-booking-details.md)
+
+- [Public mechanic profiles](evidence/testing/2026-12-16-public-profiles.md)
+
 - [Backend reliability](evidence/testing/2026-12-16-backend-reliability.md)
 
 - [Admin operations](evidence/testing/2026-12-16-admin-operations.md)

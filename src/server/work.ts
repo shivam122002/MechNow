@@ -1,4 +1,4 @@
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, getTableColumns, inArray, sql } from "drizzle-orm";
 import { batches, batchSize } from "./queries";
 import { changeBooking, rejectionNotes, steps } from "./booking";
 export { steps };
@@ -25,8 +25,15 @@ export function catalog(p: Pick<Profile, "offers" | "data">): Offer[] {
   );
 }
 export async function workload(id: string) {
+  const shareLocation = inArray(bookings.status, [
+    "ACCEPTED","ON_THE_WAY","ARRIVED","ESTIMATE_PENDING","ESTIMATE_APPROVED","SERVICE_IN_PROGRESS",
+  ]);
   const all = await batches(after => getDatabase()
-    .select({ job: bookings, name: user.name, review: reviews, notes: rejectionNotes })
+    .select({ job: {
+      ...getTableColumns(bookings),
+      address: sql<string | null>`case when ${shareLocation} then ${bookings.address} end`,
+      servicePoint: sql<string | null>`case when ${shareLocation} then ${bookings.servicePoint} end`,
+    }, name: user.name, review: reviews, notes: rejectionNotes })
     .from(bookings)
     .innerJoin(user, eq(user.id, bookings.owner))
     .leftJoin(reviews, eq(reviews.booking, bookings.id))

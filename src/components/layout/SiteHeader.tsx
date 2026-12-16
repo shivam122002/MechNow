@@ -1,7 +1,7 @@
 import { Wrench } from "lucide-react";
 import Link from "next/link";
 
-export function SiteHeader() {
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean } = {}) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -41,6 +41,7 @@ export function SiteHeader() {
               <Link href="/#faq">FAQ</Link>
             </nav>
           </details>
+          {signedIn ? <Link href="/dashboard" className="text-sm font-semibold text-brand-700">Dashboard</Link> : <>
           <Link href="/login" className="text-sm">
             Log in
           </Link>
@@ -50,6 +51,7 @@ export function SiteHeader() {
           >
             Sign up
           </Link>
+          </>}
         </div>
       </div>
     </header>

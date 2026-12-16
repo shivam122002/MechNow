@@ -18,7 +18,7 @@ async function deliver(email: string, url: string, subject: string) {
     }
     throw new Error("Email delivery is not configured");
   }
-  const result = await fetch("https://api.resend.com/emails", {
+  const result = await fetch(serverEnv.RESEND_API_URL, {
     method: "POST",
     headers: {
       Authorization: "Bearer " + serverEnv.RESEND_API_KEY,
