@@ -1,6 +1,14 @@
 # MECHNOW · December 16, 2026
 
-Phases 3–5 remain in progress. The current branch is Improvements/UI-Improve. Global form controls and feedback styling are ready for review across public, customer, mechanic and admin areas.
+Backend reliability · Duplicate creation and acceptance, assignment isolation, foreign keys and audit rollback verified on isolated PostgreSQL. Lint, typecheck, build and 50 tests passed.
+
+Admin operations · Application and complaint decisions, account controls, category validation and audit history passed isolated checks. Lint, typecheck, production build and 48 tests passed.
+
+Mechanic service-area consistency · Shared validation, legacy address review and booking labels passed lint, typecheck, build and 38 tests including temporary PostgreSQL fixtures.
+
+Booking decisions now reuse the transition map and audit log. Lint, typecheck, build and 30 tests passed including temporary PostgreSQL tables. Browser and simultaneous transaction checks remain open.
+
+Phases 3–5 remain in progress on Improvements/backend. Server guards now use verified Better Auth sessions, role dashboards and validated login destinations. See competition/evidence/testing/2026-12-16-access.md.
 
 Migration 0004 applied after 0003. Existing onboarding selections populate the initial service list. New direct bookings save vehicle details. Inspection happens at ARRIVED, followed by ESTIMATE_PENDING, customer approval, service and completion. The request bell shows a count when the page loads.
 

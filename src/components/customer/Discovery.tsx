@@ -84,7 +84,7 @@ export async function Discovery({
                 {m.average
                   ? m.average.toFixed(1) +
                     " / 5 · " +
-                    m.ratings.length +
+                    m.reviewCount +
                     " reviews"
                   : "No ratings yet"}
               </p>
@@ -113,6 +113,7 @@ export async function Discovery({
                     {o.price && "from ₹" + o.price} {o.description}
                   </p>
                 ))}
+                {m.reviewCount > m.ratings.length && <p>Latest {m.ratings.length} reviews</p>}
                 {m.ratings.map((r, i) => (
                   <blockquote key={i}>
                     {r.rating}/5 · {r.comment}

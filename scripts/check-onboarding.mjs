@@ -167,7 +167,7 @@ try {
   await m.locator("[name=services]").first().check();
   await m.locator("[name=vehicles]").first().check();
   await save(m, {}, "Service area");
-  await save(m, { location: "Pune", radius: "10" }, "Identity and documents");
+  await save(m, { address: "Test street", location: "Pune", radius: "10" }, "Identity and documents");
   for (const k of ["identity", "support"])
     await m.locator("[name=" + k + "]").setInputFiles({
       name: "example.png",
@@ -186,7 +186,7 @@ try {
   const check = async (approved) => {
     assert.equal(
       (await post(m, { id: randomUUID() }, "/api/bookings/accept")).status(),
-      approved ? 409 : 403,
+      approved ? 404 : 403,
     );
     await c.goto(base + "/find-mechanic?location=Pune");
     assert.equal(
@@ -360,7 +360,9 @@ try {
         headers: { Origin: base },
         form: { action: "cancel", id: reference },
       });
-      assert.equal(blocked.status(), 409);
+      assert.equal(blocked.status(), 404);
+      await c.getByText("Cancel booking", { exact: true }).first().click();
+      await c.getByLabel("Cancellation reason").first().fill("Plans changed");
       c.once("dialog", (dialog) => dialog.accept());
       await c.getByText("Cancel request", { exact: true }).click();
       await c.getByText("CANCELLED", { exact: true }).waitFor();
@@ -412,13 +414,13 @@ try {
         );
         assert.equal(
           (await post(other, { ...accept, status: "ACCEPTED" })).status(),
-          409,
+          404,
         );
         const race = await Promise.all([post(m, accept), post(m, accept)]);
         assert.deepEqual(race.map((r) => r.status()).sort(), [200, 409]);
         assert.equal(
           (await post(other, { ...accept, status: "ACCEPTED" })).status(),
-          409,
+          404,
         );
       } finally {
         await db.query(
@@ -433,16 +435,21 @@ try {
         await work({
           ...accept,
           status,
-          estimate: "700",
-          scope: "Inspect and repair",
+          ...(status === "ARRIVED" ? { estimate: "700", scope: "Inspect and repair" } : {}),
         });
       await work({ ...accept, status: "ESTIMATE_APPROVED" }, 409);
       await c.goto(base + "/customer/bookings");
       await c.getByText("ESTIMATE PENDING", { exact: true }).click();
+      await c.getByText("Reject estimate", { exact: true }).click();
+      await c.getByLabel("Reason for rejection").fill("Please revise scope");
+      await c.getByText("Request revision", { exact: true }).click();
+      await c.getByText(/Awaiting revision/).first().waitFor();
+      await work({ ...accept, status:"ARRIVED", round:"1", estimate:"700", scope:"Revised repair" });
+      await c.reload();
       await c.getByText("Approve estimate", { exact: true }).click();
       await c.getByText("Estimate approved", { exact: true }).first().waitFor();
       for (const status of ["ESTIMATE_APPROVED", "SERVICE_IN_PROGRESS"])
-        await work({ ...accept, status });
+        await work({ ...accept, status, round:"1" });
       await m.goto(base + "/mechanic/completed");
       await m.getByText("Reference " + job).waitFor();
       console.log(
@@ -524,7 +531,7 @@ try {
             "/api/customer",
           )
         ).status(),
-        403,
+        401,
       );
       const signIn = () =>
         other.request.post(base + "/api/auth/sign-in/email", {

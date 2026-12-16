@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { bookingLabel } from "@/lib/booking-label";
+import { cancellable } from "@/server/booking";
+import { Suspense } from "react";
+import Loading from "@/components/PortalLoading";
+import { requirePage } from "@/server/access";
 import { notFound, redirect } from "next/navigation";
 import { customer, overview, type Query } from "@/server/customer";
 import { Shell } from "@/components/customer/Shell";
@@ -43,6 +48,7 @@ const feedback: Record<string, string> = {
   profile: "Profile updated",
   book: "Booking request saved",
   approve: "Estimate approved",
+  rejectEstimate: "Revision requested",
   cancel: "Request cancelled",
   review: "Review submitted",
 };
@@ -194,14 +200,14 @@ function Jobs({ items }: { items: Data["jobs"] }) {
     );
   return (
     <div className="space-y-3">
-      {items.map(({ job, review }) => (
+      {items.map(({ job, review, notes }) => (
         <Card key={job.id} className="overflow-hidden p-0">
           <details>
             <summary className="flex list-none flex-wrap items-center justify-between gap-4 p-5">
               <span>
                 <strong className="block text-base">{job.service}</strong>
                 <span className="block text-sm text-muted">
-                  {job.business} · {job.created.toLocaleDateString("en-IN")}
+                  {bookingLabel(job.business, job.created.toLocaleDateString("en-IN"))}
                 </span>
               </span>
               <span className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700">
@@ -211,31 +217,43 @@ function Jobs({ items }: { items: Data["jobs"] }) {
             <div className="space-y-3 border-t border-line bg-canvas p-5 text-sm">
               <p>Reference {job.id}</p>
               <p>
-                {job.registration} · {job.address}
+                {bookingLabel(job.vehicleLabel, job.registration, job.address) || "Vehicle and location unavailable"}
               </p>
               <p>{job.problem}</p>
               {job.estimate && (
                 <p>
+                  {job.status === "ARRIVED" && notes.round > 0 && "Rejected estimate · "}
                   {job.scope} · ₹{job.estimate}
                 </p>
               )}
-              {job.status === "ESTIMATE_PENDING" && job.estimate && (
-                <Action
-                  action="approve"
-                  label="Approve estimate"
-                  id={job.id}
-                  to="bookings"
-                >
-                  <input type="hidden" name="amount" value={job.estimate} />
-                </Action>
+              {job.status === "ARRIVED" && notes.round > 0 && (
+                <p className="rounded-xl bg-brand-50 p-3">Awaiting revision · {notes.latest}</p>
               )}
-              {job.status === "REQUESTED" && (
-                <Action
-                  action="cancel"
-                  id={job.id}
-                  label="Cancel request"
-                  to="bookings"
-                />
+              {job.status === "ESTIMATE_PENDING" && job.estimate && (
+                <>
+                  <Action action="approve" label="Approve estimate" id={job.id} to="bookings">
+                    <input type="hidden" name="status" value={job.status} />
+                    <input type="hidden" name="round" value={notes.round} />
+                  </Action>
+                  <details>
+                    <summary className="cursor-pointer py-2 font-semibold">Reject estimate</summary>
+                    <Action action="rejectEstimate" label="Request revision" id={job.id} to="bookings">
+                      <input type="hidden" name="status" value={job.status} />
+                      <input type="hidden" name="round" value={notes.round} />
+                      <label>Reason for rejection<textarea className="field" name="reason" maxLength={500} required /></label>
+                    </Action>
+                  </details>
+                </>
+              )}
+              {cancellable.includes(job.status) && (
+                <details>
+                  <summary className="cursor-pointer py-2 font-semibold text-red-700">Cancel booking</summary>
+                  <Action action="cancel" id={job.id} label="Cancel request" to="bookings">
+                    <input type="hidden" name="status" value={job.status} />
+                    <input type="hidden" name="round" value={notes.round} />
+                    <label>Cancellation reason<textarea className="field" name="reason" maxLength={500} required /></label>
+                  </Action>
+                </details>
               )}
               {job.status === "PAYMENT_COMPLETED" && !review && (
                 <Action
@@ -285,12 +303,25 @@ export default async function Page({
   params: Promise<{ section: string }>;
   searchParams: Promise<Query>;
 }) {
-  const me = await customer();
-  if (!me) redirect("/portal/customer");
   const { section } = await params;
   if (!Object.hasOwn(titles, section)) notFound();
   const q = await searchParams;
-  const { actor, profile } = me;
+  const actor = await requirePage("/customer/" + section, q, "CUSTOMER");
+  const me = await customer(actor);
+  if (!me) redirect("/portal/customer");
+  const { profile } = me;
+  return (
+    <Suspense fallback={<Loading />}>
+      <Content {...{ actor, profile, section, q }} />
+    </Suspense>
+  );
+}
+
+async function Content({ actor, profile, section, q }: {
+  actor: Awaited<ReturnType<typeof requirePage>>;
+  section: string;
+  profile: NonNullable<Awaited<ReturnType<typeof customer>>>["profile"]; q: Query;
+}) {
   const data = await overview(actor.id);
   const { garage, jobs, history, active, pending } = data;
   const metrics = [

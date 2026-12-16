@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { redirect, notFound, forbidden } from "next/navigation";
+import { Suspense } from "react";
+import Loading from "@/components/PortalLoading";
+import { notFound } from "next/navigation";
 import {
   Users,
   Wrench,
@@ -9,7 +11,7 @@ import {
   Clock,
   ArrowUpRight,
 } from "lucide-react";
-import { current } from "@/server/profile";
+import { requirePage } from "@/server/access";
 import {
   list,
   stats,
@@ -184,9 +186,6 @@ export default async function Page({
   params: Promise<{ section: string }>;
   searchParams: Promise<Query>;
 }) {
-  const actor = await current();
-  if (!actor) redirect("/login");
-  if (actor.role !== "ADMIN") forbidden();
   const { section } = await params,
     q = await searchParams;
   if (
@@ -194,6 +193,19 @@ export default async function Page({
     !["dashboard", "settings", "reports"].includes(section)
   )
     notFound();
+  const actor = await requirePage("/admin/" + section, q, "ADMIN");
+  return (
+    <Suspense fallback={<Loading />}>
+      <Content {...{ actor, section, q }} />
+    </Suspense>
+  );
+}
+
+async function Content({ actor, section, q }: {
+  actor: Awaited<ReturnType<typeof requirePage>>;
+  section: string;
+  q: Query;
+}) {
   const s = await stats();
   return (
     <AdminShell

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { point as validPoint } from "@/lib/distance";
 export function Coordinates({ initial }: { initial?: string }) {
   const [point, setPoint] = useState(initial || "");
   const [message, setMessage] = useState("");
@@ -29,8 +30,14 @@ export function Coordinates({ initial }: { initial?: string }) {
       <button className="text-brand-700" type="button" onClick={locate}>
         Use current location for distance matching
       </button>
+      {initial && validPoint(initial) && (
+        <label className="my-2 flex items-center gap-2">
+          <input type="checkbox" name="confirmPoint" value="yes" />
+          I confirm the coordinates match my base after changing the address, area or GPS.
+        </label>
+      )}
       <p role="status">
-        {message || (point ? "GPS location selected" : "Optional")}
+        {message || (point ? validPoint(point) ? "GPS location selected" : "Check coordinates" : initial && validPoint(initial) ? "Saved coordinates will be kept." : "Optional")}
       </p>
     </div>
   );

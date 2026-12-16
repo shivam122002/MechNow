@@ -1,5 +1,15 @@
 # Evidence Index
 
+- [Backend reliability](evidence/testing/2026-12-16-backend-reliability.md)
+
+- [Admin operations](evidence/testing/2026-12-16-admin-operations.md)
+
+- [Mechanic service area and legacy data](evidence/testing/2026-12-16-service-area.md)
+
+- [Booking decisions](evidence/testing/2026-12-16-booking-decisions.md)
+
+- [Protected routes and ownership](evidence/testing/2026-12-16-access.md)
+
 - [Mechanic workspace and direct booking checks](evidence/testing/2026-12-16-mechanic.md)
 - [Global UI improvements and audit coverage](evidence/testing/2026-12-16-ui-improvements.md)
 - [Public website and discovery audit coverage](evidence/testing/2026-12-16-public-discovery.md)

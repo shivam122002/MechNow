@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Action } from "@/components/customer/Action";
 import { Coordinates } from "@/components/Coordinates";
 import { point } from "@/lib/distance";
+import { baseAddress, coverage } from "@/lib/service-area";
 import { categories } from "@/lib/catalog";
 import type { Offer, profiles } from "@/db/schema";
 type Profile = typeof profiles.$inferSelect;
@@ -129,7 +130,7 @@ export async function Business({
               name="address"
               required
               maxLength={180}
-              defaultValue={d.address}
+              defaultValue={baseAddress(d)}
               className="field"
             />
           </label>
@@ -137,7 +138,7 @@ export async function Business({
             Service locations (comma separated)
             <input
               name="location"
-              defaultValue={d.location}
+              defaultValue={d.location ?? ""}
               required
               maxLength={180}
               className="field"
@@ -147,7 +148,7 @@ export async function Business({
             Coverage radius (km)
             <input
               name="radius"
-              defaultValue={d.radius}
+              defaultValue={d.radius ?? ""}
               required
               min="1"
               max="200"
@@ -174,9 +175,8 @@ export async function Business({
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-bold">Saved location</h2>
-        <p>
-          {d.location} · {d.radius} km
-        </p>
+        <p>{coverage(d)}</p>
+        <p>{d.address?.trim() || (baseAddress(d) ? "Review the base from onboarding and save to confirm." : "Base address not provided.")}</p>
         {coords ? (
           <iframe
             title="Workshop location"

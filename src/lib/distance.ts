@@ -10,7 +10,8 @@ export function within(
   radius: number,
 ) {
   const from = point(query);
-  if (!from) return location.toLowerCase().includes(query.toLowerCase());
+  if (!from) return (location ?? "").toLowerCase().includes(query.toLowerCase());
+  if (!Number.isInteger(radius) || radius < 1 || radius > 200) return false;
   const to = point(coordinates);
   if (!to) return false;
   return distance(from, to) <= radius;

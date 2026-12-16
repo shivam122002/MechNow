@@ -23,8 +23,10 @@ await fetch(await localLink("Verify your MECHNOW account"),{redirect:"manual"});
 const login=await post("sign-in/email",{email,password});
 assert.ok(login.ok,"Verified login HTTP "+login.status);
 const cookie=login.headers.getSetCookie().map(v=>v.split(";")[0]).join("; ");
-for(const [role,status] of [["mechanic",200],["admin",404]]) {
-  assert.equal((await fetch(base+"/portal/"+role,{headers:{cookie}})).status,status);
+for(const [role,status] of [["mechanic",200],["admin",307]]) {
+  const response = await fetch(base+"/portal/"+role,{headers:{cookie},redirect:"manual"});
+  assert.equal(response.status,status);
+  if(role==="admin") assert.equal(new URL(response.headers.get("location"),base).pathname,"/mechanic/dashboard");
 }
 assert.ok((await post("sign-out",{},cookie)).ok);
 assert.equal((await fetch(base+"/api/auth/get-session",{headers:{cookie}}).then(r=>r.json())),null);

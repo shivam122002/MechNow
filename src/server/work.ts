@@ -1,9 +1,12 @@
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
+import { batches, batchSize } from "./queries";
+import { changeBooking, rejectionNotes, steps } from "./booking";
+export { steps };
 import { bookings, profiles, user, reviews, type Offer } from "@/db/schema";
 import { getDatabase } from "@/db";
 import { listings } from "./categories";
 import { categories } from "@/lib/catalog";
-import { point } from "@/lib/distance";
+import { parseArea } from "@/lib/service-area";
 import { z } from "zod";
 
 type Profile = typeof profiles.$inferSelect;
@@ -21,23 +24,15 @@ export function catalog(p: Pick<Profile, "offers" | "data">): Offer[] {
       }))
   );
 }
-type Status = typeof bookings.$inferSelect.status;
-export const steps: Partial<Record<Status, [Status, string]>> = {
-  REQUESTED: ["ACCEPTED", "Accept request"],
-  ACCEPTED: ["ON_THE_WAY", "Start journey"],
-  ON_THE_WAY: ["ARRIVED", "Confirm arrival"],
-  ARRIVED: ["ESTIMATE_PENDING", "Submit estimate"],
-  ESTIMATE_APPROVED: ["SERVICE_IN_PROGRESS", "Start service"],
-  SERVICE_IN_PROGRESS: ["COMPLETED", "Complete service"],
-};
 export async function workload(id: string) {
-  const all = await getDatabase()
-    .select({ job: bookings, name: user.name, review: reviews })
+  const all = await batches(after => getDatabase()
+    .select({ job: bookings, name: user.name, review: reviews, notes: rejectionNotes })
     .from(bookings)
     .innerJoin(user, eq(user.id, bookings.owner))
     .leftJoin(reviews, eq(reviews.booking, bookings.id))
-    .where(eq(bookings.mechanic, id))
-    .orderBy(desc(bookings.created));
+    .where(and(eq(bookings.mechanic, id), after ? gt(bookings.id, after) : undefined))
+    .orderBy(bookings.id).limit(batchSize), row => row.job.id);
+  all.sort((a,b) => b.job.created.getTime() - a.job.created.getTime());
   return {
     requests: all.filter((x) => x.job.status === "REQUESTED"),
     active: all.filter(
@@ -86,45 +81,7 @@ export async function updateWork(id: string, form: FormData) {
     if (p.state !== "APPROVED") return fail("Approval required.", 403);
     const offers = catalog(p);
     if (action === "advance" || action === "reject") {
-      const status = values.status as Status;
-      if (
-        !z.uuid().safeParse(values.id).success ||
-        !Object.hasOwn(steps, status)
-      )
-        return fail("Invalid request.");
-      const next = steps[status];
-      if (!next || (action === "reject" && status !== "REQUESTED"))
-        return fail("Invalid transition.");
-      if (status === "REQUESTED" && !p.online)
-        return fail("Go online to manage requests.", 403);
-      const estimate = z
-        .object({ estimate: money, scope: z.string().trim().min(3).max(500) })
-        .safeParse(values);
-      if (status === "ARRIVED" && !estimate.success)
-        return fail("Enter an amount and inspection findings.");
-      const [changed] = await tx
-        .update(bookings)
-        .set({
-          status: action === "reject" ? "REJECTED" : next[0],
-          ...(status === "ARRIVED" && estimate.success
-            ? {
-                estimate: Number(estimate.data.estimate),
-                scope: estimate.data.scope,
-              }
-            : {}),
-          ...(status === "SERVICE_IN_PROGRESS"
-            ? { completed: new Date() }
-            : {}),
-        })
-        .where(
-          and(
-            eq(bookings.id, String(values.id)),
-            eq(bookings.mechanic, id),
-            eq(bookings.status, status),
-          ),
-        )
-        .returning({ id: bookings.id });
-      return changed ? ok() : conflict();
+      return changeBooking(tx, { role: "MECHANIC", id, online: p.online }, values);
     }
     if (String(p.revision) !== values.revision) return conflict();
     if (action === "availability") {
@@ -149,7 +106,8 @@ export async function updateWork(id: string, form: FormData) {
             name: field,
             description: z.string().trim().max(400),
             price: money.or(z.literal("")),
-            types: z.array(z.enum(categories)).min(1).max(categories.length),
+            types: z.array(z.enum(categories)).min(1).max(categories.length)
+              .refine(types => new Set(types).size === types.length),
           })
           .safeParse({ ...values, types: form.getAll("types") });
         if (!result.success)
@@ -178,28 +136,19 @@ export async function updateWork(id: string, form: FormData) {
         .set({ offers, data, revision, online: p.online && offers.length > 0 })
         .where(own);
     } else if (action === "area" || action === "bio") {
-      const result = (
-        action === "area"
-          ? z.object({
-              address: field,
-              location: field,
-              point: z
-                .string()
-                .max(60)
-                .refine((v) => !v || !!point(v)),
-              radius: z
-                .string()
-                .regex(/^\d{1,3}$/)
-                .refine((v) => +v >= 1 && +v <= 200),
-              doorstep: z.enum(["Yes", "No"]),
-            })
-          : z.object({ bio: z.string().trim().max(400) })
-      ).safeParse(values);
-      if (!result.success) return fail("Check the fields and coordinates.");
-      await tx
-        .update(profiles)
-        .set({ revision, data: { ...p.data, ...result.data } })
-        .where(own);
+      const data = { ...p.data };
+      if (action === "area") {
+        const result = parseArea(data, form);
+        if (!result.values) return fail(result.error);
+        if (values.doorstep !== "Yes" && values.doorstep !== "No")
+          return fail("Select whether you offer doorstep service.");
+        Object.assign(data, result.values, { doorstep: values.doorstep });
+      } else {
+        const bio = z.string().trim().max(400).safeParse(values.bio);
+        if (!bio.success) return fail("Enter a bio of up to 400 characters.");
+        data.bio = bio.data;
+      }
+      await tx.update(profiles).set({ revision, data }).where(own);
     } else return fail("Unknown action.");
     return ok();
   });

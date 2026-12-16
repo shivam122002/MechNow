@@ -1,9 +1,9 @@
 import { Coordinates } from "@/components/Coordinates";
 import { otpEnabled } from "@/server/otp";
-import { redirect, forbidden } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { names } from "@/server/categories";
 import { eq } from "drizzle-orm";
-import { current } from "@/server/profile";
+import { requirePage } from "@/server/access";
 import { profiles } from "@/db/schema";
 import { getDatabase } from "@/db";
 import { Logout } from "@/components/Logout";
@@ -11,6 +11,7 @@ import { Save } from "@/components/Save";
 import { Business } from "@/components/Business";
 import { categories, stages } from "@/lib/catalog";
 import Link from "next/link";
+import { baseAddress } from "@/lib/service-area";
 
 function summary(data: Record<string, string>) {
   return (
@@ -29,9 +30,9 @@ export default async function Portal({
 }: {
   params: Promise<{ role: string }>;
 }) {
-  const actor = await current();
-  if (!actor) redirect("/login");
-  if ((await params).role !== actor.role.toLowerCase()) forbidden();
+  const { role } = await params;
+  if (role !== "customer" && role !== "mechanic" && role !== "admin") notFound();
+  const actor = await requirePage("/portal/" + role, {}, role === "admin" ? "ADMIN" : role === "mechanic" ? "MECHANIC" : "CUSTOMER");
   const db = getDatabase(),
     id = actor.id;
   const header = (
@@ -60,7 +61,7 @@ export default async function Portal({
         min={min}
         max={max}
         maxLength={180}
-        defaultValue={data[name]}
+        defaultValue={name === "address" && actor.role === "MECHANIC" ? baseAddress(data) : data[name] ?? ""}
         required
       />
     </label>
@@ -169,6 +170,7 @@ export default async function Portal({
         )}
         {step === 5 && (
           <>
+            {field("address", "Workshop or base address")}
             {field("location", "Service area or city")}
             <Coordinates initial={data.point} />
             {field("radius", "Coverage radius (km)", "number", 1, 200)}

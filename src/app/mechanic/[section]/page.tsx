@@ -1,5 +1,8 @@
-import { redirect, notFound, forbidden } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
+import { coverage } from "@/lib/service-area";
+import { Suspense } from "react";
+import Loading from "@/components/PortalLoading";
 import Image from "next/image";
 import {
   Inbox,
@@ -12,7 +15,7 @@ import {
 import { eq } from "drizzle-orm";
 import { getDatabase } from "@/db";
 import { profiles } from "@/db/schema";
-import { current } from "@/server/profile";
+import { requirePage } from "@/server/access";
 import { catalog, workload } from "@/server/work";
 import { Shell } from "@/components/customer/Shell";
 import { Action } from "@/components/customer/Action";
@@ -42,17 +45,28 @@ export default async function Workspace({
   params: Promise<{ section: string }>;
   searchParams: Promise<{ saved?: string; q?: string }>;
 }) {
-  const actor = await current();
-  if (!actor) redirect("/login");
   const { section } = await params;
-  if (actor.role !== "MECHANIC") forbidden();
   if (!pages.includes(section)) notFound();
+  const actor = await requirePage("/mechanic/" + section, await searchParams, "MECHANIC");
   const [p] = await getDatabase()
     .select()
     .from(profiles)
     .where(eq(profiles.id, actor.id));
   if (!p || (p.state === "DRAFT" && section !== "verification"))
     redirect("/portal/mechanic");
+  if (section === "dashboard" && p.state !== "APPROVED") redirect("/mechanic/verification");
+  return (
+    <Suspense fallback={<Loading />}>
+      <Content {...{ actor, section, p, searchParams }} />
+    </Suspense>
+  );
+}
+
+async function Content({ actor, section, p, searchParams }: {
+  actor: Awaited<ReturnType<typeof requirePage>>;
+  section: string;
+  p: typeof profiles.$inferSelect; searchParams: Promise<{saved?: string; q?: string}>;
+}) {
   const approved = p.state === "APPROVED",
     d = p.data,
     offers = catalog(p),
@@ -60,7 +74,9 @@ export default async function Workspace({
   const { requests, active, completed, feedback } = approved
     ? await workload(actor.id)
     : { requests: [], active: [], completed: [], feedback: [] };
-  const { saved, q } = await searchParams;
+  const { saved, q: search } = await searchParams;
+  const q = typeof search === "string" ? search.trim().slice(0, 100) : "";
+  const revisions = active.filter(({ job, notes }) => job.status === "ARRIVED" && notes.round > 0).length;
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {
       hour: "2-digit",
@@ -119,7 +135,7 @@ export default async function Workspace({
   return (
     <Shell
       section={section}
-      mechanic={{ count: requests.length }}
+      mechanic={{ count: requests.length + revisions, revisions }}
       name={actor.name}
       photo={p.files.photo}
       area={state}
@@ -206,7 +222,7 @@ export default async function Workspace({
                     ["My services", offers.length + " listed", "services"],
                     [
                       "Service area",
-                      d.location + " · " + d.radius + " km",
+                      coverage(d),
                       "area",
                     ],
                     ["Verification", state, "verification"],
@@ -339,7 +355,7 @@ export default async function Workspace({
                 {d.services} · {d.vehicles}
               </p>
               <p>
-                {d.location} · {d.radius} km
+                {coverage(d)}
               </p>
               {approved && (
                 <Action mechanic action="bio" label="Save profile" to="profile">

@@ -30,16 +30,16 @@ export function Form({
         body.set("id", id);
         body.set("entity", entity);
         if (action) body.set("action", action);
-        if (
-          !confirm(
-            "Confirm " +
-              String(body.get("decision") || body.get("action"))
-                .replaceAll("_", " ")
-                .toLowerCase() +
-              "? This will be recorded in the audit log.",
-          )
-        )
-          return;
+        const decision = body.get("decision");
+        const operation = decision === "DRAFT" ? "Request additional information"
+          : decision === "APPROVED" && body.get("expectedState") === "SUSPENDED" ? "Reactivate mechanic"
+          : decision === "SUSPENDED" ? "Suspend mechanic and take them offline"
+          : decision === "REJECTED" ? "Reject application"
+          : decision === "APPROVED" ? "Approve application"
+          : decision === "UNDER_REVIEW" ? "Start application review"
+          : action === "SUSPEND" ? "Suspend customer and revoke their sessions"
+          : label;
+        if (!confirm(operation + "? This will be recorded in the audit log.")) return;
         setError("");
         setBusy(true);
         try {

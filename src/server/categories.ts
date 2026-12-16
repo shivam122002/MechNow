@@ -1,13 +1,14 @@
 import { getDatabase } from "@/db";
 import { serviceCategories } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
+import { batches, batchSize } from "./queries";
 import { services } from "@/lib/catalog";
 export async function listings() {
-  const rows = await getDatabase()
+  const rows = await batches(after => getDatabase()
     .select()
     .from(serviceCategories)
-    .where(eq(serviceCategories.active, true))
-    .orderBy(serviceCategories.name);
+    .where(and(eq(serviceCategories.active, true), after ? gt(serviceCategories.name, after) : undefined))
+    .orderBy(serviceCategories.name).limit(batchSize), row => row.name);
   const order = (s: string) =>
     services.includes(s) ? services.indexOf(s) : 100;
   return rows.sort((a, b) => order(a.name) - order(b.name));

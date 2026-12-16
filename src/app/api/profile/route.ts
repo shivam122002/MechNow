@@ -1,8 +1,10 @@
-import { point } from "@/lib/distance";
+import { parseArea } from "@/lib/service-area";
+import { applicationOptions } from "@/lib/admin-actions";
 import { otpEnabled, mobileCheck } from "@/server/otp";
 import { getDatabase } from "@/db";
 import { profiles, decisions, vehicles, audit, user } from "@/db/schema";
 import { current } from "@/server/profile";
+import { readForm, runOperation } from "@/server/operation";
 import { eq } from "drizzle-orm";
 import { names } from "@/server/categories";
 import { categories, types } from "@/lib/catalog";
@@ -16,12 +18,18 @@ const invalid = () =>
 const denied = () =>
   Response.json({ error: "This action is unavailable." }, { status: 403 });
 const done = () => Response.json({ saved: true });
-export async function POST(req: Request) {
+export function POST(req: Request) {
+  return runOperation(() => postRequest(req));
+}
+async function postRequest(req: Request) {
   const actor = await current();
+  if (!actor) return Response.json({ error: "Login required" }, { status: 401 });
   if (!actor || req.headers.get("origin") !== new URL(req.url).origin)
     return denied();
   if (Number(req.headers.get("content-length")) > 2200000) return invalid();
-  const form = await req.formData();
+  const form = await readForm(req, ["services", "vehicles"], ["photo", "identity", "support"]);
+  if (!form) return invalid();
+  if (actor.role !== "ADMIN" && (form.has("decision") || form.get("entity") === "applications")) return denied();
   const read = (key: string) => String(form.get(key) ?? "").trim();
   const db = getDatabase(),
     id = actor.id;
@@ -31,8 +39,9 @@ export async function POST(req: Request) {
       .safeParse(read("decision"));
     const applicant = read("id"),
       note = read("note");
-    if (!decision.success || note.length < 3 || note.length > 500)
-      return invalid();
+    if (!decision.success || !applicant) return invalid();
+    if (note.length < 3 || note.length > 500)
+      return Response.json({error: "Provide a reason between 3 and 500 characters."}, {status: 400});
     const state = decision.data;
     return db.transaction(async (tx) => {
       const [target] = await tx
@@ -46,17 +55,10 @@ export async function POST(req: Request) {
         .from(profiles)
         .where(eq(profiles.id, applicant))
         .for("update");
-      if (
-        !row ||
-        !(row.state === "PENDING_VERIFICATION"
-          ? state !== "SUSPENDED"
-          : row.state === "UNDER_REVIEW"
-            ? ["APPROVED", "REJECTED", "DRAFT"].includes(state)
-            : row.state === "APPROVED"
-              ? state === "SUSPENDED"
-              : row.state === "SUSPENDED" && state === "APPROVED")
-      )
-        return denied();
+      if (!row) return denied();
+      if ((form.has("expectedState") && read("expectedState") !== row.state) ||
+          !applicationOptions(row.state).includes(state))
+        return Response.json({ error: "Application changed or decision unavailable. Refresh before continuing." }, { status: 409 });
       await tx
         .update(profiles)
         .set({
@@ -72,7 +74,7 @@ export async function POST(req: Request) {
         .insert(audit)
         .values({
           actor: id,
-          action: state === "DRAFT" ? "INFORMATION_REQUESTED" : state,
+          action: state === "DRAFT" ? "INFORMATION_REQUESTED" : row.state === "SUSPENDED" ? "REACTIVATED" : state,
           entity: "applications",
           target: applicant,
           note,
@@ -93,7 +95,7 @@ export async function POST(req: Request) {
           .replace(/\s/g, ""),
         model = read("model");
       if (
-        !/^[A-Z0-9-]{4,18}$/.test(registration) ||
+        !/^(?=.*[A-Z0-9])[A-Z0-9-]{4,18}$/.test(registration) ||
         !model ||
         model.length > 80
       )
@@ -162,7 +164,7 @@ export async function POST(req: Request) {
           ["type", "business", "detail"],
           ["years", "specialization"],
           ["services", "vehicles"],
-          ["location", "radius"],
+          [],
           [],
           [],
         ][step];
@@ -177,7 +179,7 @@ export async function POST(req: Request) {
               ? types
               : null;
       if (
-        !values.length ||
+        !values.length || new Set(values).size !== values.length ||
         values.some(
           (v) => !v || v.length > 180 || (options && !options.includes(v)),
         )
@@ -187,15 +189,11 @@ export async function POST(req: Request) {
     }
     if (step === 3 && !/^([0-9]|[1-5][0-9]|60)$/.test(data.years))
       return invalid();
-    if (step === 5) {
-      if (read("point") && !point(read("point"))) return invalid();
-      data.point = read("point");
+    if (!customer && step === 5) {
+      const area = parseArea(data, form);
+      if (!area.values) return Response.json({ error: area.error }, { status: 400 });
+      Object.assign(data, area.values);
     }
-    if (
-      step === 5 &&
-      !z.coerce.number().int().min(1).max(200).safeParse(data.radius).success
-    )
-      return invalid();
     for (const key of customer
       ? ["photo"]
       : step === 6

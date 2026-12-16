@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import { getDatabase } from "@/db";
+import { pageNumber } from "./queries";
 export type Row = Record<string, string>;
 export type Query = Record<string, string>;
 export async function rows(query: SQL) {
@@ -82,9 +83,29 @@ export const columns: Record<string, string[]> = {
   ],
   audit: ["actor", "action", "entity", "target", "created", "note"],
 };
+const states = [
+  "DRAFT",
+  "PENDING_VERIFICATION",
+  "UNDER_REVIEW",
+  "APPROVED",
+  "REJECTED",
+  "SUSPENDED",
+];
+export const filters: Record<string, string[]> = {
+  applications: states,
+  mechanics: states,
+  customers: ["ACTIVE", "SUSPENDED", "UNVERIFIED"],
+  bookings: Object.keys(groups),
+  complaints: ["OPEN", "UNDER_REVIEW", "RESOLVED", "CLOSED"],
+  reviews: ["VISIBLE", "REPORTED", "HIDDEN"],
+  services: ["ACTIVE", "INACTIVE"],
+};
 export async function list(section: string, q: Query = {}, limit = 12) {
+  if (!Object.hasOwn(queries, section)) return [];
+  if (q.status && !filters[section]?.includes(q.status)) return [];
   const query = queries[section];
-  const page = Math.max(1, Math.min(100000, parseInt(q.page) || 1));
+  const page = pageNumber(q.page);
+  limit = Number.isSafeInteger(limit) ? Math.max(1, Math.min(100, limit)) : 12;
   const term = String(q.q || "")
     .trim()
     .slice(0, 100);
@@ -112,7 +133,7 @@ export async function list(section: string, q: Query = {}, limit = 12) {
 }
 export async function record(section: string, id: string) {
   const [item] = await rows(
-    sql`select * from (${queries[section]}) t where id::text=${id}`,
+    sql`select * from (${queries[section]}) t where id::text=${id} limit 1`,
   );
   return item;
 }

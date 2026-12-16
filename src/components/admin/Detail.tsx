@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { applicationOptions, nextComplaintStatus } from "@/lib/admin-actions";
 import { Card } from "@/components/ui/card";
 import { categories } from "@/lib/catalog";
 import { record, related, type Row } from "@/server/admin";
@@ -83,13 +84,7 @@ function Controls({ section, row: r }: { section: string; row: Row }) {
       </Form>
     );
   if (section === "complaints") {
-    const next = (
-      {
-        OPEN: "UNDER_REVIEW",
-        UNDER_REVIEW: "RESOLVED",
-        RESOLVED: "CLOSED",
-      } as Record<string, string>
-    )[status];
+    const next = nextComplaintStatus(status);
     return next ? (
       <Form
         entity={section}
@@ -119,21 +114,10 @@ function Controls({ section, row: r }: { section: string; row: Row }) {
       </Form>
     );
   if (["mechanics", "applications"].includes(section)) {
-    const options =
-      status === "APPROVED"
-        ? ["SUSPENDED"]
-        : status === "SUSPENDED"
-          ? ["APPROVED"]
-          : status === "DRAFT" || status === "REJECTED"
-            ? []
-            : [
-                ...(status === "PENDING_VERIFICATION" ? ["UNDER_REVIEW"] : []),
-                "APPROVED",
-                "REJECTED",
-                "DRAFT",
-              ];
+    const options = applicationOptions(status);
     return options.length ? (
       <Form entity="applications" id={id} label="Record decision">
+        <input name="expectedState" type="hidden" value={status} />
         <label>
           Decision
           <select name="decision" className="field">

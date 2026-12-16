@@ -1,5 +1,15 @@
 # MECHNOW Tasks
 
+- [ ] Add end-to-end pagination for large portal collections. Verify transactional financial writes when payment and earnings persistence exists.
+
+- [ ] Verify admin operations in a signed-in browser against a disposable test database.
+
+- [ ] Check mobile and desktop service-area form and map with a signed-in mechanic.
+
+- [ ] Verify revised estimates and cancellation in both portals and race service start against cancellation using independent database sessions.
+
+- [ ] Run authenticated cross-role checks with isolated PostgreSQL fixtures on Improvements/backend.
+
 ## UI design system · Improvements/UI-Improve
 
 - [x] Standardize native select, input, textarea, checkbox and label styling.

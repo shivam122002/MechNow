@@ -63,7 +63,7 @@ export function Shell({
   children,
 }: {
   section: string;
-  mechanic?: { count: number };
+  mechanic?: { count: number; revisions: number };
   name: string;
   area: string;
   photo?: string;
@@ -154,8 +154,8 @@ export function Shell({
           </Link>
         </div>
         <Link
-          href={mechanic ? "/mechanic/requests" : "/customer/notifications"}
-          aria-label="Notifications"
+          href={mechanic ? mechanic.revisions ? "/mechanic/active" : "/mechanic/requests" : "/customer/notifications"}
+          aria-label={mechanic ? `${mechanic.revisions} estimate revisions, ${mechanic.count - mechanic.revisions} requests` : "Notifications"}
           className="p-3"
         >
           <Bell size={21} />

@@ -1,2 +1,5 @@
 import {AuthForm} from "@/components/AuthForm";
-export default async function Page({searchParams}:{searchParams:Promise<{token?:string}>}){return <AuthForm mode="login" token={(await searchParams).token}/>}
+import { safeNext } from "@/server/access";
+export default async function Page({searchParams}:{searchParams:Promise<{next?:string}>}) {
+  return <AuthForm mode="login" destination={safeNext((await searchParams).next)} />
+}
