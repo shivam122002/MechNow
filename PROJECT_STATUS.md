@@ -1,5 +1,7 @@
 # MECHNOW · December 16, 2026
 
+Payment and earnings integration started on `feature/Payment-integrations`. Migration 0008 adds idempotent payment records and persisted mechanic earnings. Mock online payment and assigned-mechanic cash confirmation are implemented. Focused payment rule test passed. Full workflow and browser verification remain pending.
+
 - Booking requests support optional confirmed pins and future IST times. Local migration and automated checks passed. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)
 
 Booking chat · Two-party delivery, persistence, authorization, lost-response retry and submission limits verified with separate Better Auth sessions. Migration 0006 applied locally.

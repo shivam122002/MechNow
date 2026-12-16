@@ -107,6 +107,27 @@ export const bookings = pgTable("bookings", {
   status: bookingStatus("status").default("REQUESTED").notNull(),
   created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),
 });
+export const paymentStatus = pgEnum("payment_status", ["PENDING", "SUCCEEDED", "FAILED", "CASH_CONFIRMED"]);
+export const payments = pgTable("payments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  booking: uuid("booking").notNull().unique().references(() => bookings.id),
+  amount: integer("amount").notNull(),
+  provider: text("provider").notNull().default("mock"),
+  status: paymentStatus("status").notNull().default("PENDING"),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  actor: text("actor").references(() => user.id),
+  paidAt: timestamp("paid_at", {withTimezone:true}),
+  created: timestamp("created", {withTimezone:true}).notNull().defaultNow(),
+});
+export const earnings = pgTable("mechanic_earnings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  booking: uuid("booking").notNull().unique().references(() => bookings.id),
+  mechanic: text("mechanic").notNull().references(() => profiles.id),
+  gross: integer("gross").notNull(),
+  platformFee: integer("platform_fee").notNull(),
+  net: integer("net").notNull(),
+  created: timestamp("created", {withTimezone:true}).notNull().defaultNow(),
+});
 export const messages = pgTable("booking_messages", {
   id: serial("id").primaryKey(),
   booking: uuid("booking").notNull().references(() => bookings.id),

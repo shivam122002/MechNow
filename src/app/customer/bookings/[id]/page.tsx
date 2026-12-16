@@ -86,8 +86,11 @@ export default async function BookingPage({params}:{params:Promise<{id:string}>}
         </Card>
         <Card className="space-y-3 p-5">
           <h2 className="text-lg font-bold">Payment</h2>
-          <p>{paid ? "Payment completed" : status === "PAYMENT_PENDING" ? "Payment pending" :
-            finished || closed ? "No payment status recorded." : "No payment requested here."}</p>
+          {paid ? <p>Payment completed</p> : status === "COMPLETED" && validEstimate(job) ? <>
+            <p className="text-2xl font-bold">₹{job.estimate}</p>
+            <p className="text-sm text-muted">Amount from the approved server-side estimate. Development payments use the configured mock provider.</p>
+            <form action="/api/payment" method="post"><input type="hidden" name="id" value={job.id}/><input type="hidden" name="action" value="pay"/><button className="button" type="submit">Pay securely</button></form>
+          </> : <p>{status === "PAYMENT_PENDING" ? "Payment pending" : finished || closed ? "No payment requested here." : "Payment becomes available after service completion."}</p>}
           <h2 className="border-t border-line pt-4 text-lg font-bold">Your review</h2>
           {review ? <div><p>{review.rating}/5 · {review.comment}</p>{review.submitted && <Timestamp at={review.submitted}/>}</div> :
             paid ? <ReviewAction job={job} review={review} to={destination}/> :

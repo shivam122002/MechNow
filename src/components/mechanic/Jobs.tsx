@@ -105,6 +105,11 @@ export function Jobs({
                 Requested {date(j.created)} IST · Reference {j.id}
               </p>
               {j.completed && <p>Completed {date(j.completed)} IST</p>}
+              {j.status === "COMPLETED" && j.estimate && <form action="/api/payment" method="post" className="rounded-xl bg-amber-50 p-3">
+                <input type="hidden" name="id" value={j.id}/><input type="hidden" name="action" value="cash"/>
+                <p className="mb-2 text-sm">Confirm that you received ₹{j.estimate} in cash from the customer.</p>
+                <button className="button" type="submit">Confirm cash payment</button>
+              </form>}
               {revise && <p className="rounded-xl bg-amber-50 p-3">Revision requested · {notes.latest}</p>}
               {j.estimate && (
                 <p className="rounded-xl bg-brand-50 p-3 text-brand-700">
