@@ -13,11 +13,17 @@ export function within(
   if (!from) return location.toLowerCase().includes(query.toLowerCase());
   const to = point(coordinates);
   if (!to) return false;
+  return distance(from, to) <= radius;
+}
+export function distance(
+  from: { lat: number; lng: number },
+  to: { lat: number; lng: number },
+) {
   const rad = Math.PI / 180;
   const a =
     Math.sin(((from.lat - to.lat) * rad) / 2) ** 2 +
     Math.cos(from.lat * rad) *
       Math.cos(to.lat * rad) *
       Math.sin(((from.lng - to.lng) * rad) / 2) ** 2;
-  return 12742 * Math.asin(Math.min(1, Math.sqrt(a))) <= radius;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(a)));
 }

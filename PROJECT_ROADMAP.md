@@ -3,12 +3,12 @@
 Last updated: 2026-12-16
 Total phases: 17 (Phase 0 through Phase 16)  
 Completed: 2  
-In progress: 1. Awaiting user review: 1
-Pending: 13
+In progress: 2. Awaiting user review: 1
+Pending: 12
 Blocked: 0  
 Verified phase completion: 11.8%  
-Current phase: Phase 2 — Authentication and Authorization  
-Next phase: Phase 3 — Database and Core Business Modules
+Current work: Phases 3 and 4 — Customer data and portal
+Next checkpoint: booking lifecycle and customer service history
 
 Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFIED. A phase counts complete only when its acceptance criteria are implemented and verified. The source prompt defines Phase 0 and Phases 1–16, totaling 17 phases.
 
@@ -17,8 +17,8 @@ Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFI
 | 0 | Requirements Analysis and Project Planning | COMPLETED | Requirements, acceptance criteria and evidence structure documented; initial reference code/design audit recorded. Runtime behavior of reference remains unverified. |
 | 1 | Project Foundation | COMPLETED | Next.js 16 / React 19 / TypeScript / Tailwind scaffold and reference-informed landing/search placeholder implemented; typecheck, lint, production build and HTTP smoke check run. Persistent database and readiness checks passed. |
 | 2 | Authentication and Authorization | NEEDS_REVIEW | Better Auth, server roles, ownership and protected routes verified. |
-| 3 | Database and Core Business Modules | IN_PROGRESS | Migration 0002, owned vehicle creation and listing, saved profiles and review decisions exercised locally. Booking, estimate and payment records pending. |
-| 4 | Customer Application | NOT_STARTED | Customer workflows verified end to end. |
+| 3 | Database and Core Business Modules | IN_PROGRESS | Migration 0003 adds vehicle fields, booking requests and reviews. Estimate and payment records pending. |
+| 4 | Customer Application | IN_PROGRESS | Dashboard, garage, discovery, request details and ownership exercised locally. Dispatch, service completion and paid review verification pending. |
 | 5 | Mechanic Application | NOT_STARTED | Mechanic onboarding, verification and job workflows verified. |
 | 6 | Administrator Application | NOT_STARTED | Protected administration and audit logging verified. |
 | 7 | Maps and Mechanic Discovery | NOT_STARTED | Location, geocoding, nearby search and fallback verified. |

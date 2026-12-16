@@ -1,6 +1,8 @@
 # MECHNOW · December 16, 2026
 
-Phase 2 onboarding under review. Phase 3 data work started with profiles, verification decisions and owned vehicle creation and listing. Next up are vehicle editing and removal, service catalog persistence and booking records.
+Phases 3–4 in progress. Customer dashboard at /customer/dashboard. Migration 0003 applied. Edge verified login, navigation, profile editing, vehicle CRUD, mechanic discovery, booking requests, owner-only cancellation and isolation between two customers. Dashboard checked at 360, 768 and 1440 pixels.
+
+TypeScript, ESLint, two Vitest distance checks and authentication regression passed. The final production build and browser checks passed with cancellation included. Next work is mechanic request delivery, availability and status history. Map rendering, paid reviews and notification delivery await verification.
 
 Local preview http://localhost:3000. Email verification uses the development console by default. Live Resend and optional SMS delivery await provider checks. Booking dispatch remains pending.
 

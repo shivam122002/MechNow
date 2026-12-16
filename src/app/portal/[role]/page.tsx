@@ -3,7 +3,7 @@ import { otpEnabled } from "@/server/otp";
 import { notFound, redirect } from "next/navigation";
 import { eq, desc, inArray } from "drizzle-orm";
 import { current } from "@/server/profile";
-import { profiles, user, decisions, vehicles } from "@/db/schema";
+import { profiles, user, decisions } from "@/db/schema";
 import { getDatabase } from "@/db";
 import { Logout } from "@/components/Logout";
 import { Save } from "@/components/Save";
@@ -169,30 +169,7 @@ export default async function Portal({
   );
   if (actor.role === "CUSTOMER") {
     if (profile?.state === "COMPLETE") {
-      const garage = await db
-        .select()
-        .from(vehicles)
-        .where(eq(vehicles.owner, id));
-      return (
-        <main className="panel space-y-4">
-          {header}
-          <h1>Welcome, {actor.name}</h1>
-          <p>
-            {data.address} · {data.location}
-          </p>
-          <Link href="/find-mechanic">Find a mechanic</Link>
-          <h2>My vehicles</h2>
-          {garage.map((v) => (
-            <p key={v.id}>
-              {v.model} · {v.registration}
-            </p>
-          ))}
-          <Save label="Add vehicle">
-            {field("registration", "Registration number")}
-            {field("model", "Make and model")}
-          </Save>
-        </main>
-      );
+      redirect("/customer/dashboard");
     }
     if (otpEnabled() && !data.mobileVerified)
       return (

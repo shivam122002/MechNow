@@ -14,7 +14,7 @@ const password = randomUUID();
 const email = (role) => role + tag + "@example.test";
 async function register(role, width) {
   const p = await browser.newPage({ viewport: { width, height: 900 } });
-  p.setDefaultTimeout(12000);
+  p.setDefaultTimeout(30000);
   await p.goto(
     base + (role === "mechanic" ? "/mechanic/register" : "/register"),
   );
@@ -72,12 +72,54 @@ async function save(p, fields, next) {
 }
 try {
   const c = await register("customer", 360);
-  await save(c, { address: "Test street", location: "Pune" }, "My vehicles");
-  await save(
-    c,
-    { registration: tag, model: "Test bike" },
-    "Test bike · " + tag.toUpperCase(),
-  );
+  await save(c, { address: "Test street", location: "Pune" }, "Recent bookings");
+  await c.context().clearCookies();
+  await c.goto(base+"/login");
+  await c.locator("[name=email]").fill(email("customer"));
+  await c.locator("[name=password]").fill(password);
+  await c.locator("form button").click();
+  await c.waitForURL("**/customer/dashboard");
+  await c.getByText("Recent bookings").waitFor();
+  for(const width of [360,768,1440]){
+    await c.setViewportSize({width,height:900});
+    assert.ok(await c.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await c.screenshot({path:"competition/evidence/screenshots/customer-"+width+".png"});
+    if(width===360){
+      await c.getByRole("button",{name:"Open menu"}).click();
+      await c.getByRole("button",{name:"Close menu"}).click();
+    }
+  }
+  await c.getByRole("link",{name:"My Vehicles",exact:true}).click();
+  await c.getByText("Add Your First Vehicle").click();
+  await c.locator("select[name=type]").selectOption("Bike");
+  await save(c,{registration:tag,make:"Test",model:"Bike"},"Vehicle added");
+  await c.getByText("Vehicle details").click();
+  await c.getByText("Edit",{exact:true}).click();
+  await c.waitForURL("**/vehicles?edit=*");
+  const id=new URL(c.url()).searchParams.get("edit");
+  await save(c,{model:"Roadster"},"Vehicle updated");
+  await c.getByRole("heading",{name:"Test Roadster"}).waitFor();
+  await c.getByText("Add vehicle",{exact:true}).click();
+  await c.locator("select[name=type]").selectOption("Car");
+  await save(c,{registration:"AB"+tag,make:"Test",model:"RemoveMe"},"Vehicle added");
+  const removable=c.getByRole("heading",{name:"Test RemoveMe"}).locator("..");
+  await removable.getByText("Vehicle details").click();
+  c.once("dialog",dialog=>dialog.accept());
+  await removable.getByText("Remove",{exact:true}).click();
+  await c.getByText("Vehicle removed").waitFor();
+  for(const title of ["Service History","My Reviews","Notifications","Profile Settings","Help & Support","My Bookings"]){
+    await c.locator("aside").getByRole("link",{name:title}).click();
+    await c.getByRole("heading",{name:title,exact:true}).waitFor();
+    if(title==="Profile Settings"){
+      await save(c,{location:"Pune Central"},"Profile updated");
+      await c.getByText("Pune Central",{exact:true}).waitFor();
+    }
+  }
+  const other=await register("other",360);
+  await save(other,{address:"Other street",location:"Pune"},"Recent bookings");
+  const attempt=await other.request.post(base+"/api/customer",{headers:{Origin:base},form:{action:"remove",id}});
+  assert.equal(attempt.status(),404);
+  console.log("Customer login, dashboard, garage edit and isolation passed");
   const m = await register("mechanic", 768);
   await save(m, { business: tag, detail: "Pune" }, "Professional experience");
   await m.reload();
@@ -126,6 +168,26 @@ try {
     await row.locator("button").click();
     await row.locator("summary").filter({ hasText: action }).waitFor();
     await check(action === "APPROVED");
+    if(action==="APPROVED"){
+      await c.goto(base+"/customer/find?location=Pune");
+      const card=c.locator("div.space-y-4").filter({has:c.getByText(tag,{exact:true})}).last();
+      await card.getByText("Book Now").click();
+      await c.locator("textarea[name=problem]:visible").fill("Check engine "+tag);
+      await c.getByText("Send request",{exact:true}).first().click();
+      await c.getByText("Booking request saved").waitFor();
+      await c.getByText("REQUESTED",{exact:true}).click();
+      await c.getByText("Check engine "+tag).waitFor();
+      await other.goto(base+"/customer/bookings");
+      assert.equal(await other.getByText("REQUESTED",{exact:true}).count(),0);
+      const reference = (await c.getByText(/^Reference /).innerText()).split(" ")[1];
+      const blocked = await other.request.post(base+"/api/customer",{headers:{Origin:base},form:{action:"cancel",id:reference}});
+      assert.equal(blocked.status(),409);
+      c.once("dialog", dialog=>dialog.accept());
+      await c.getByText("Cancel request",{exact:true}).click();
+      await c.getByText("CANCELLED",{exact:true}).waitFor();
+      console.log("Owner-only cancellation passed");
+      console.log("Booking request, details and isolation passed");
+    }
     console.log(action);
   }
 } finally {

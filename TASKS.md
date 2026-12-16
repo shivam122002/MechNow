@@ -1,5 +1,11 @@
 # MECHNOW Tasks
 
+## Customer portal · December 16
+
+- [x] Verify customer login, mobile navigation, garage CRUD, address changes and protected data access.
+- [x] Submit a booking request to an approved provider and check details and isolation.
+- [ ] Verify real availability, map rendering with GPS, full status history, notification delivery and completed service reviews.
+
 - [x] Verify separate onboarding paths, saved-step reload, review transitions, search restrictions and owned vehicle creation locally.
 - [ ] Verify live delivery, review document handling and complete vehicle editing and removal.
 

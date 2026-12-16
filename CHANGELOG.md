@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 · Customer portal
+
+Added confirmed cancellation for REQUESTED bookings. Edge verified that the owner can cancel and a second customer receives HTTP 409. Authentication regression passed.
+
+Added a responsive customer shell, dashboard, garage, filtered discovery, profile editing, booking records and review eligibility. Migration 0003 preserves legacy vehicle fields and adds make and type. Edge covered separate customers, vehicle editing and removal, requests, approval and suspension. Dispatch and live availability are pending.
+
 ## 2026-12-16 · Registration, discovery and Phase 3 profiles
 Updated public navigation and design tokens, split customer and mechanic flows, applied migration 0002, added private uploads and audited admin decisions. Added vehicle creation and listing. TypeScript, lint, build, two Vitest checks and local browser journeys passed. Scoped loading UI to discovery after an HTTP status regression. Authentication regression check passed on rerun. Live SMS and email await external validation.
 

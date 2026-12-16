@@ -45,4 +45,50 @@ export const vehicles = pgTable("vehicles", {
     .references(() => user.id),
   registration: text("registration").unique().notNull(),
   model: text("model").notNull(),
+  make: text("make"),
+  type: text("type"),
+});
+export const bookingStatus = pgEnum("booking_status", [
+  "REQUESTED",
+  "SEARCHING_MECHANIC",
+  "MECHANIC_ASSIGNED",
+  "ACCEPTED",
+  "ON_THE_WAY",
+  "ARRIVED",
+  "ESTIMATE_PENDING",
+  "ESTIMATE_APPROVED",
+  "SERVICE_IN_PROGRESS",
+  "COMPLETED",
+  "PAYMENT_PENDING",
+  "PAYMENT_COMPLETED",
+  "CANCELLED",
+  "REJECTED",
+  "EXPIRED",
+  "DISPUTED",
+]);
+export const bookings = pgTable("bookings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  owner: text("owner")
+    .notNull()
+    .references(() => user.id),
+  mechanic: text("mechanic")
+    .notNull()
+    .references(() => profiles.id),
+  vehicle: uuid("vehicle").references(() => vehicles.id, {
+    onDelete: "set null",
+  }),
+  registration: text("registration").notNull(),
+  business: text("business").notNull(),
+  service: text("service").notNull(),
+  address: text("address").notNull(),
+  problem: text("problem").notNull(),
+  status: bookingStatus("status").default("REQUESTED").notNull(),
+  created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),
+});
+export const reviews = pgTable("reviews", {
+  booking: uuid("booking")
+    .primaryKey()
+    .references(() => bookings.id),
+  rating: integer("rating").notNull(),
+  comment: text("comment").notNull(),
 });
