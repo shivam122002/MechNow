@@ -1,4 +1,4 @@
-﻿import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { serverEnv } from "@/lib/env";
 import * as schema from "./schema";
 

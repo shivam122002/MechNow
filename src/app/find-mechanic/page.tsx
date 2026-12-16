@@ -1,17 +1,63 @@
-import Link from "next/link";
-
-export default async function FindMechanic({ searchParams }: { searchParams: Promise<{ location?: string; service?: string }> }) {
-  const params = await searchParams;
+import { within } from "@/lib/distance";
+import { getDatabase } from "@/db";
+import { profiles, user } from "@/db/schema";
+import { eligible } from "@/server/profile";
+import { eq, sql } from "drizzle-orm";
+import { HeroSearch } from "@/components/customer/HeroSearch";
+import { services } from "@/lib/catalog";
+import { SiteHeader, SiteFooter } from "@/components/layout/SiteHeader";
+export default async function Find({
+  searchParams,
+}: {
+  searchParams: Promise<{ location?: string; service?: string }>;
+}) {
+  const query = await searchParams;
+  const area = String(query.location || "").trim(),
+    service = String(query.service || "");
+  const results = await getDatabase()
+    .select({
+      coordinates: sql<string>`${profiles.data}->>'point'`,
+      radius: sql<string>`${profiles.data}->>'radius'`,
+      name: sql<string>`${profiles.data}->>'business'`,
+      area: sql<string>`${profiles.data}->>'location'`,
+      skills: sql<string>`${profiles.data}->>'services'`,
+    })
+    .from(profiles)
+    .innerJoin(user, eq(user.id, profiles.id))
+    .where(eligible);
+  const matches = results.filter(
+    (r) =>
+      within(area, r.area, r.coordinates, Number(r.radius)) &&
+      (!service || r.skills.split(", ").includes(service)),
+  );
   return (
-    <main className="min-h-screen bg-[#f5f7fa] px-5 py-16 text-[#263746]">
-      <div className="mx-auto max-w-2xl rounded-2xl border border-[#e2e8f0] bg-white p-8 shadow-sm">
-        <Link href="/" className="text-sm font-semibold text-[#008f73]">← Back to MECHNOW</Link>
-        <p className="mt-9 text-xs font-bold uppercase tracking-[.16em] text-[#008f73]">Mechanic discovery</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#12304a]">Your search is ready to continue.</h1>
-        <p className="mt-4 leading-7 text-[#64748b]">The search form submitted successfully. Nearby mechanic discovery will appear here once location search and verified mechanic data are implemented.</p>
-        {(params.location || params.service) && <dl className="mt-7 grid gap-3 rounded-xl bg-[#f5f7fa] p-4 text-sm sm:grid-cols-2"><div><dt className="text-[#64748b]">Location</dt><dd className="mt-1 font-semibold">{params.location || "Not provided"}</dd></div><div><dt className="text-[#64748b]">Service</dt><dd className="mt-1 font-semibold">{params.service || "Not selected"}</dd></div></dl>}
-        <p className="mt-6 text-xs text-[#64748b]">No mechanic results are shown until real discovery data is available.</p>
-      </div>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
+        <h1 className="text-3xl font-bold">Find a mechanic near you</h1>
+        <HeroSearch
+          categories={services.map((name) => ({ name, id: name }))}
+          area={area}
+          service={service}
+        />
+        <p>
+          {service} {area}
+        </p>
+        {matches.length === 0 && (
+          <p role="status">
+            No verified mechanics match this search. Try another area or
+            service.
+          </p>
+        )}
+        {matches.map((r, i) => (
+          <article className="panel" key={i}>
+            <h2 className="text-xl font-bold">{r.name}</h2>
+            <p>{r.area} · Verified</p>
+            <p>{r.skills}</p>
+          </article>
+        ))}
+      </main>
+      <SiteFooter />
+    </>
   );
 }

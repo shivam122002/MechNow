@@ -1,5 +1,7 @@
 # Evidence Index
 
+- [December 16 onboarding and verification](evidence/testing/2026-12-16-onboarding.md) · Edge, PostgreSQL, authentication and eligibility.
+
 Only actual evidence is indexed. No screenshots, test reports, authenticated API traces, security results, CI, deployment, or complete demo recording exist yet.
 
 | ID | Category | Artifact | Status |

@@ -1,18 +1,22 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 /* MechNow design system — central tokens. Change here, the whole app follows. */
 @theme {
-  --color-brand-50: #eaf8f4;
+  --color-success:#16A36A;
+  --color-warning:#F59E0B;
+  --color-error:#DC4545;
+  --spacing-panel:1.5rem;
+  --color-brand-50: #EAF6F2;
   --color-brand-100: #d6f3ea;
   --color-brand-200: #abe7d8;
-  --color-brand-500: #00b894;
-  --color-brand-600: #007d65;
-  --color-brand-700: #006b56;
-  --color-ink: #12304a;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
+  --color-brand-500: #00866A;
+  --color-brand-600: #00866A;
+  --color-brand-700: #006F58;
+  --color-ink: #142D46;
+  --color-muted: #536477;
+  --color-line: #E3EBE8;
   --color-surface: #ffffff;
-  --color-canvas: #f5f7fa;
+  --color-canvas: #F7FAF9;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 6px 20px rgb(15 23 42 / 0.05);
   --shadow-pop: 0 10px 40px rgb(15 23 42 / 0.18);
@@ -29,8 +33,19 @@ body { background: var(--color-canvas); color: var(--color-ink); font-family: va
 .mn-marker-offline { background: #94a3b8; }
 .mn-marker-me { background: #2563eb; width: 20px; height: 20px; }
 .mn-marker-customer { background: #dc2626; }
-.mn-marker-pin { background: #12304a; }
+.mn-marker-pin { background: #142D46; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 @keyframes mn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .mn-pulse { animation: mn-pulse 1.6s ease-in-out infinite; }
+@layer base {
+ html { scroll-padding-top:5rem }
+ button:enabled,summary {cursor:pointer}
+ .field {display:block;width:100%;min-height:44px;margin-top:.375rem;border:1px solid var(--color-line);border-radius:.75rem;padding:.65rem;background:white;font-weight:400}
+ .panel {max-width:40rem;margin:2rem auto;padding:var(--spacing-panel);border:1px solid var(--color-line);border-radius:var(--radius-card);background:white;box-shadow:var(--shadow-card);overflow-wrap:anywhere}
+ .panel label {font-size:.925rem;font-weight:600}
+ .panel h1 {font-size:1.5rem;font-weight:750}
+ .panel p {color:var(--color-muted)}
+ .panel a {color:var(--color-brand-700);font-weight:600}
+ [role=alert] {color:var(--color-error)}
+}
 

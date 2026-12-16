@@ -1,0 +1,55 @@
+"use client";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+export function Save({
+  children,
+  label,
+  back = false,
+}: {
+  children: ReactNode;
+  label: string;
+  back?: boolean;
+}) {
+  const [message, setMessage] = useState(""),
+    [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const body = new FormData(
+      e.currentTarget,
+      (e.nativeEvent as SubmitEvent).submitter,
+    );
+    setBusy(true);
+    try {
+      const response = await fetch("/api/profile", { method: "POST", body });
+      if (response.ok) {
+        window.location.reload();
+        return;
+      }
+      setMessage((await response.json()).error);
+    } catch {
+      setMessage("Could not save. Try again.");
+    }
+    setBusy(false);
+  }
+  return (
+    <form className="grid gap-4" onSubmit={submit}>
+      {children}
+      {message && <p role="alert">{message}</p>}
+      <Button type="submit" loading={busy}>
+        {label}
+      </Button>
+      {back && (
+        <Button
+          type="submit"
+          name="back"
+          value="1"
+          formNoValidate
+          variant="outline"
+          disabled={busy}
+        >
+          Back
+        </Button>
+      )}
+    </form>
+  );
+}

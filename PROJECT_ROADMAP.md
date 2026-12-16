@@ -1,10 +1,10 @@
-﻿# MECHNOW Project Roadmap
+# MECHNOW Project Roadmap
 
-Last updated: 2026-12-15  
+Last updated: 2026-12-16
 Total phases: 17 (Phase 0 through Phase 16)  
 Completed: 2  
-In progress: 0; awaiting user review: 1  
-Pending: 14  
+In progress: 1. Awaiting user review: 1
+Pending: 13
 Blocked: 0  
 Verified phase completion: 11.8%  
 Current phase: Phase 2 — Authentication and Authorization  
@@ -17,7 +17,7 @@ Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFI
 | 0 | Requirements Analysis and Project Planning | COMPLETED | Requirements, acceptance criteria and evidence structure documented; initial reference code/design audit recorded. Runtime behavior of reference remains unverified. |
 | 1 | Project Foundation | COMPLETED | Next.js 16 / React 19 / TypeScript / Tailwind scaffold and reference-informed landing/search placeholder implemented; typecheck, lint, production build and HTTP smoke check run. Persistent database and readiness checks passed. |
 | 2 | Authentication and Authorization | NEEDS_REVIEW | Better Auth, server roles, ownership and protected routes verified. |
-| 3 | Database and Core Business Modules | NOT_STARTED | Drizzle schema, migrations, constraints, services and persistence verified. |
+| 3 | Database and Core Business Modules | IN_PROGRESS | Migration 0002, owned vehicle creation and listing, saved profiles and review decisions exercised locally. Booking, estimate and payment records pending. |
 | 4 | Customer Application | NOT_STARTED | Customer workflows verified end to end. |
 | 5 | Mechanic Application | NOT_STARTED | Mechanic onboarding, verification and job workflows verified. |
 | 6 | Administrator Application | NOT_STARTED | Protected administration and audit logging verified. |
@@ -33,7 +33,7 @@ Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFI
 | 16 | Mobile Application Readiness | NOT_STARTED | API/mobile readiness and platform evaluation evidenced. |
 
 ## MVP completion
-0% verified. Acceptance criteria are in `docs/MVP_ACCEPTANCE_CRITERIA.md`. No feature is complete yet.
+See docs/MVP_ACCEPTANCE_CRITERIA.md and competition/evidence/testing/2026-12-16-onboarding.md. Full marketplace journey pending.
 
 ## Current blockers
 - Local UI reference inspected. Phase 0 approved.

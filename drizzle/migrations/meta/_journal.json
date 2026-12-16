@@ -15,6 +15,13 @@
       "when": 1797353169957,
       "tag": "0001_sweet_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797420220428,
+      "tag": "0002_goofy_white_queen",
+      "breakpoints": true
     }
   ]
 }

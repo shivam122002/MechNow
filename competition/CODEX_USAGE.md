@@ -1,5 +1,7 @@
 # Codex Usage Evidence
 
+December 16 · Phases 2–3. Codex inspected local reference screens, extended Drizzle and Better Auth, implemented review and discovery and ran the onboarding journeys. A regression in protected route HTTP status was corrected by scoping the loading boundary to search. The authentication check passed on rerun. See evidence/testing/2026-12-16-onboarding.md.
+
 Record only observed work. Model name and reasoning-effort metadata are unavailable in this session and are not inferred.
 
 ## 2026-12-15 — Initial project inspection and planning

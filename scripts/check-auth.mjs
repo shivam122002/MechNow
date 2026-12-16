@@ -1,7 +1,7 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-const base = "http://localhost:3147";
+const base = "http://localhost:3000";
 const email = "phase2-" + randomUUID() + "@example.test";
 const password = randomUUID();
 const post = (path, body, cookie = "") => fetch(base + "/api/auth/" + path, {
@@ -11,11 +11,11 @@ async function localLink(marker) {
   await new Promise(resolve=>setTimeout(resolve,1500));
   const content = await readFile(".next/dev/logs/next-development.log","utf8");
   const line = content.split("\n").filter(Boolean).map(l=>JSON.parse(l).message).filter(l=>l.includes(marker)).at(-1);
-  const url = line?.match(/http:\/\/localhost:3147\/api\/auth\/[^\s"'<>]+/)?.[0];
+  const url = line?.match(/http:\/\/localhost:3000\/api\/auth\/[^\s"'<>]+/)?.[0];
   assert.ok(url,"Missing development email link");
   return url;
 }
-const signup = await post("sign-up/email",{email,password,name:"Phase check",accountType:"mechanic",callbackURL:"/login"});
+const signup = await post("sign-up/email",{email,password,phone:"9876543210",name:"Phase check",accountType:"mechanic",callbackURL:"/login"});
 assert.ok(signup.ok, "Sign-up HTTP " + signup.status);
 assert.equal((await signup.json()).user.role,"MECHANIC");
 assert.equal((await post("sign-in/email",{email,password})).ok,false);

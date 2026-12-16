@@ -4,11 +4,11 @@ On-demand mechanic booking and roadside assistance marketplace. This is a new pr
 
 ## Current status
 
-- Phase 0 requirements and planning: in progress; master prompt, architecture, roadmap, security planning and measurable MVP acceptance criteria recorded.
-- Phase 1 foundation: in progress; Next.js 16 / React 19 / TypeScript / Tailwind 4 scaffold and responsive, reference-informed public landing experience started.
-- No authentication, database persistence, mechanic discovery data, booking operations, or external providers are implemented yet.
-- Required UI reference inspected at commit `c02de4df6038d996abb5d2e50e5d06f469a5dffa`; findings are in `docs/REFERENCE_REPOSITORY_AUDIT.md`.
-- Current brand tokens follow the approved identity: navy `#12304A`, teal `#00B894`, canvas `#F5F7FA`.
+Open /register for customers and /mechanic/register for mechanics. Run npm run db:migrate before starting. Development verification links appear in the local server console by default. Explicitly set MECHNOW_EMAIL_PROVIDER=resend to use configured Resend credentials in development. Keep logs private.
+
+Optional SMS requires OTP_PROVIDER_URL and OTP_PROVIDER_TOKEN. The HTTPS endpoint receives JSON with action send or verify, phone and optional code, authenticated by bearer token. Return sent or verified as a boolean. Enforce expiry and single use at the provider.
+
+Use a local test database with console email at localhost:3000 for node scripts/check-onboarding.mjs and its --reject variant. The scripts create synthetic accounts and briefly assign a reviewer role. Review applications at /portal/admin using an administrator account.
 
 ## Requirements and project tracking
 
@@ -47,4 +47,4 @@ The target is a modular monolith: Next.js App Router UI and route handlers, Type
 Security requirements and threat model are in `docs/`. Competition lifecycle evidence is maintained under `competition/`; only actual, dated results are recorded. Current status is DEVELOPMENT IN PROGRESS.
 
 ## Phase 2 local account testing
-Use /register, select customer or mechanic, then verify the address before signing in. For local development set MECHNOW_EMAIL_PROVIDER=console in the development process. Verification and reset links appear in its private terminal. Keep these links and local server logs private. The protected dashboard redirects to the signed-in user's role portal. For the repeatable API check, use a dedicated dev server on localhost:3147 with BETTER_AUTH_URL=http://localhost:3147 and console delivery, then run node scripts/check-auth.mjs. The check creates a disposable account in the local database.
+Use /register, select customer or mechanic, then verify the address before signing in. For local development set MECHNOW_EMAIL_PROVIDER=console in the development process. Verification and reset links appear in its private terminal. Keep these links and local server logs private. The protected dashboard redirects to the signed-in user's role portal. For the repeatable API check, use a dedicated dev server on localhost:3000 with BETTER_AUTH_URL=http://localhost:3000 and console delivery, then run node scripts/check-auth.mjs. The check creates a disposable account in the local database.

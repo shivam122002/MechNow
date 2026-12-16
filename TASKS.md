@@ -1,5 +1,11 @@
 # MECHNOW Tasks
 
+- [x] Verify separate onboarding paths, saved-step reload, review transitions, search restrictions and owned vehicle creation locally.
+- [ ] Verify live delivery, review document handling and complete vehicle editing and removal.
+
+## December 16 implementation plan
+Reuse Better Auth sessions, existing buttons, cards and public layout. Refresh tokens and search. Add mobile contact, private profile drafts, file storage and decision history through additive migrations. Validate each submitted application on the server. Exercise both paths, approval and suspension, then continue Phase 3 with owned vehicles.
+
 Unchecked items are not complete. Completion requires implementation and recorded verification.
 
 ## Requirements and Planning (Phase 0)

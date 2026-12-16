@@ -1,5 +1,7 @@
-﻿# MECHNOW project status
+# MECHNOW · December 16, 2026
 
-Phase 2 ready for user review. Authentication migration 0001 applied. Local console-email API journey passed, including unverified login rejection, verified mechanic login, admin portal denial, logout session invalidation and password reset. Browser mechanic registration passed. Production build and TypeScript passed. Lint reported two navigation warnings. Live Resend delivery failed and remains unverified.
-Phases 0 and 1 approved. Phase 3 awaits user testing and approval. The local development preview runs at http://localhost:3147. Production deployment is pending.
-- Phase 2 UI review: aligned the account form shell with the local reference. TypeScript passed. All four account forms rendered in Edge at 360 and 1440 pixels without horizontal overflow.
+Phase 2 onboarding under review. Phase 3 data work started with profiles, verification decisions and owned vehicle creation and listing. Next up are vehicle editing and removal, service catalog persistence and booking records.
+
+Local preview http://localhost:3000. Email verification uses the development console by default. Live Resend and optional SMS delivery await provider checks. Booking dispatch remains pending.
+
+Migration 0002 applied. Edge exercised customer setup, vehicle creation, mechanic draft resume, submission, admin approval, suspension, rejection and eligibility restrictions. Public layouts checked at 360, 768 and 1440 px. Two distance tests passed. See competition/evidence/testing/2026-12-16-onboarding.md.

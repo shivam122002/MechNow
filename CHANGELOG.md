@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-16 · Registration, discovery and Phase 3 profiles
+Updated public navigation and design tokens, split customer and mechanic flows, applied migration 0002, added private uploads and audited admin decisions. Added vehicle creation and listing. TypeScript, lint, build, two Vitest checks and local browser journeys passed. Scoped loading UI to discovery after an HTTP status regression. Authentication regression check passed on rerun. Live SMS and email await external validation.
+
 ## 2026-12-15 — Phase 1 — Project foundation and planning
 - Initialized architecture guide, project roadmap/status/tasks, requirements and security planning, competition evidence structure, and MVP acceptance criteria.
 - Target directory inspection found only the supplied master prompt; no application code or Git metadata existed.

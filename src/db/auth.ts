@@ -4,7 +4,7 @@ const stamps = () => ({createdAt: time("created_at").defaultNow().notNull(), upd
 export const role = pgEnum("user_role", ["CUSTOMER","MECHANIC","ADMIN"]);
 export const user = pgTable("auth_user", {
  id:text("id").primaryKey(), email:text("email").unique().notNull(), name:text("name").notNull(),
- emailVerified:boolean("email_verified").default(false).notNull(), image:text("image"), role:role("role").default("CUSTOMER").notNull(), ...stamps()
+ emailVerified:boolean("email_verified").default(false).notNull(), image:text("image"), mobile:text("mobile"), role:role("role").default("CUSTOMER").notNull(), ...stamps()
 });
 const owner = () => text("user_id").notNull().references(()=>user.id,{onDelete:"cascade"});
 export const session = pgTable("auth_session", {

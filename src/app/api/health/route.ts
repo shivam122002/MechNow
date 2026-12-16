@@ -1,4 +1,4 @@
-﻿import { getDatabase } from "@/db";
+import { getDatabase } from "@/db";
 import { serviceCategories } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
