@@ -129,7 +129,7 @@ export function AuthForm({
                 <label>
                   Full name
                   <input
-                    className="mt-1 block h-11 w-full rounded-xl border border-line px-3.5"
+                    className="field"
                     name="name"
                     autoComplete="name"
                     required
@@ -140,7 +140,7 @@ export function AuthForm({
                 <label>
                   Email
                   <input
-                    className="mt-1 block h-11 w-full rounded-xl border border-line px-3.5"
+                    className="field"
                     name="email"
                     type="email"
                     autoComplete="email"
@@ -152,7 +152,7 @@ export function AuthForm({
                 <label>
                   Password
                   <input
-                    className="mt-1 block h-11 w-full rounded-xl border border-line px-3.5"
+                    className="field"
                     name="password"
                     type="password"
                     minLength={mode === "login" ? 1 : 10}
@@ -195,7 +195,7 @@ export function AuthForm({
                 {title}
               </button>
             </form>
-            <p role="status" className="my-3">
+            <p role="status" aria-live="polite" className="my-3">
               {message}
             </p>
             <nav className="flex flex-wrap justify-between gap-3 text-sm font-medium text-brand-700">

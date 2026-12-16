@@ -1,6 +1,6 @@
 import { Coordinates } from "@/components/Coordinates";
 import { otpEnabled } from "@/server/otp";
-import { notFound, redirect } from "next/navigation";
+import { redirect, forbidden } from "next/navigation";
 import { names } from "@/server/categories";
 import { eq } from "drizzle-orm";
 import { current } from "@/server/profile";
@@ -31,7 +31,7 @@ export default async function Portal({
 }) {
   const actor = await current();
   if (!actor) redirect("/login");
-  if ((await params).role !== actor.role.toLowerCase()) notFound();
+  if ((await params).role !== actor.role.toLowerCase()) forbidden();
   const db = getDatabase(),
     id = actor.id;
   const header = (

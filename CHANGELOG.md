@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-16 · Global UI controls
+
+Created branch Improvements/UI-Improve. Standardized shared form controls, fixed select text and chevron alignment, added accessible focus/invalid/disabled states, and added reusable success, warning, info and error feedback styles. No business logic, API, database or authentication code was changed for this UI task.
+
+## 2026-12-16 · Public website and discovery
+
+Improved the Browse services CTA, hero select, geolocation feedback states, accessible FAQ controls, mobile menu separation and public mechanic cards. Directory cards use existing verified online mechanics, services, ratings and starting prices only. Booking continues through the existing login/customer route.
+
+## 2026-12-16 · Customer portal UI
+
+Improved customer dashboard KPI consistency, booking cards, vehicle presentation, discovery filter layout, help FAQ controls and fixed mobile quick-navigation clearance. Existing API contracts and customer business logic were preserved.
+
+## 2026-12-16 · Mechanic portal UI
+
+Improved mechanic KPI and availability cards, request and completed-job hierarchy, job progression stages, estimate emphasis, mobile action spacing and grouped financial navigation. Existing workflow statuses and backend rules were preserved.
+
+## 2026-12-16 · Admin portal UI
+
+Improved responsive table behavior through tablet widths, status/date wrapping, touch-sized actions, dashboard KPI and alert hierarchy, application document actions, audit history, report card hierarchy and mobile admin dialog accessibility. Existing admin routes, notification count source, APIs, schemas and business logic were preserved.
+
 ## 2026-12-16 · Mechanic workspace
 
 Added grouped navigation, availability, request and job queues, catalog, coverage, public bio, verification and revision screens. Migration 0004 defaults providers to offline. Public and customer search and direct booking now require approval and online status. Service options follow vehicle compatibility. Conditional updates protect assignment and customer estimate approval. Inspection uses ARRIVED and completion records a timestamp. Earnings and transactions explicitly await payment records.
@@ -40,3 +60,4 @@ Updated public navigation and design tokens, split customer and mechanic flows, 
 - Phase 1 ready for user review. Drizzle loads .env.local. Created the missing local project database and applied its initial migration. Production build passed and /api/health returned ready. Edge passed the Battery Problems search at 390 and 1440 pixels with no horizontal overflow. Screenshots: competition/evidence/screenshots/home-390.png and home-1440.png. Visual comparison awaits user review.
 - Phase 2 ready for user review. Authentication migration 0001 applied. Local console-email API journey passed, including unverified login rejection, verified mechanic login, admin portal denial, logout session invalidation and password reset. Browser mechanic registration passed. Production build and TypeScript passed. Lint reported two navigation warnings. Live Resend delivery failed and remains unverified.
 - Phase 2 UI review: aligned the account form shell with the local reference. TypeScript passed. All four account forms rendered in Edge at 360 and 1440 pixels without horizontal overflow.
+- 2026-12-16: Responsive/error polish added safe portal spacing, tablet-friendly admin cards, aligned avatar logout menus, empty-safe booking labels, branded 404/403 pages and forbidden route handling. Production verification recorded in competition/evidence/testing/2026-12-16-responsive-error-polish.md.

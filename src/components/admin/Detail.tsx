@@ -184,13 +184,13 @@ export async function Detail({ section, id }: { section: string; id: string }) {
               ))}
           </dl>
           {Object.keys(row).some((k) => k.endsWith("_file")) && (
-            <div className="mt-5 grid gap-2 border-t border-line pt-4">
+            <div className="mt-5 grid gap-2 rounded-2xl border border-line bg-canvas p-4">
               <h3 className="font-semibold">Private documents</h3>
               {Object.entries(row).map(([k, v]) =>
                 k.endsWith("_file") && v ? (
                   <a
                     key={k}
-                    className="py-2 font-semibold text-brand-700"
+                    className="inline-flex min-h-10 items-center rounded-xl bg-white px-3 py-2 font-semibold text-brand-700 shadow-sm hover:bg-brand-50"
                     href={"/api/admin?" + new URLSearchParams({ id, key: v })}
                   >
                     Download {v} document
@@ -230,8 +230,10 @@ export async function Detail({ section, id }: { section: string; id: string }) {
           <Table items={ratings} />
         </Card>
       )}
-      <Card>
-        <h2 className="p-4 font-bold">Action history</h2>
+      <Card className="overflow-hidden">
+        <h2 className="border-b border-line bg-canvas p-4 font-bold">
+          Action history
+        </h2>
         <Table items={history} />
       </Card>
     </>

@@ -32,16 +32,20 @@ export async function Discovery({
     </label>
   );
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[18rem_1fr]">
+    <div className="grid items-start gap-6">
       <Card className="p-5">
-        <form className="grid gap-4 text-sm">
+        <form className="grid gap-4 text-sm xl:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))_auto_auto] xl:items-end">
           <Locate key={q.location} area={q.location || ""} />
           {select("service", "Service", services)}
           {select("type", "Vehicle type", categories)}
           {select("range", "Maximum distance (km)", ["5", "10", "20", "50"])}
           {select("rating", "Minimum rating", ["3", "4", "4.5", "5"])}
           <Button type="submit">Search mechanics</Button>
-          <LinkButton variant="ghost" href="/customer/find">
+          <LinkButton
+            variant="ghost"
+            href="/customer/find"
+            className="min-h-11"
+          >
             Clear filters
           </LinkButton>
         </form>

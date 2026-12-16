@@ -1,4 +1,4 @@
-import { redirect, notFound } from "next/navigation";
+import { redirect, notFound, forbidden } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -45,7 +45,8 @@ export default async function Workspace({
   const actor = await current();
   if (!actor) redirect("/login");
   const { section } = await params;
-  if (actor.role !== "MECHANIC" || !pages.includes(section)) notFound();
+  if (actor.role !== "MECHANIC") forbidden();
+  if (!pages.includes(section)) notFound();
   const [p] = await getDatabase()
     .select()
     .from(profiles)
@@ -69,7 +70,12 @@ export default async function Workspace({
   );
   const revision = <input type="hidden" name="revision" value={p.revision} />;
   const availability = (
-    <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+    <Card
+      className={
+        "flex flex-wrap items-center justify-between gap-4 border-2 p-5 " +
+        (p.online ? "border-brand-200 bg-brand-50/40" : "border-line")
+      }
+    >
       <div className="flex items-center gap-4">
         <Radio className={p.online ? "text-brand-600" : "text-muted"} />
         <div>
@@ -160,7 +166,7 @@ export default async function Workspace({
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {stats.map(([label, value, Icon, key]) => (
                   <Link key={key} href={"/mechanic/" + key}>
-                    <Card className="flex h-full items-center gap-3 p-4 hover:border-brand-500">
+                    <Card className="flex min-h-28 h-full items-center gap-3 p-4 transition-colors hover:border-brand-500">
                       <Icon
                         size={42}
                         className="shrink-0 rounded-xl bg-brand-50 p-2.5 text-brand-700"
@@ -182,7 +188,7 @@ export default async function Workspace({
                 ))}
               </div>
               <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
-                <Card className="space-y-4 p-5">
+                <Card className="space-y-4 border-brand-200 p-5">
                   <div className="flex justify-between">
                     <h2 className="font-bold">New requests</h2>
                     <Link

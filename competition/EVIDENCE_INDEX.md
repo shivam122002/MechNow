@@ -1,6 +1,11 @@
 # Evidence Index
 
 - [Mechanic workspace and direct booking checks](evidence/testing/2026-12-16-mechanic.md)
+- [Global UI improvements and audit coverage](evidence/testing/2026-12-16-ui-improvements.md)
+- [Public website and discovery audit coverage](evidence/testing/2026-12-16-public-discovery.md)
+- [Customer portal UI audit coverage](evidence/testing/2026-12-16-customer-portal-ui.md)
+- [Mechanic portal UI audit coverage](evidence/testing/2026-12-16-mechanic-portal-ui.md)
+- [Admin portal UI audit coverage](evidence/testing/2026-12-16-admin-portal-ui.md)
 
 - December 16 · scripts/check-onboarding.mjs covers the customer portal. Dashboard captures under evidence/screenshots/customer-{360,768,1440}.png use synthetic local accounts.
 
@@ -22,3 +27,4 @@ Add dated artifacts only when actually produced and verified.
 - Phase 1 ready for user review. Drizzle loads .env.local. Created the missing local project database and applied its initial migration. Production build passed and /api/health returned ready. Edge passed the Battery Problems search at 390 and 1440 pixels with no horizontal overflow. Screenshots: competition/evidence/screenshots/home-390.png and home-1440.png. Visual comparison awaits user review.
 - Phase 2 ready for user review. Authentication migration 0001 applied. Local console-email API journey passed, including unverified login rejection, verified mechanic login, admin portal denial, logout session invalidation and password reset. Browser mechanic registration passed. Production build and TypeScript passed. Lint reported two navigation warnings. Live Resend delivery failed and remains unverified.
 - Phase 2 UI review: aligned the account form shell with the local reference. TypeScript passed. All four account forms rendered in Edge at 360 and 1440 pixels without horizontal overflow.
+- [Responsive and error-page polish](evidence/testing/2026-12-16-responsive-error-polish.md) · safe-area spacing, tablet layouts, route status behavior and production checks.

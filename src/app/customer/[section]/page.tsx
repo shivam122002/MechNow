@@ -23,6 +23,7 @@ import {
 import { categories } from "@/lib/catalog";
 import { FAQS } from "@/constants/faq";
 import { Icon } from "@/components/layout/Icon";
+import { FaqList } from "@/components/public/FaqList";
 
 const titles: Record<string, string> = {
   dashboard: "Dashboard",
@@ -194,20 +195,20 @@ function Jobs({ items }: { items: Data["jobs"] }) {
   return (
     <div className="space-y-3">
       {items.map(({ job, review }) => (
-        <Card key={job.id} className="p-5">
+        <Card key={job.id} className="overflow-hidden p-0">
           <details>
-            <summary className="flex flex-wrap items-center justify-between gap-3">
+            <summary className="flex list-none flex-wrap items-center justify-between gap-4 p-5">
               <span>
-                <strong>{job.service}</strong>
+                <strong className="block text-base">{job.service}</strong>
                 <span className="block text-sm text-muted">
                   {job.business} · {job.created.toLocaleDateString("en-IN")}
                 </span>
               </span>
-              <span className="rounded-lg bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+              <span className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700">
                 {job.status.replaceAll("_", " ")}
               </span>
             </summary>
-            <div className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+            <div className="space-y-3 border-t border-line bg-canvas p-5 text-sm">
               <p>Reference {job.id}</p>
               <p>
                 {job.registration} · {job.address}
@@ -334,7 +335,7 @@ export default async function Page({
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {metrics.map(([title, value, I, key]) => (
               <Link key={key} href={"/customer/" + key}>
-                <Card className="flex items-center gap-4 p-5 hover:border-brand-500">
+                <Card className="flex min-h-28 items-center gap-4 p-5 transition-colors hover:border-brand-500">
                   <I
                     size={44}
                     className="shrink-0 rounded-xl bg-brand-50 p-2.5 text-brand-600"
@@ -459,16 +460,7 @@ export default async function Page({
           </Action>
         </Card>
       )}
-      {section === "help" &&
-        FAQS.map(([question, answer]) => (
-          <details
-            className="rounded-xl border border-line bg-white p-4"
-            key={question}
-          >
-            <summary className="font-semibold">{question}</summary>
-            <p className="mt-3 text-muted">{answer}</p>
-          </details>
-        ))}
+      {section === "help" && <FaqList items={FAQS} />}
     </Shell>
   );
 }

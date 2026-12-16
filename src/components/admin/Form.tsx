@@ -84,7 +84,7 @@ export function Form({
           maxLength={500}
         />
       </label>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" aria-live="assertive">{error}</p>}
       <Button disabled={!ready} loading={busy} type="submit">
         {label}
       </Button>

@@ -8,7 +8,6 @@ import {
   CheckCheck,
   Clock,
   Wallet,
-  Receipt,
   User,
   ShieldCheck,
   LayoutDashboard,
@@ -37,8 +36,7 @@ const workNav = [
   ["services", "My Services", Wrench, "Business management"],
   ["area", "Service Area", MapPinned],
   ["availability", "Availability", Clock],
-  ["earnings", "Earnings", Wallet, "Financials"],
-  ["transactions", "Transactions", Receipt],
+  ["earnings", "Earnings & transactions", Wallet, "Financials"],
   ["reviews", "Reviews & Ratings", Star, "Reputation"],
   ["profile", "My Profile", User, "Account"],
   ["verification", "Verification Status", ShieldCheck],
@@ -179,13 +177,20 @@ export function Shell({
             <span className="sr-only">Account menu</span>
             <ChevronDown size={16} />
           </summary>
-          <div className="absolute right-0 top-12 grid w-48 gap-4 rounded-xl bg-white p-5 shadow-pop">
-            <Link href={root + "profile"}>Profile Settings</Link>
-            <Logout />
+          <div className="absolute right-0 top-12 z-30 grid min-w-48 gap-2 rounded-xl border border-line bg-white p-4 shadow-pop">
+            <Link
+              className="rounded-lg px-3 py-2 hover:bg-canvas"
+              href={root + "profile"}
+            >
+              Profile Settings
+            </Link>
+            <span className="block w-full rounded-lg px-3 py-2 hover:bg-canvas">
+              <Logout />
+            </span>
           </div>
         </details>
       </header>
-      <main className="mx-auto max-w-7xl space-y-6 break-words p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-10">
+      <main className="mx-auto max-w-7xl space-y-6 break-words p-4 pb-32 sm:p-8 sm:pb-32 lg:pb-10">
         {children}
       </main>
       <nav

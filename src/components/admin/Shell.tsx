@@ -94,8 +94,16 @@ export function AdminShell({
       </aside>
       <dialog
         ref={dialog}
+        aria-labelledby="admin-mobile-menu-title"
+        aria-describedby="admin-mobile-menu-description"
         className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 backdrop:bg-ink/40"
       >
+        <h2 id="admin-mobile-menu-title" className="sr-only">
+          Administration navigation
+        </h2>
+        <p id="admin-mobile-menu-description" className="sr-only">
+          Use these links to navigate the admin portal.
+        </p>
         <button
           aria-label="Close menu"
           className="absolute right-4 top-6 p-2"
@@ -127,6 +135,7 @@ export function AdminShell({
         <Link
           href="/admin/dashboard#alerts"
           aria-label={count + " operational alerts"}
+          title={count + " operational alerts"}
           className="relative p-3"
         >
           <Bell size={20} />
@@ -146,9 +155,16 @@ export function AdminShell({
             </span>
             <ChevronDown size={16} />
           </summary>
-          <div className="absolute right-0 top-12 grid w-48 gap-4 rounded-xl bg-white p-5 shadow-pop">
-            <Link href="/admin/settings">Account settings</Link>
-            <Logout />
+          <div className="absolute right-0 top-12 z-30 grid min-w-48 gap-2 rounded-xl border border-line bg-white p-4 shadow-pop">
+            <Link
+              className="rounded-lg px-3 py-2 hover:bg-canvas"
+              href="/admin/settings"
+            >
+              Account settings
+            </Link>
+            <span className="block w-full rounded-lg px-3 py-2 hover:bg-canvas">
+              <Logout />
+            </span>
           </div>
         </details>
       </header>
