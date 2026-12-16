@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Logout } from "@/components/Logout";
 import { Fragment } from "react";
+import { NotificationBell } from "@/components/NotificationBell";
 const workNav = [
   ["dashboard", "Dashboard", LayoutDashboard, "Overview"],
   ["requests", "New Requests", Inbox, "Work management"],
@@ -153,18 +154,7 @@ export function Shell({
             <span className="truncate">{area}</span>
           </Link>
         </div>
-        <Link
-          href={mechanic ? mechanic.revisions ? "/mechanic/active" : "/mechanic/requests" : "/customer/notifications"}
-          aria-label={mechanic ? `${mechanic.revisions} estimate revisions, ${mechanic.count - mechanic.revisions} requests` : "Notifications"}
-          className="p-3"
-        >
-          <Bell size={21} />
-          {mechanic && mechanic.count > 0 && (
-            <span className="absolute top-3 rounded-full bg-brand-600 px-1 text-xs text-white">
-              {mechanic.count}
-            </span>
-          )}
-        </Link>
+        <NotificationBell href={mechanic ? "/mechanic/bookings" : "/customer/bookings"} />
         <details className="relative">
           <summary className="flex items-center gap-2">
             <span className="grid size-10 place-items-center overflow-hidden rounded-full bg-brand-50 font-bold text-brand-700">

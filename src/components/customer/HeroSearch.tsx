@@ -26,14 +26,10 @@ export function HeroSearch({
     setLocating(true);
     setMessage("Finding your location…");
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating(false);
-        setValue(
-          coords.latitude.toFixed(3) + "," + coords.longitude.toFixed(3),
-        );
-        setMessage(
-          "Searching by coordinates requires mechanics with a saved GPS location.",
-        );
+      async ({ coords }) => {
+        try { const r=await fetch(`/api/geocoding?mode=reverse&lat=${coords.latitude}&lon=${coords.longitude}`); const data=await r.json(); if(!r.ok || !data.results?.[0]) throw new Error(); setValue(data.results[0].formattedAddress); setMessage("Readable location selected."); }
+        catch { setMessage("Address lookup failed. Enter an area or city manually."); }
+        finally { setLocating(false); }
       },
       (error) =>
         fail(

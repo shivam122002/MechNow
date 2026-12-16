@@ -98,6 +98,7 @@ export const bookings = pgTable("bookings", {
   service: text("service").notNull(),
   address: text("address").notNull(),
   servicePoint: text("service_point"),
+  locationData: jsonb("location_data").$type<{formattedAddress:string;locality?:string;city?:string;state?:string;postalCode?:string;landmark?:string}>(),
   scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
   estimate: integer("estimate"),
   scope: text("scope"),
@@ -128,6 +129,22 @@ export const earnings = pgTable("mechanic_earnings", {
   net: integer("net").notNull(),
   created: timestamp("created", {withTimezone:true}).notNull().defaultNow(),
 });
+export const notifications = pgTable("notifications", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id),
+  type: text("type").notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  data: jsonb("data").$type<Record<string,string>>().notNull().default({}),
+  relatedBookingId: uuid("related_booking_id").references(() => bookings.id),
+  isRead: boolean("is_read").notNull().default(false),
+  readAt: timestamp("read_at", {withTimezone:true}),
+  created: timestamp("created", {withTimezone:true}).notNull().defaultNow(),
+}, table => [
+  index("notifications_user_created").on(table.userId, table.created),
+  index("notifications_user_unread").on(table.userId, table.isRead),
+  uniqueIndex("notifications_event_once").on(table.userId, table.type, table.relatedBookingId),
+]);
 export const messages = pgTable("booking_messages", {
   id: serial("id").primaryKey(),
   booking: uuid("booking").notNull().references(() => bookings.id),

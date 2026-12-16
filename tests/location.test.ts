@@ -3,7 +3,11 @@ import { serviceLocation } from "@/lib/booking-location";
 
 const address = "Test gate, Pune";
 it("keeps existing address-only requests immediate",()=>{
-  expect(serviceLocation.parse({address})).toEqual({address,servicePoint:null,scheduledAt:null});
+  expect(serviceLocation.parse({address})).toEqual({address,servicePoint:null,scheduledAt:null,locationData:null});
+});
+it("accepts structured human-readable location metadata",()=>{
+  const result=serviceLocation.parse({address:"Near Railway Station, Mandsaur, Madhya Pradesh, India",servicePoint:"24.089,75.078",confirmPin:"yes",locationData:JSON.stringify({formattedAddress:"Near Railway Station, Mandsaur, Madhya Pradesh, India",city:"Mandsaur",state:"Madhya Pradesh",postalCode:"458001"})});
+  expect(result.locationData).toMatchObject({formattedAddress:"Near Railway Station, Mandsaur, Madhya Pradesh, India",city:"Mandsaur"});
 });
 it("parses a confirmed pin and IST schedule",()=>{
   const result = serviceLocation.parse({address,timing:"scheduled",scheduledAt:"2099-11-01T13:30",

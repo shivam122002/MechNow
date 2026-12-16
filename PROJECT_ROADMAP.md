@@ -1,5 +1,9 @@
 # MECHNOW Project Roadmap
 
+Location checkpoint in progress. Reverse geocoding, address search and structured booking location metadata are implemented. Live provider and device verification remain.
+
+Phase 9 real-time checkpoint in progress. Persistent notifications and optional Socket.IO delivery now build on the existing polling fallback. End-to-end reconnection and deployment checks remain.
+
 Payment checkpoint in progress. Existing estimate completion now feeds a mock payment record, cash confirmation and earnings ledger through migration 0008. Full payment and review journey verification is pending.
 
 - Booking creation checkpoint added within the existing roadmap. Location and timing checks passed locally. Phase sign-off remains pending. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)

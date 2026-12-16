@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { getDatabase } from "@/db";
 import { audit, bookings } from "@/db/schema";
+import { createNotification } from "@/server/notifications";
 
 type Status = typeof bookings.$inferSelect.status;
 export function validEstimate(job: Pick<typeof bookings.$inferSelect,"estimate"|"scope">) {
@@ -107,6 +108,18 @@ export async function changeBooking(tx: Tx, actor: Actor, fields: Fields) {
     action: rejected ? "ESTIMATE_REJECTED" : status,
     created: sql`clock_timestamp()`,
     note: decision.reason ?? (estimate ? "₹" + estimate + " · " + scope : job.status + " → " + status),
+  });
+  const recipient = actor.role === "CUSTOMER" ? job.mechanic : job.owner;
+  const event = rejected ? "ESTIMATE_REJECTED" : status;
+  const titles: Record<string,string> = {
+    ACCEPTED:"Booking accepted", REJECTED:"Booking declined", ESTIMATE_PENDING:"Estimate received",
+    ESTIMATE_APPROVED:"Estimate approved", ON_THE_WAY:"Mechanic is on the way", ARRIVED:"Mechanic arrived",
+    SERVICE_IN_PROGRESS:"Service started", COMPLETED:"Service completed", CANCELLED:"Booking cancelled",
+    ESTIMATE_REJECTED:"Estimate rejected",
+  };
+  await createNotification(tx, {
+    userId:recipient, type:event, relatedBookingId:job.id,
+    title:titles[event] ?? "Booking updated", message:`Booking ${job.id.slice(0,8)} was updated.`, data:{bookingId:job.id,status},
   });
   return Response.json({ saved: true });
 }

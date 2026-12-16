@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { LocateFixed, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { LocationDetails } from "@/lib/booking-location";
 
 const PinMap = dynamic(()=>import("./ServiceMap"), {
   ssr:false, loading:()=> <p role="status">Loading map…</p>,
@@ -11,6 +12,9 @@ type Pin = {lat:number;lng:number};
 
 export function ServiceLocation({address,center}:{address:string;center:Pin|null}) {
   const [text,setText] = useState(address ?? "");
+  const [search,setSearch] = useState("");
+  const [suggestions,setSuggestions] = useState<Array<{lat:number;lon:number;formattedAddress:string;locality?:string;city?:string;state?:string;postalCode?:string;landmark?:string}>>([]);
+  const [locationData,setLocationData] = useState<LocationDetails|null>(null);
   const [pin,setPin] = useState<Pin|null>(null);
   const [show,setShow] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -18,6 +22,21 @@ export function ServiceLocation({address,center}:{address:string;center:Pin|null
   const [scheduled,setScheduled] = useState(false);
   const pending = useRef(0);
   const coordinates = pin && pin.lat.toFixed(6)+","+pin.lng.toFixed(6);
+
+  async function reverse(value:Pin) {
+    setBusy(true); setNotice("Resolving a readable address…");
+    try { const r=await fetch(`/api/geocoding?mode=reverse&lat=${value.lat}&lon=${value.lng}`); const data=await r.json(); const item=data.results?.[0]; if(!r.ok || !item) throw new Error(); setText(item.formattedAddress); setLocationData(item); setNotice(""); }
+    catch { setNotice("We could not resolve this location. Enter a nearby landmark or address manually."); }
+    finally { setBusy(false); }
+  }
+  async function searchAddress() {
+    if (search.trim().length<3) return setNotice("Enter at least 3 characters to search.");
+    setBusy(true); setNotice("Searching addresses…");
+    try { const r=await fetch(`/api/geocoding?mode=search&q=${encodeURIComponent(search.trim())}`); const data=await r.json(); if(!r.ok) throw new Error(); setSuggestions(data.results ?? []); setNotice(data.results?.length ? "Choose a matching address." : "No matching addresses found."); }
+    catch { setNotice("Address search is temporarily unavailable. You can enter the address manually."); }
+    finally { setBusy(false); }
+  }
+  function choose(item:typeof suggestions[number]) { const value={lat:item.lat, lng:item.lon}; pending.current++; setPin(value); setText(item.formattedAddress); setLocationData(item); setSuggestions([]); setNotice(""); setShow(true); }
 
   function select(value:Pin|null) {
     pending.current++;
@@ -32,7 +51,9 @@ export function ServiceLocation({address,center}:{address:string;center:Pin|null
     setNotice("Finding your location…");
     navigator.geolocation.getCurrentPosition(({coords})=>{
       if (pending.current !== token) return;
-      select({lat:coords.latitude,lng:coords.longitude});
+      const value={lat:coords.latitude,lng:coords.longitude};
+      select(value);
+      void reverse(value);
       setShow(true);
     },error=>{
       if (pending.current !== token) return;
@@ -52,15 +73,23 @@ export function ServiceLocation({address,center}:{address:string;center:Pin|null
         </Button>
       </div>
       {notice && <p role="status">{notice}</p>}
-      {show && <PinMap center={center} pin={pin} select={select}/>}
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+        <label className="block">Search area, landmark, street, city or postal code
+          <input className="field" value={search} onChange={e=>setSearch(e.target.value)} placeholder="e.g. Railway Station, Mandsaur" maxLength={120}/>
+        </label>
+        <Button type="button" variant="outline" disabled={busy} onClick={()=>void searchAddress()}>Search address</Button>
+      </div>
+      {suggestions.length>0 && <ul className="grid gap-1 rounded-xl border border-line bg-white p-2" aria-label="Address suggestions">{suggestions.map(item=><li key={`${item.lat}-${item.lon}`}><button type="button" className="w-full rounded-lg p-3 text-left text-sm hover:bg-brand-50" onClick={()=>choose(item)}><MapPin size={15} className="mr-2 inline text-brand-700"/>{item.formattedAddress}</button></li>)}</ul>}
+      {show && <PinMap center={center} pin={pin} select={value=>{select(value);void reverse(value);}}/>}
       {coordinates && <>
         <input type="hidden" name="servicePoint" value={coordinates}/>
-        <p className="break-all text-sm">Pin · {coordinates} <button type="button" className="p-2 font-semibold text-brand-700" onClick={()=>select(null)}>Remove pin</button></p>
+        <p className="text-sm">Location selected <button type="button" className="p-2 font-semibold text-brand-700" onClick={()=>{select(null);setLocationData(null);}}>Change location</button></p>
+        <input type="hidden" name="locationData" value={locationData ? JSON.stringify(locationData) : ""}/>
       </>}
       <label className="block">Service address
         <input className="field" name="address" value={text} onChange={e=>setText(e.target.value)}
           ref={input=>{input?.setCustomValidity(busy ? "Wait for your location before sending." : "");}}
-          required maxLength={100} placeholder="Street, landmark and city"/>
+          required maxLength={240} placeholder="Street, landmark and city"/>
       </label>
       <div className="break-words rounded-xl bg-brand-50 p-3 text-sm">
         <strong>Address preview</strong>

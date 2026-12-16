@@ -8,8 +8,8 @@ Mapping entry updated 2026-12-16. Other entries reflect earlier checkpoints.
 | PostgreSQL / Drizzle | NOT_STARTED | NO | NO | No schema or database connection yet |
 | Resend | NOT_STARTED | NO | NO | Console fallback planned |
 | Cloudinary | NOT_STARTED | NO | NO | Protect mechanic documents |
-| MapLibre / OSM | Booking pin picker | YES | NO | Browser tests use controlled tiles. Manual address fallback available. Nominatim and OSRM are unconfigured. |
-| Socket.IO | NOT_STARTED | NO | NO | Polling fallback planned |
+| MapLibre / OSM / Nominatim | Booking pin picker and address lookup | YES | NO | Nominatim proxy uses caching, one-second throttling and manual fallback. Live provider verification pending. |
+| Socket.IO | PARTIAL | Optional | NO | Authenticated standalone server and persisted polling reconciliation implemented. Configure SOCKET_IO_URL and NEXT_PUBLIC_SOCKET_IO_URL for websocket delivery. |
 | Firebase Cloud Messaging | NOT_STARTED | NO | NO | Optional push provider |
 | Turnstile | NOT_STARTED | NO | NO | Local dev handling required |
 | Razorpay | NOT_STARTED | NO | NO | MVP uses explicitly marked mock only |
