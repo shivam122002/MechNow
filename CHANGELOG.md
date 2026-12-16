@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-17 · Added booking-scoped last-known GPS persistence, participant authorization, throttled browser sharing and customer MapLibre tracking surface.
+
 2026-12-17 · Fixed environment parsing for intentionally blank optional Socket.IO URLs. Empty values now disable the optional realtime transport without crashing module evaluation.
 
 2026-12-17 · Added human-readable GPS reverse geocoding, throttled address search, structured booking location metadata and coordinate-safe location presentation.

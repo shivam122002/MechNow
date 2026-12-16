@@ -1,5 +1,7 @@
 # MECHNOW Project Roadmap
 
+Live GPS tracking checkpoint in progress. Secure latest-location persistence and customer tracking surface are implemented. Full participant realtime and routing verification remain.
+
 Location checkpoint in progress. Reverse geocoding, address search and structured booking location metadata are implemented. Live provider and device verification remain.
 
 Phase 9 real-time checkpoint in progress. Persistent notifications and optional Socket.IO delivery now build on the existing polling fallback. End-to-end reconnection and deployment checks remain.

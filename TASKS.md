@@ -1,5 +1,7 @@
 # MECHNOW Tasks
 
+- [ ] Add mechanic active-job tracking, Socket.IO location events, stale/reconnect handling and two-browser GPS verification. [Test evidence](competition/evidence/testing/2026-12-17-gps-tracking.md)
+
 - [ ] Verify live Nominatim responses, long-address rendering and GPS accuracy on mobile. [Test evidence](competition/evidence/testing/2026-12-17-human-readable-location.md)
 
 - [ ] Run two-browser customer/mechanic realtime workflow, reconnection test and admin notification verification with configured Socket.IO URLs. [Test evidence](competition/evidence/testing/2026-12-17-realtime-notifications.md)

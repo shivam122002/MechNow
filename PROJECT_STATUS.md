@@ -1,5 +1,7 @@
 # MECHNOW · December 16, 2026
 
+GPS tracking checkpoint started on 2026-12-17. Migration 0011 and participant-authorized last-known location APIs are implemented. Customer booking details now include a MapLibre live-tracking surface with throttled browser sharing and polling recovery. Production build, typecheck and lint pass. Mechanic embedding, Socket.IO location transport, OSRM ETA and two-browser verification remain.
+
 Fixed blank optional Socket.IO environment variables causing a Zod URL validation crash. TypeScript and lint pass.
 
 Human-readable location work added on 2026-12-17. Migration 0010 stores structured location metadata. GPS, map pins and address search use the server-side Nominatim proxy with caching and throttling. Raw coordinates are no longer primary customer-facing labels. Focused location tests and production build pass.

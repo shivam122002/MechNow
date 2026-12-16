@@ -10,6 +10,7 @@ import { bookingLabel } from "@/lib/booking-label";
 import { requirePage } from "@/server/access";
 import { bookingDetail, customer } from "@/server/customer";
 import { validEstimate } from "@/server/booking";
+import { LiveTracking } from "@/components/LiveTracking";
 
 const stages = [
   ["REQUESTED", "Requested"], ["ACCEPTED", "Accepted"],
@@ -84,6 +85,7 @@ export default async function BookingPage({params}:{params:Promise<{id:string}>}
           <BookingChat key={job.id} id={job.id}/>
           <Link className="inline-block py-2 font-semibold text-brand-700" href="/customer/help">Help &amp; support</Link>
         </Card>
+        { ["ACCEPTED","ON_THE_WAY","ARRIVED","ESTIMATE_PENDING","ESTIMATE_APPROVED","SERVICE_IN_PROGRESS"].includes(status) && <Card className="p-5"><LiveTracking bookingId={job.id}/></Card> }
         <Card className="space-y-3 p-5">
           <h2 className="text-lg font-bold">Payment</h2>
           {paid ? <p>Payment completed</p> : status === "COMPLETED" && validEstimate(job) ? <>

@@ -145,6 +145,17 @@ export const notifications = pgTable("notifications", {
   index("notifications_user_unread").on(table.userId, table.isRead),
   uniqueIndex("notifications_event_once").on(table.userId, table.type, table.relatedBookingId),
 ]);
+export const bookingLocations = pgTable("booking_locations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  booking: uuid("booking").notNull().references(() => bookings.id),
+  userId: text("user_id").notNull().references(() => user.id),
+  latitude: text("latitude").notNull(),
+  longitude: text("longitude").notNull(),
+  accuracy: text("accuracy"),
+  heading: text("heading"),
+  speed: text("speed"),
+  recordedAt: timestamp("recorded_at", {withTimezone:true}).notNull().defaultNow(),
+}, table => [uniqueIndex("booking_locations_participant").on(table.booking,table.userId), index("booking_locations_recent").on(table.booking,table.recordedAt)]);
 export const messages = pgTable("booking_messages", {
   id: serial("id").primaryKey(),
   booking: uuid("booking").notNull().references(() => bookings.id),
