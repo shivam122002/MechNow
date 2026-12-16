@@ -1,3 +1,4 @@
+import { catalog } from "./work";
 import { and, eq, desc } from "drizzle-orm";
 import { getDatabase } from "@/db";
 import { profiles, vehicles, bookings, user, reviews } from "@/db/schema";
@@ -49,7 +50,7 @@ export type Query = Record<string, string>;
 export async function discover(q: Query) {
   const db = getDatabase();
   const providers = await db
-    .select({ id: profiles.id, data: profiles.data })
+    .select({ id: profiles.id, data: profiles.data, offers: profiles.offers })
     .from(profiles)
     .innerJoin(user, eq(user.id, profiles.id))
     .where(eligible);
@@ -65,7 +66,13 @@ export async function discover(q: Query) {
   const area = String(q.location || "").trim(),
     origin = point(area);
   return providers
-    .flatMap(({ id, data }) => {
+    .flatMap(({ id, data, offers }) => {
+      const options = catalog({ data, offers }).filter(
+        (o) =>
+          (!q.type || o.types.includes(q.type)) &&
+          (!q.service || o.name === q.service),
+      );
+      if (!options.length) return [];
       const coords = point(data.point || "");
       const km = origin && coords ? distance(origin, coords) : null;
       const ratings = feedback.filter((r) => r.id === id);
@@ -91,6 +98,9 @@ export async function discover(q: Query) {
         {
           id,
           skills,
+          options,
+          bio: data.bio,
+          doorstep: data.doorstep,
           types,
           coords,
           km,

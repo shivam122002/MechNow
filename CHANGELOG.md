@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 · Mechanic workspace
+
+Added grouped navigation, availability, request and job queues, catalog, coverage, public bio, verification and revision screens. Migration 0004 defaults providers to offline. Public and customer search and direct booking now require approval and online status. Service options follow vehicle compatibility. Conditional updates protect assignment and customer estimate approval. Inspection uses ARRIVED and completion records a timestamp. Earnings and transactions explicitly await payment records.
+
+The production build, typecheck, lint, five Vitest checks, authentication regression and both browser flows passed. See competition/evidence/testing/2026-12-16-mechanic.md for remaining checks.
+
 ## 2026-12-16 · Customer portal
 
 Added confirmed cancellation for REQUESTED bookings. Edge verified that the owner can cancel and a second customer receives HTTP 409. Authentication regression passed.

@@ -51,6 +51,7 @@ export default async function Portal({
       .innerJoin(user, eq(profiles.id, user.id))
       .where(
         inArray(profiles.state, [
+          "UNDER_REVIEW",
           "PENDING_VERIFICATION",
           "REJECTED",
           "APPROVED",
@@ -109,8 +110,11 @@ export default async function Portal({
                       <option value="APPROVED">Approve</option>
                     )}
                     {p.state === "PENDING_VERIFICATION" && (
-                      <option value="REJECTED">Reject</option>
+                      <option value="UNDER_REVIEW">Start review</option>
                     )}
+                    {["PENDING_VERIFICATION", "UNDER_REVIEW"].includes(
+                      p.state,
+                    ) && <option value="REJECTED">Reject</option>}
                     {p.state === "APPROVED" && (
                       <option value="SUSPENDED">Suspend</option>
                     )}
@@ -206,18 +210,10 @@ export default async function Portal({
     );
   }
   if (profile && profile.state !== "DRAFT")
-    return (
-      <main className="panel space-y-4">
-        {header}
-        <h1>
-          {profile.state === "APPROVED"
-            ? "Mechanic dashboard"
-            : "Application status"}
-        </h1>
-        <p>{profile.state.replaceAll("_", " ")}</p>
-        <p>{profile.note || "Your application is waiting for review."}</p>
-        {summary(data)}
-      </main>
+    redirect(
+      profile.state === "APPROVED"
+        ? "/mechanic/dashboard"
+        : "/mechanic/verification",
     );
   const choices = (name: string, items: string[]) => (
     <fieldset className="grid gap-2 sm:grid-cols-2">
@@ -269,6 +265,7 @@ export default async function Portal({
         {step === 6 && (
           <>
             <p>JPEG, PNG or PDF · 1 MB per document</p>
+            {upload("photo", "Profile photo (optional)")}
             {upload("identity", "Proof of identity")}
             {upload("support", "Supporting document")}
           </>

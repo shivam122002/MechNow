@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useReady } from "./useReady";
 import { Button } from "@/components/ui/button";
 export function Save({
   children,
@@ -10,6 +11,7 @@ export function Save({
   label: string;
   back?: boolean;
 }) {
+  const ready = useReady();
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -32,10 +34,10 @@ export function Save({
     setBusy(false);
   }
   return (
-    <form className="grid gap-4" onSubmit={submit}>
+    <form method="post" className="grid gap-4" onSubmit={submit}>
       {children}
       {message && <p role="alert">{message}</p>}
-      <Button type="submit" loading={busy}>
+      <Button type="submit" disabled={!ready} loading={busy}>
         {label}
       </Button>
       {back && (
@@ -45,7 +47,7 @@ export function Save({
           value="1"
           formNoValidate
           variant="outline"
-          disabled={busy}
+          disabled={busy || !ready}
         >
           Back
         </Button>

@@ -1,5 +1,7 @@
 # Evidence Index
 
+- [Mechanic workspace and direct booking checks](evidence/testing/2026-12-16-mechanic.md)
+
 - December 16 · scripts/check-onboarding.mjs covers the customer portal. Dashboard captures under evidence/screenshots/customer-{360,768,1440}.png use synthetic local accounts.
 
 - [December 16 onboarding and verification](evidence/testing/2026-12-16-onboarding.md) · Edge, PostgreSQL, authentication and eligibility.
