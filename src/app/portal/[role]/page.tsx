@@ -1,14 +1,15 @@
 import { Coordinates } from "@/components/Coordinates";
 import { otpEnabled } from "@/server/otp";
 import { notFound, redirect } from "next/navigation";
-import { eq, desc, inArray } from "drizzle-orm";
+import { names } from "@/server/categories";
+import { eq } from "drizzle-orm";
 import { current } from "@/server/profile";
-import { profiles, user, decisions } from "@/db/schema";
+import { profiles } from "@/db/schema";
 import { getDatabase } from "@/db";
 import { Logout } from "@/components/Logout";
 import { Save } from "@/components/Save";
 import { Business } from "@/components/Business";
-import { services, categories, stages } from "@/lib/catalog";
+import { categories, stages } from "@/lib/catalog";
 import Link from "next/link";
 
 function summary(data: Record<string, string>) {
@@ -39,98 +40,7 @@ export default async function Portal({
       <Logout />
     </header>
   );
-  if (actor.role === "ADMIN") {
-    const rows = await db
-      .select({
-        profile: profiles,
-        name: user.name,
-        email: user.email,
-        mobile: user.mobile,
-      })
-      .from(profiles)
-      .innerJoin(user, eq(profiles.id, user.id))
-      .where(
-        inArray(profiles.state, [
-          "UNDER_REVIEW",
-          "PENDING_VERIFICATION",
-          "REJECTED",
-          "APPROVED",
-          "SUSPENDED",
-        ]),
-      );
-    const history = await db
-      .select()
-      .from(decisions)
-      .orderBy(desc(decisions.created));
-    return (
-      <main className="panel space-y-5">
-        {header}
-        <h1>Mechanic applications</h1>
-        {!rows.length && <p>No applications yet.</p>}
-        {rows.map(({ profile: p, name, email, mobile }) => (
-          <details key={p.id}>
-            <summary>
-              {name} · {p.state}
-            </summary>
-            <p>
-              {email} {mobile}
-            </p>
-            {summary(p.data)}
-            {Object.entries(p.files).map(([key, url]) => (
-              <a
-                className="block py-3"
-                key={key}
-                download={
-                  key +
-                  (url.startsWith("data:application")
-                    ? ".pdf"
-                    : url.startsWith("data:image/png")
-                      ? ".png"
-                      : ".jpg")
-                }
-                href={url}
-              >
-                Download {key} document
-              </a>
-            ))}
-            {history
-              .filter((h) => h.applicant === p.id)
-              .map((h) => (
-                <p key={h.id}>
-                  {h.created.toISOString()} · {h.actor} · {h.state} · {h.note}
-                </p>
-              ))}
-            {p.state !== "REJECTED" && (
-              <Save label="Record decision">
-                <input type="hidden" name="id" value={p.id} />
-                <label>
-                  Decision
-                  <select className="field" name="decision">
-                    {p.state !== "APPROVED" && (
-                      <option value="APPROVED">Approve</option>
-                    )}
-                    {p.state === "PENDING_VERIFICATION" && (
-                      <option value="UNDER_REVIEW">Start review</option>
-                    )}
-                    {["PENDING_VERIFICATION", "UNDER_REVIEW"].includes(
-                      p.state,
-                    ) && <option value="REJECTED">Reject</option>}
-                    {p.state === "APPROVED" && (
-                      <option value="SUSPENDED">Suspend</option>
-                    )}
-                  </select>
-                </label>
-                <label>
-                  Reason shared with applicant
-                  <input className="field" name="note" required />
-                </label>
-              </Save>
-            )}
-          </details>
-        ))}
-      </main>
-    );
-  }
+  if (actor.role === "ADMIN") redirect("/admin/dashboard");
   const [profile] = await db.select().from(profiles).where(eq(profiles.id, id));
   const data = profile?.data ?? {},
     step = profile?.step ?? 2;
@@ -215,6 +125,7 @@ export default async function Portal({
         ? "/mechanic/dashboard"
         : "/mechanic/verification",
     );
+  const services = step === 4 ? await names() : [];
   const choices = (name: string, items: string[]) => (
     <fieldset className="grid gap-2 sm:grid-cols-2">
       <legend className="mb-2 font-bold capitalize">{name}</legend>
@@ -235,6 +146,7 @@ export default async function Portal({
     <main className="panel space-y-4">
       {header}
       <p>Mechanic application · Step {step} of 7</p>
+      {profile?.note && <p role="status">{profile.note}</p>}
       <progress className="w-full accent-brand-600" value={step} max={7} />
       <h1>{stages[step - 1]}</h1>
       <Save

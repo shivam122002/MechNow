@@ -1,6 +1,7 @@
 import { ServiceChoice } from "./ServiceChoice";
 import { discover, type Query } from "@/server/customer";
-import { services, categories } from "@/lib/catalog";
+import { names } from "@/server/categories";
+import { categories } from "@/lib/catalog";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Action } from "./Action";
@@ -17,6 +18,7 @@ export async function Discovery({
   garage: Awaited<ReturnType<typeof overview>>["garage"];
   address: string;
 }) {
+  const services = await names();
   const list = await discover(q);
   const select = (key: string, label: string, values: string[]) => (
     <label>

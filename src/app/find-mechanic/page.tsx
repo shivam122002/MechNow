@@ -4,7 +4,7 @@ import { profiles, user } from "@/db/schema";
 import { eligible } from "@/server/profile";
 import { eq, sql } from "drizzle-orm";
 import { HeroSearch } from "@/components/customer/HeroSearch";
-import { services } from "@/lib/catalog";
+import { names } from "@/server/categories";
 import { SiteHeader, SiteFooter } from "@/components/layout/SiteHeader";
 export default async function Find({
   searchParams,
@@ -14,6 +14,7 @@ export default async function Find({
   const query = await searchParams;
   const area = String(query.location || "").trim(),
     service = String(query.service || "");
+  const services = await names();
   const results = await getDatabase()
     .select({
       coordinates: sql<string>`${profiles.data}->>'point'`,
@@ -25,11 +26,20 @@ export default async function Find({
     .from(profiles)
     .innerJoin(user, eq(user.id, profiles.id))
     .where(eligible);
-  const matches = results.filter(
-    (r) =>
-      within(area, r.area, r.coordinates, Number(r.radius)) &&
-      (!service || r.skills.split(", ").includes(service)),
-  );
+  const matches = results
+    .map((r) => ({
+      ...r,
+      skills: r.skills
+        .split(", ")
+        .filter((s) => services.includes(s))
+        .join(", "),
+    }))
+    .filter((r) => r.skills)
+    .filter(
+      (r) =>
+        within(area, r.area, r.coordinates, Number(r.radius)) &&
+        (!service || r.skills.split(", ").includes(service)),
+    );
   return (
     <>
       <SiteHeader />

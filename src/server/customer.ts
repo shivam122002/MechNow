@@ -1,3 +1,4 @@
+import { listings } from "./categories";
 import { catalog } from "./work";
 import { and, eq, desc } from "drizzle-orm";
 import { getDatabase } from "@/db";
@@ -49,6 +50,7 @@ export async function overview(owner: string) {
 export type Query = Record<string, string>;
 export async function discover(q: Query) {
   const db = getDatabase();
+  const available = await listings();
   const providers = await db
     .select({ id: profiles.id, data: profiles.data, offers: profiles.offers })
     .from(profiles)
@@ -62,16 +64,29 @@ export async function discover(q: Query) {
     })
     .from(reviews)
     .innerJoin(bookings, eq(bookings.id, reviews.booking))
-    .where(eq(bookings.status, "PAYMENT_COMPLETED"));
+    .where(
+      and(
+        eq(bookings.status, "PAYMENT_COMPLETED"),
+        eq(reviews.moderation, "VISIBLE"),
+      ),
+    );
   const area = String(q.location || "").trim(),
     origin = point(area);
   return providers
     .flatMap(({ id, data, offers }) => {
-      const options = catalog({ data, offers }).filter(
-        (o) =>
-          (!q.type || o.types.includes(q.type)) &&
-          (!q.service || o.name === q.service),
-      );
+      const options = catalog({ data, offers })
+        .map((o) => ({
+          ...o,
+          types: o.types.filter((t) =>
+            available.some((a) => a.name === o.name && a.types.includes(t)),
+          ),
+        }))
+        .filter((o) => o.types.length)
+        .filter(
+          (o) =>
+            (!q.type || o.types.includes(q.type)) &&
+            (!q.service || o.name === q.service),
+        );
       if (!options.length) return [];
       const coords = point(data.point || "");
       const km = origin && coords ? distance(origin, coords) : null;
@@ -79,7 +94,7 @@ export async function discover(q: Query) {
       const average = ratings.length
         ? ratings.reduce((n, r) => n + r.rating, 0) / ratings.length
         : null;
-      const skills = data.services.split(", "),
+      const skills = options.map((o) => o.name),
         types = data.vehicles.split(", ");
       if (
         origin
