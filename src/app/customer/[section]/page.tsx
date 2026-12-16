@@ -41,6 +41,7 @@ const feedback: Record<string, string> = {
   remove: "Vehicle removed",
   profile: "Profile updated",
   book: "Booking request saved",
+  approve: "Estimate approved",
   cancel: "Request cancelled",
   review: "Review submitted",
 };
@@ -212,8 +213,28 @@ function Jobs({ items }: { items: Data["jobs"] }) {
                 {job.registration} · {job.address}
               </p>
               <p>{job.problem}</p>
+              {job.estimate && (
+                <p>
+                  {job.scope} · ₹{job.estimate}
+                </p>
+              )}
+              {job.status === "ESTIMATE_PENDING" && job.estimate && (
+                <Action
+                  action="approve"
+                  label="Approve estimate"
+                  id={job.id}
+                  to="bookings"
+                >
+                  <input type="hidden" name="amount" value={job.estimate} />
+                </Action>
+              )}
               {job.status === "REQUESTED" && (
-                <Action action="cancel" id={job.id} label="Cancel request" to="bookings" />
+                <Action
+                  action="cancel"
+                  id={job.id}
+                  label="Cancel request"
+                  to="bookings"
+                />
               )}
               {job.status === "PAYMENT_COMPLETED" && !review && (
                 <Action

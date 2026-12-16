@@ -1,0 +1,133 @@
+import { Card } from "@/components/ui/card";
+import { Action } from "@/components/customer/Action";
+import { steps, type workload } from "@/server/work";
+import { ClipboardList } from "lucide-react";
+const date = (v: Date) =>
+  v.toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  });
+export function Jobs({
+  rows,
+  online,
+}: {
+  rows: Awaited<ReturnType<typeof workload>>["active"];
+  online: boolean;
+}) {
+  if (!rows.length)
+    return (
+      <div className="grid justify-items-center gap-2 py-8 text-sm text-muted">
+        <ClipboardList className="text-brand-600" />
+        No matching jobs yet
+      </div>
+    );
+  return (
+    <div className="grid gap-4">
+      {rows.map(({ job: j, name }) => {
+        const next = steps[j.status],
+          request = j.status === "REQUESTED";
+        const status = <input type="hidden" name="status" value={j.status} />;
+        return (
+          <Card key={j.id} className="space-y-3 p-5 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-lg font-bold">{j.service}</h3>
+              <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+                {j.status.replaceAll("_", " ")}
+              </span>
+            </div>
+            <p>
+              {name} · {j.vehicleLabel} · {j.registration}
+            </p>
+            <p>{j.problem}</p>
+            <p className="text-muted">
+              {j.address} · {date(j.created)} IST
+            </p>
+            <p className="text-xs text-muted">Reference {j.id}</p>
+            {j.completed && <p>Completed {date(j.completed)} IST</p>}
+            {j.estimate && (
+              <p>
+                {j.status === "ESTIMATE_PENDING"
+                  ? "Awaiting customer approval"
+                  : "Approved amount"}{" "}
+                · ₹{j.estimate}
+              </p>
+            )}
+            <details>
+              <summary className="py-2 font-semibold text-brand-700">
+                View details
+              </summary>
+              <p>
+                {j.business} · {j.service} · {j.registration}
+              </p>
+              <p>{j.scope || "No inspection notes yet."}</p>
+            </details>
+            {["COMPLETED", "PAYMENT_COMPLETED", "PAYMENT_PENDING"].includes(
+              j.status,
+            ) && (
+              <p>
+                Payment ·{" "}
+                {j.status === "PAYMENT_COMPLETED"
+                  ? "Paid"
+                  : j.status === "PAYMENT_PENDING"
+                    ? "Pending"
+                    : "Unconfirmed"}
+              </p>
+            )}
+            {next && (
+              <div className={request ? "grid gap-3 sm:grid-cols-2" : ""}>
+                <Action
+                  mechanic
+                  action="advance"
+                  id={j.id}
+                  disabled={request && !online}
+                  to={next[0] === "COMPLETED" ? "completed" : "active"}
+                  label={next[1]}
+                >
+                  {status}
+                  {j.status === "ARRIVED" && (
+                    <>
+                      <label>
+                        Inspection findings and proposed work
+                        <textarea
+                          required
+                          name="scope"
+                          minLength={3}
+                          maxLength={500}
+                          className="field"
+                        />
+                      </label>
+                      <label>
+                        Estimate (₹)
+                        <input
+                          required
+                          type="number"
+                          min="1"
+                          max="9999999"
+                          name="estimate"
+                          className="field"
+                        />
+                      </label>
+                    </>
+                  )}
+                </Action>
+                {request && (
+                  <Action
+                    mechanic
+                    action="reject"
+                    disabled={!online}
+                    id={j.id}
+                    to="requests"
+                    label="Reject request"
+                  >
+                    {status}
+                  </Action>
+                )}
+              </div>
+            )}
+          </Card>
+        );
+      })}
+    </div>
+  );
+}

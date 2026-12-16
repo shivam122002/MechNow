@@ -1,3 +1,4 @@
+import { catalog } from "@/server/work";
 import { customer } from "@/server/customer";
 import { eligible } from "@/server/profile";
 import { getDatabase } from "@/db";
@@ -69,11 +70,41 @@ export async function POST(request: Request) {
     }
   }
   return db.transaction(async (tx) => {
+    if (action === "approve") {
+      if (
+        typeof form.amount !== "string" ||
+        !/^[1-9]\d{0,6}$/.test(form.amount)
+      )
+        return fail("Invalid estimate.");
+      const [row] = await tx
+        .update(bookings)
+        .set({ status: "ESTIMATE_APPROVED" })
+        .where(
+          and(
+            eq(bookings.id, id),
+            eq(bookings.owner, owner),
+            eq(bookings.status, "ESTIMATE_PENDING"),
+            eq(bookings.estimate, Number(form.amount) || 0),
+          ),
+        )
+        .returning({ id: bookings.id });
+      return row ? ok() : fail("Estimate changed. Refresh to check.", 409);
+    }
     if (action === "cancel") {
-      const changed = await tx.update(bookings).set({status:"CANCELLED"})
-        .where(and(eq(bookings.id,id),eq(bookings.owner,owner),eq(bookings.status,"REQUESTED")))
-        .returning({id:bookings.id});
-      return changed.length ? ok() : fail("Request unavailable for cancellation.",409);
+      const changed = await tx
+        .update(bookings)
+        .set({ status: "CANCELLED" })
+        .where(
+          and(
+            eq(bookings.id, id),
+            eq(bookings.owner, owner),
+            eq(bookings.status, "REQUESTED"),
+          ),
+        )
+        .returning({ id: bookings.id });
+      return changed.length
+        ? ok()
+        : fail("Request unavailable for cancellation.", 409);
     }
     if (action === "review") {
       const data = z
@@ -138,7 +169,7 @@ export async function POST(request: Request) {
     if (action !== "book" || !details.success)
       return fail("Check request details.");
     const [provider] = await tx
-      .select({ data: profiles.data })
+      .select({ data: profiles.data, offers: profiles.offers })
       .from(profiles)
       .innerJoin(user, eq(profiles.id, user.id))
       .where(and(eligible, eq(profiles.id, details.data.mechanic)))
@@ -146,19 +177,19 @@ export async function POST(request: Request) {
     if (
       !provider ||
       !car.type ||
-      !provider.data.vehicles.split(", ").includes(car.type) ||
-      !provider.data.services.split(", ").includes(details.data.service)
+      !catalog(provider).some(
+        (o) => o.name === details.data.service && o.types.includes(car.type!),
+      )
     )
       return fail("Select a compatible vehicle and service.");
-    await tx
-      .insert(bookings)
-      .values({
-        ...details.data,
-        owner,
-        vehicle: id,
-        registration: car.registration,
-        business: provider.data.business,
-      });
+    await tx.insert(bookings).values({
+      ...details.data,
+      owner,
+      vehicle: id,
+      registration: car.registration,
+      vehicleLabel: [car.type, car.make, car.model].filter(Boolean).join(" "),
+      business: provider.data.business,
+    });
     return ok();
   });
 }

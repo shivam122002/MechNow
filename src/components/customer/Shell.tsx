@@ -3,6 +3,14 @@ import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  Inbox,
+  BriefcaseBusiness,
+  CheckCheck,
+  Clock,
+  Wallet,
+  Receipt,
+  User,
+  ShieldCheck,
   LayoutDashboard,
   MapPinned,
   Car,
@@ -20,7 +28,24 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Logout } from "@/components/Logout";
-const nav = [
+import { Fragment } from "react";
+const workNav = [
+  ["dashboard", "Dashboard", LayoutDashboard, "Overview"],
+  ["requests", "New Requests", Inbox, "Work management"],
+  ["active", "Active Jobs", BriefcaseBusiness],
+  ["completed", "Completed Jobs", CheckCheck],
+  ["services", "My Services", Wrench, "Business management"],
+  ["area", "Service Area", MapPinned],
+  ["availability", "Availability", Clock],
+  ["earnings", "Earnings", Wallet, "Financials"],
+  ["transactions", "Transactions", Receipt],
+  ["reviews", "Reviews & Ratings", Star, "Reputation"],
+  ["profile", "My Profile", User, "Account"],
+  ["verification", "Verification Status", ShieldCheck],
+  ["settings", "Settings", Settings],
+  ["help", "Help & Support", LifeBuoy],
+] as const;
+const customerNav = [
   ["dashboard", "Dashboard", LayoutDashboard],
   ["find", "Find a Mechanic", MapPinned],
   ["vehicles", "My Vehicles", Car],
@@ -33,17 +58,21 @@ const nav = [
 ] as const;
 export function Shell({
   section,
+  mechanic,
   name,
   area,
   photo,
   children,
 }: {
   section: string;
+  mechanic?: { count: number };
   name: string;
   area: string;
   photo?: string;
   children: ReactNode;
 }) {
+  const nav = mechanic ? workNav : customerNav;
+  const root = mechanic ? "/mechanic/" : "/customer/";
   const dialog = useRef<HTMLDialogElement>(null);
   const sidebar = (
     <div className="flex h-full flex-col gap-6 overflow-auto bg-white p-4">
@@ -55,22 +84,29 @@ export function Shell({
         MechNow
       </Link>
       <nav className="grid gap-1">
-        {nav.map(([key, title, Icon]) => (
-          <Link
-            key={key}
-            href={"/customer/" + key}
-            onClick={() => dialog.current?.close()}
-            aria-current={section === key ? "page" : undefined}
-            className={
-              "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium " +
-              (section === key
-                ? "bg-brand-50 text-brand-700"
-                : "text-muted hover:bg-canvas")
-            }
-          >
-            <Icon size={19} />
-            {title}
-          </Link>
+        {nav.map(([key, title, Icon], i) => (
+          <Fragment key={key}>
+            {mechanic && workNav[i]?.[3] && (
+              <p className="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted">
+                {workNav[i][3]}
+              </p>
+            )}
+            <Link
+              key={key}
+              href={root + key}
+              onClick={() => dialog.current?.close()}
+              aria-current={section === key ? "page" : undefined}
+              className={
+                "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium " +
+                (section === key
+                  ? "bg-brand-50 text-brand-700"
+                  : "text-muted hover:bg-canvas")
+              }
+            >
+              <Icon size={19} />
+              {title}
+            </Link>
+          </Fragment>
         ))}
       </nav>
       <div className="mt-auto flex items-center gap-3 border-t border-line p-3">
@@ -107,22 +143,29 @@ export function Shell({
         </button>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold sm:text-lg">
-            Welcome, {name.split(" ")[0]}
+            {mechanic
+              ? nav.find((x) => x[0] === section)?.[1]
+              : "Welcome, " + name.split(" ")[0]}
           </p>
           <Link
-            href="/customer/profile"
+            href={root + "profile"}
             className="flex items-center gap-1 text-sm text-muted"
           >
-            <MapPin size={15} />
+            {mechanic ? <ShieldCheck size={15} /> : <MapPin size={15} />}
             <span className="truncate">{area}</span>
           </Link>
         </div>
         <Link
-          href="/customer/notifications"
+          href={mechanic ? "/mechanic/requests" : "/customer/notifications"}
           aria-label="Notifications"
           className="p-3"
         >
           <Bell size={21} />
+          {mechanic && mechanic.count > 0 && (
+            <span className="absolute top-3 rounded-full bg-brand-600 px-1 text-xs text-white">
+              {mechanic.count}
+            </span>
+          )}
         </Link>
         <details className="relative">
           <summary className="flex items-center gap-2">
@@ -137,7 +180,7 @@ export function Shell({
             <ChevronDown size={16} />
           </summary>
           <div className="absolute right-0 top-12 grid w-48 gap-4 rounded-xl bg-white p-5 shadow-pop">
-            <Link href="/customer/profile">Profile Settings</Link>
+            <Link href={root + "profile"}>Profile Settings</Link>
             <Logout />
           </div>
         </details>
@@ -152,14 +195,16 @@ export function Shell({
         {nav.slice(0, 4).map(([key, , Icon], i) => (
           <Link
             key={key}
-            href={"/customer/" + key}
+            href={root + key}
             className={
               "flex flex-col items-center gap-1 py-3 text-xs " +
               (section === key ? "text-brand-700" : "text-muted")
             }
           >
             <Icon size={20} />
-            {["Home", "Find", "Garage", "Bookings"][i]}
+            {mechanic
+              ? ["Home", "Requests", "Active", "Finished"][i]
+              : ["Home", "Find", "Garage", "Bookings"][i]}
           </Link>
         ))}
       </nav>

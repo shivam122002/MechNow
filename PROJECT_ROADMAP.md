@@ -3,12 +3,12 @@
 Last updated: 2026-12-16
 Total phases: 17 (Phase 0 through Phase 16)  
 Completed: 2  
-In progress: 2. Awaiting user review: 1
-Pending: 12
+In progress: 3. Awaiting user review: 1
+Pending: 11
 Blocked: 0  
 Verified phase completion: 11.8%  
-Current work: Phases 3 and 4 — Customer data and portal
-Next checkpoint: booking lifecycle and customer service history
+Current work: Phases 3–5 — Shared booking data and customer and mechanic portals
+Next checkpoint: mechanic workspace review and booking history
 
 Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFIED. A phase counts complete only when its acceptance criteria are implemented and verified. The source prompt defines Phase 0 and Phases 1–16, totaling 17 phases.
 
@@ -17,9 +17,9 @@ Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFI
 | 0 | Requirements Analysis and Project Planning | COMPLETED | Requirements, acceptance criteria and evidence structure documented; initial reference code/design audit recorded. Runtime behavior of reference remains unverified. |
 | 1 | Project Foundation | COMPLETED | Next.js 16 / React 19 / TypeScript / Tailwind scaffold and reference-informed landing/search placeholder implemented; typecheck, lint, production build and HTTP smoke check run. Persistent database and readiness checks passed. |
 | 2 | Authentication and Authorization | NEEDS_REVIEW | Better Auth, server roles, ownership and protected routes verified. |
-| 3 | Database and Core Business Modules | IN_PROGRESS | Migration 0003 adds vehicle fields, booking requests and reviews. Estimate and payment records pending. |
-| 4 | Customer Application | IN_PROGRESS | Dashboard, garage, discovery, request details and ownership exercised locally. Dispatch, service completion and paid review verification pending. |
-| 5 | Mechanic Application | NOT_STARTED | Mechanic onboarding, verification and job workflows verified. |
+| 3 | Database and Core Business Modules | IN_PROGRESS | Migration 0003 adds vehicle fields, booking requests and reviews. Migration 0004 adds estimate, completion and provider settings. Payments pending. |
+| 4 | Customer Application | IN_PROGRESS | Dashboard, garage, discovery, request details and ownership exercised locally. Direct requests and estimate approval exercised. Paid reviews pending. |
+| 5 | Mechanic Application | IN_PROGRESS | Mechanic workspace and direct job lifecycle exercised locally. Payments, live notifications and map checks remain open. |
 | 6 | Administrator Application | NOT_STARTED | Protected administration and audit logging verified. |
 | 7 | Maps and Mechanic Discovery | NOT_STARTED | Location, geocoding, nearby search and fallback verified. |
 | 8 | Booking Engine and Matching System | NOT_STARTED | Validated state transitions and race-safe assignment verified. |

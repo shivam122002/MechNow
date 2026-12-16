@@ -1,3 +1,4 @@
+import { ServiceChoice } from "./ServiceChoice";
 import { discover, type Query } from "@/server/customer";
 import { services, categories } from "@/lib/catalog";
 import { Button, LinkButton } from "@/components/ui/button";
@@ -57,7 +58,9 @@ export async function Discovery({
           </Card>
         )}
         {list.map((m) => {
-          const cars = garage.filter((v) => v.type && m.types.includes(v.type));
+          const cars = garage.filter(
+            (v) => v.type && m.options.some((o) => o.types.includes(v.type!)),
+          );
           return (
             <Card key={m.id} className="space-y-4 p-5">
               <h2 className="flex items-center gap-2 text-lg font-bold">
@@ -69,7 +72,7 @@ export async function Discovery({
                 {m.km === null
                   ? "Distance unknown"
                   : m.km.toFixed(1) + " km away"}{" "}
-                · Availability unconfirmed
+                · Online
               </p>
               <p>
                 {m.average
@@ -96,7 +99,14 @@ export async function Discovery({
                 <p>
                   {m.specialization} · {m.years} years of experience
                 </p>
-                <p>{m.types.join(", ")}</p>
+                <p>{m.bio}</p>
+                {m.doorstep && <p>Doorstep service · {m.doorstep}</p>}
+                {m.options.map((o) => (
+                  <p key={o.name}>
+                    {o.name} · {o.types.join(", ")}{" "}
+                    {o.price && "from ₹" + o.price} {o.description}
+                  </p>
+                ))}
                 {m.ratings.map((r, i) => (
                   <blockquote key={i}>
                     {r.rating}/5 · {r.comment}
@@ -135,32 +145,11 @@ export async function Discovery({
                 ) : (
                   <Action action="book" label="Send request" to="bookings">
                     <p className="mt-4 text-sm">
-                      Requests await mechanic confirmation. Dispatch is
-                      currently unavailable.
+                      Your request goes directly to this mechanic for
+                      confirmation.
                     </p>
                     <input type="hidden" name="mechanic" value={m.id} />
-                    <label>
-                      Vehicle
-                      <select name="id" className="field">
-                        {cars.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.registration}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Service
-                      <select
-                        name="service"
-                        defaultValue={q.service}
-                        className="field"
-                      >
-                        {m.skills.map((s) => (
-                          <option key={s}>{s}</option>
-                        ))}
-                      </select>
-                    </label>
+                    <ServiceChoice cars={cars} options={m.options} />
                     <label>
                       Service address
                       <input

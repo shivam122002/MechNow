@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     id = actor.id;
   if (actor.role === "ADMIN") {
     const decision = z
-      .enum(["APPROVED", "REJECTED", "SUSPENDED"])
+      .enum(["UNDER_REVIEW", "APPROVED", "REJECTED", "SUSPENDED"])
       .safeParse(read("decision"));
     const applicant = read("id"),
       note = read("note");
@@ -42,14 +42,16 @@ export async function POST(req: Request) {
         !row ||
         !(row.state === "PENDING_VERIFICATION"
           ? state !== "SUSPENDED"
-          : row.state === "APPROVED"
-            ? state === "SUSPENDED"
-            : row.state === "SUSPENDED" && state === "APPROVED")
+          : row.state === "UNDER_REVIEW"
+            ? ["APPROVED", "REJECTED"].includes(state)
+            : row.state === "APPROVED"
+              ? state === "SUSPENDED"
+              : row.state === "SUSPENDED" && state === "APPROVED")
       )
         return denied();
       await tx
         .update(profiles)
-        .set({ state, note })
+        .set({ state, note, online: false, revision: row.revision + 1 })
         .where(eq(profiles.id, applicant));
       await tx.insert(decisions).values({ actor: id, applicant, state, note });
       return done();
@@ -173,11 +175,11 @@ export async function POST(req: Request) {
     for (const key of customer
       ? ["photo"]
       : step === 6
-        ? ["identity", "support"]
+        ? ["identity", "support", "photo"]
         : []) {
       const file = form.get(key);
       if (!(file instanceof File) || !file.size) {
-        if (!customer && !files[key]) return invalid();
+        if (!customer && key !== "photo" && !files[key]) return invalid();
         continue;
       }
       if (file.size > 1000000) return invalid();
@@ -187,7 +189,9 @@ export async function POST(req: Request) {
           ? "image/png"
           : bytes.subarray(0, 3).toString("hex") === "ffd8ff"
             ? "image/jpeg"
-            : !customer && bytes.subarray(0, 5).toString() === "%PDF-"
+            : !customer &&
+                key !== "photo" &&
+                bytes.subarray(0, 5).toString() === "%PDF-"
               ? "application/pdf"
               : null;
       if (!mime) return invalid();

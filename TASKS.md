@@ -1,10 +1,18 @@
 # MECHNOW Tasks
 
+## Mechanic portal · December 16
+
+- [x] Apply migration 0004 and verify login, online status and role restrictions.
+- [x] Exercise direct requests, rejection, single-winner acceptance, inspection, customer approval and completion.
+- [x] Verify catalog changes, service radius, bio updates, mobile sections and return to an editable rejected application.
+- [ ] Verify paid feedback, settlements, commissions, real GPS and notification delivery.
+- [ ] Next checkpoint after user testing is a time-stamped booking event history for both portals.
+
 ## Customer portal · December 16
 
 - [x] Verify customer login, mobile navigation, garage CRUD, address changes and protected data access.
 - [x] Submit a booking request to an approved provider and check details and isolation.
-- [ ] Verify real availability, map rendering with GPS, full status history, notification delivery and completed service reviews.
+- [ ] Verify map rendering with GPS, full status history, notification delivery and completed service reviews.
 
 - [x] Verify separate onboarding paths, saved-step reload, review transitions, search restrictions and owned vehicle creation locally.
 - [ ] Verify live delivery, review document handling and complete vehicle editing and removal.

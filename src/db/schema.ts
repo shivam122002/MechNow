@@ -10,16 +10,26 @@ import { user } from "./auth";
 import { jsonb, timestamp, pgEnum, integer } from "drizzle-orm/pg-core";
 export const state = pgEnum("application_state", [
   "DRAFT",
+  "UNDER_REVIEW",
   "PENDING_VERIFICATION",
   "APPROVED",
   "REJECTED",
   "SUSPENDED",
   "COMPLETE",
 ]);
+export type Offer = {
+  name: string;
+  description: string;
+  price: string;
+  types: string[];
+};
 export const profiles = pgTable("profiles", {
   id: text("id")
     .primaryKey()
     .references(() => user.id),
+  online: boolean("online").default(false).notNull(),
+  revision: integer("revision").default(0).notNull(),
+  offers: jsonb("offers").$type<Offer[]>(),
   step: integer("step").default(2).notNull(),
   state: state("state").default("DRAFT").notNull(),
   data: jsonb("data").$type<Record<string, string>>().default({}).notNull(),
@@ -81,6 +91,10 @@ export const bookings = pgTable("bookings", {
   business: text("business").notNull(),
   service: text("service").notNull(),
   address: text("address").notNull(),
+  estimate: integer("estimate"),
+  scope: text("scope"),
+  completed: timestamp("completed", { withTimezone: true }),
+  vehicleLabel: text("vehicle_label"),
   problem: text("problem").notNull(),
   status: bookingStatus("status").default("REQUESTED").notNull(),
   created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),

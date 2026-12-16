@@ -10,6 +10,7 @@ export async function current() {
   return session.user;
 }
 export const eligible = and(
+  eq(profiles.online,true),
   eq(user.role, "MECHANIC"),
   eq(profiles.state, "APPROVED"),
 );

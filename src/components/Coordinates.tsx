@@ -10,7 +10,7 @@ export function Coordinates({ initial }: { initial?: string }) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setPoint(coords.latitude + "," + coords.longitude);
-        setMessage("Location saved for distance matching.");
+        setMessage("Location selected for distance matching.");
       },
       fail,
       { timeout: 8000 },
@@ -18,7 +18,14 @@ export function Coordinates({ initial }: { initial?: string }) {
   }
   return (
     <div>
-      <input type="hidden" name="point" value={point} />
+      <input
+        className="field mb-2"
+        aria-label="Latitude,longitude"
+        placeholder="Latitude,longitude"
+        name="point"
+        value={point}
+        onChange={(e) => setPoint(e.target.value)}
+      />
       <button className="text-brand-700" type="button" onClick={locate}>
         Use current location for distance matching
       </button>

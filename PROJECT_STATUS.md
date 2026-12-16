@@ -1,9 +1,9 @@
 # MECHNOW · December 16, 2026
 
-Phases 3–4 in progress. Customer dashboard at /customer/dashboard. Migration 0003 applied. Edge verified login, navigation, profile editing, vehicle CRUD, mechanic discovery, booking requests, owner-only cancellation and isolation between two customers. Dashboard checked at 360, 768 and 1440 pixels.
+Phases 3–5 remain in progress. The 17-phase roadmap is unchanged. The mechanic workspace is ready for user review at http://localhost:3000/mechanic/dashboard. Approved providers start offline. Go online before searching from a separate customer session at /customer/find.
 
-TypeScript, ESLint, two Vitest distance checks and authentication regression passed. The final production build and browser checks passed with cancellation included. Next work is mechanic request delivery, availability and status history. Map rendering, paid reviews and notification delivery await verification.
+Migration 0004 applied after 0003. Existing onboarding selections populate the initial service list. New direct bookings save vehicle details. Inspection happens at ARRIVED, followed by ESTIMATE_PENDING, customer approval, service and completion. The request bell shows a count when the page loads.
 
-Local preview http://localhost:3000. Email verification uses the development console by default. Live Resend and optional SMS delivery await provider checks. Booking dispatch remains pending.
+Local checks passed for the production build, TypeScript, lint, five Vitest cases, authentication regression and both Edge workflows. See [mechanic evidence](competition/evidence/testing/2026-12-16-mechanic.md). The earlier customer dashboard and onboarding records remain in competition/evidence.
 
-Migration 0002 applied. Edge exercised customer setup, vehicle creation, mechanic draft resume, submission, admin approval, suspension, rejection and eligibility restrictions. Public layouts checked at 360, 768 and 1440 px. Two distance tests passed. See competition/evidence/testing/2026-12-16-onboarding.md.
+Next after user review is time-stamped booking history. Real-time notifications, scheduling, automated matching, payments, settlements and paid feedback verification remain open. Map rendering with real GPS, live email and optional SMS need provider checks. Email verification uses the development console by default.

@@ -52,7 +52,7 @@ export default async function Find({
         {matches.map((r, i) => (
           <article className="panel" key={i}>
             <h2 className="text-xl font-bold">{r.name}</h2>
-            <p>{r.area} · Verified</p>
+            <p>{r.area} · Verified · Online</p>
             <p>{r.skills}</p>
           </article>
         ))}
