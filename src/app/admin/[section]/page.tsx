@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect, notFound } from "next/navigation";
+import { redirect, notFound, forbidden } from "next/navigation";
 import {
   Users,
   Wrench,
@@ -59,7 +59,7 @@ async function Dashboard({ s }: { s: Row }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {metrics.map(([label, key, Icon, url]) => (
           <Link key={key} href={"/admin/" + url}>
-            <Card className="flex h-full items-center gap-4 p-5 hover:border-brand-500">
+            <Card className="flex min-h-28 h-full items-center gap-4 p-5 transition-colors hover:border-brand-500">
               <Icon
                 size={46}
                 className="shrink-0 rounded-xl bg-brand-50 p-3 text-brand-700"
@@ -90,8 +90,10 @@ async function Dashboard({ s }: { s: Row }) {
             keys={["name", "business", "submitted"]}
           />
         </Card>
-        <Card className="scroll-mt-24 p-5" id="alerts">
-          <h2 className="mb-3 text-base font-bold">Operational alerts</h2>
+        <Card className="scroll-mt-24 overflow-hidden" id="alerts">
+          <h2 className="bg-brand-50 p-5 text-base font-bold text-brand-700">
+            Operational alerts
+          </h2>
           {[
             [
               "Pending verification",
@@ -103,7 +105,7 @@ async function Dashboard({ s }: { s: Row }) {
           ].map(([label, key, href]) => (
             <Link
               key={key}
-              className="flex justify-between border-t border-line py-3"
+              className="flex min-h-12 items-center justify-between border-t border-line px-5 py-3 hover:bg-canvas"
               href={"/admin/" + href}
             >
               {label}
@@ -121,7 +123,9 @@ async function Dashboard({ s }: { s: Row }) {
         />
       </Card>
       <Card>
-        <h2 className="p-5 text-base font-bold">Recent platform activity</h2>
+        <h2 className="border-b border-line bg-canvas p-5 text-base font-bold">
+          Recent platform activity
+        </h2>
         <Table
           items={activity.slice(0, 5)}
           keys={["actor", "action", "entity", "created"]}
@@ -156,8 +160,8 @@ async function Reports({ s }: { s: Row }) {
         </Card>
       ))}
       {sets.map((items, i) => (
-        <Card key={i} className="min-w-0">
-          <h2 className="p-5 font-bold">
+        <Card key={i} className="min-w-0 overflow-hidden">
+          <h2 className="border-b border-line bg-canvas p-5 font-bold">
             {
               [
                 "Registrations by month",
@@ -182,7 +186,7 @@ export default async function Page({
 }) {
   const actor = await current();
   if (!actor) redirect("/login");
-  if (actor.role !== "ADMIN") notFound();
+  if (actor.role !== "ADMIN") forbidden();
   const { section } = await params,
     q = await searchParams;
   if (

@@ -15,13 +15,19 @@ export function HeroSearch({
 }) {
   const [value, setValue] = useState(area);
   const [message, setMessage] = useState("");
+  const [locating, setLocating] = useState(false);
   function locate() {
-    const fail = () =>
-      setMessage("Location unavailable. Enter an area or city.");
-    if (!navigator.geolocation) return fail();
+    const fail = (text: string) => {
+      setLocating(false);
+      setMessage(text);
+    };
+    if (!navigator.geolocation)
+      return fail("Location is not available in this browser.");
+    setLocating(true);
     setMessage("Finding your location…");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        setLocating(false);
         setValue(
           coords.latitude.toFixed(3) + "," + coords.longitude.toFixed(3),
         );
@@ -29,7 +35,14 @@ export function HeroSearch({
           "Searching by coordinates requires mechanics with a saved GPS location.",
         );
       },
-      fail,
+      (error) =>
+        fail(
+          error.code === error.PERMISSION_DENIED
+            ? "Location permission was denied. Enter an area or city."
+            : error.code === error.TIMEOUT
+              ? "Location lookup timed out. Try again or enter an area."
+              : "Location is currently unavailable. Enter an area or city.",
+        ),
       { timeout: 8000 },
     );
   }
@@ -54,6 +67,8 @@ export function HeroSearch({
         <button
           type="button"
           aria-label="Use current location"
+          aria-busy={locating}
+          disabled={locating}
           onClick={locate}
         >
           <LocateFixed size={20} />
@@ -63,7 +78,7 @@ export function HeroSearch({
         defaultValue={service}
         name="service"
         aria-label="Service"
-        className="min-w-0 h-12 rounded-xl border border-line px-3 text-sm"
+        className="field min-w-0 h-12"
       >
         <option value="">What&apos;s the problem?</option>
         {categories.map((c) => (

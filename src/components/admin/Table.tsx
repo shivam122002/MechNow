@@ -66,8 +66,8 @@ export function Table({
   const fields = keys || Object.keys(items[0]);
   return (
     <div className="overflow-x-auto">
-      <table className="block w-full text-left md:table">
-        <thead className="hidden bg-canvas text-xs uppercase tracking-wide text-muted md:table-header-group">
+      <table className="block w-full text-left lg:table">
+        <thead className="hidden bg-canvas text-xs uppercase tracking-wide text-muted lg:table-header-group">
           <tr>
             {fields.map((k) => (
               <th key={k} className="px-4 py-3">
@@ -77,21 +77,32 @@ export function Table({
             {section && <th className="px-4">Action</th>}
           </tr>
         </thead>
-        <tbody className="block md:table-row-group">
+        <tbody className="block lg:table-row-group">
           {items.map((row, i) => (
             <tr
               key={row.id || i}
-              className="block border-t border-line p-3 hover:bg-canvas md:table-row"
+              className="block border-t border-line p-4 hover:bg-canvas lg:table-row"
             >
               {fields.map((k) => (
                 <td
                   key={k}
-                  className="flex justify-between gap-4 py-2 text-right md:table-cell md:min-w-28 md:max-w-60 md:px-4 md:py-4 md:text-left"
+                  className={
+                    "flex justify-between gap-4 py-2 text-right lg:table-cell lg:min-w-28 lg:max-w-60 lg:px-4 lg:py-4 lg:text-left " +
+                    ([
+                      "status",
+                      "registered",
+                      "submitted",
+                      "created",
+                      "completed",
+                    ].includes(k)
+                      ? "whitespace-nowrap"
+                      : "")
+                  }
                 >
                   <span className="shrink-0 capitalize text-muted md:hidden">
                     {k}
                   </span>
-                  <span title={String(row[k] ?? "")}>
+                  <span className="min-w-0" title={String(row[k] ?? "")}>
                     {["id", "target", "booking"].includes(k) ? (
                       String(row[k]).slice(0, 10) + "…"
                     ) : (
@@ -101,9 +112,9 @@ export function Table({
                 </td>
               ))}
               {section && (
-                <td className="block py-2 md:table-cell md:px-4">
+                <td className="block py-2 lg:table-cell lg:px-4">
                   <Link
-                    className="inline-block py-2 font-semibold text-brand-700"
+                    className="inline-flex min-h-10 items-center rounded-xl px-3 py-2 font-semibold text-brand-700 hover:bg-brand-50"
                     href={
                       "/admin/" + section + "?id=" + encodeURIComponent(row.id)
                     }
@@ -126,7 +137,7 @@ export async function Directory({ section, q }: { section: string; q: Query }) {
     "?" + new URLSearchParams({ ...q, page: String(n) });
   return (
     <Card className="overflow-hidden">
-      <form className="grid items-end gap-3 p-4 sm:grid-cols-2 xl:flex">
+      <form className="grid items-end gap-3 border-b border-line bg-canvas/50 p-4 sm:grid-cols-2 xl:flex">
         <label className="flex-1">
           Search
           <input

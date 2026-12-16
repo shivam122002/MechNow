@@ -1,5 +1,43 @@
 # MECHNOW Tasks
 
+## UI design system · Improvements/UI-Improve
+
+- [x] Standardize native select, input, textarea, checkbox and label styling.
+- [x] Add consistent focus, invalid, disabled and feedback states with accessible live regions.
+- [x] Verify production build, TypeScript, lint and Vitest coverage.
+- [ ] User visual review at desktop, tablet and mobile breakpoints.
+
+## Customer portal UI · Improvements/UI-Improve
+
+- [x] Improve dashboard KPI, booking, garage and primary-action hierarchy.
+- [x] Add compact desktop and stacked mobile discovery filter layouts.
+- [x] Improve booking status presentation and mobile quick-navigation spacing.
+- [x] Reuse accessible FAQ, form feedback and existing destructive confirmation behavior.
+- [ ] User visual review at 375px and 768px.
+
+## Mechanic portal UI · Improvements/UI-Improve
+
+- [x] Improve dashboard KPIs, availability emphasis, request visibility and business summary.
+- [x] Improve request/job cards, stage progression and estimate presentation.
+- [x] Improve completed-job and payment-state labels without adding payment behavior.
+- [x] Group financial navigation while preserving the existing transactions route.
+- [ ] User visual review at 375px, 768px, 1024px and desktop.
+
+## Admin portal UI · Improvements/UI-Improve
+
+- [x] Improve responsive tables, stacked tablet cards, status labels and touch-sized actions.
+- [x] Improve dashboard KPI, operational alert and activity presentation.
+- [x] Improve application documents, detail layout and audit history readability.
+- [x] Preserve data-backed notification alert count without creating fake notifications.
+- [ ] User visual review at mobile, tablet and desktop breakpoints.
+
+## Public website and discovery · Improvements/UI-Improve
+
+- [x] Improve Browse services, hero select, location feedback, FAQ controls and mobile menu separation.
+- [x] Build clearer public mechanic cards from stored availability, services, ratings and prices.
+- [x] Preserve existing search and filter contracts and authenticated booking route.
+- [ ] User visual review of public landing and directory at desktop, tablet and mobile breakpoints.
+
 ## Mechanic portal · December 16
 
 - [x] Apply migration 0004 and verify login, online status and role restrictions.
@@ -53,6 +91,7 @@ Unchecked items are not complete. Completion requires implementation and recorde
 - [x] Confirmed phase list: Phase 0 plus Phases 1–16 (17 total).
 
 ## Evidence and delivery
+- [ ] Responsive/error polish: user visual verification at 375, 768, 1024 and 1440px.
 - [x] Initialize evidence directories and index real scaffold verification outcomes.
 - [ ] Create demo script, submission checklist, and final report as functionality becomes demonstrable.
 - [ ] Prepare CI, deployment, and runnable release evidence.

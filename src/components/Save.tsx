@@ -36,7 +36,7 @@ export function Save({
   return (
     <form method="post" className="grid gap-4" onSubmit={submit}>
       {children}
-      {message && <p role="alert">{message}</p>}
+      {message && <p role="alert" aria-live="assertive">{message}</p>}
       <Button type="submit" disabled={!ready} loading={busy}>
         {label}
       </Button>

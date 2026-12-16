@@ -76,7 +76,7 @@ export function Action({
       }}
     >
       {children}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" aria-live="assertive">{error}</p>}
       <Button
         type="submit"
         disabled={disabled || !ready}

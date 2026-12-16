@@ -13,6 +13,7 @@ import { Icon } from "@/components/layout/Icon";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FAQS } from "@/constants/faq";
+import { FaqList } from "@/components/public/FaqList";
 
 import { SiteHeader, SiteFooter } from "@/components/layout/SiteHeader";
 
@@ -76,20 +77,21 @@ export default async function Home() {
   const cats = (await names()).map((name) => ({
     name,
     id: name,
-    icon: [
-      "wrench",
-      "cog",
-      "battery-charging",
-      "circle-dot",
-      "disc",
-      "droplets",
-      "settings",
-      "siren",
-      "truck",
-      "zap",
-      "thermometer",
-      "settings-2",
-    ][services.indexOf(name)] || "wrench",
+    icon:
+      [
+        "wrench",
+        "cog",
+        "battery-charging",
+        "circle-dot",
+        "disc",
+        "droplets",
+        "settings",
+        "siren",
+        "truck",
+        "zap",
+        "thermometer",
+        "settings-2",
+      ][services.indexOf(name)] || "wrench",
   }));
   return (
     <>
@@ -115,7 +117,7 @@ export default async function Home() {
               />
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <LinkButton href="#svc" variant="ghost">
+              <LinkButton href="#svc" variant="soft" size="lg">
                 Browse services
               </LinkButton>
               <LinkButton href="/mechanic/register" variant="outline" size="lg">
@@ -241,15 +243,7 @@ export default async function Home() {
             FAQs
           </h2>
           <div className="space-y-3">
-            {FAQS.slice(0, 5).map(([q, a]) => (
-              <details
-                key={q}
-                className="rounded-2xl border border-line bg-white p-4"
-              >
-                <summary className="cursor-pointer font-semibold">{q}</summary>
-                <p className="mt-2 text-sm text-slate-700">{a}</p>
-              </details>
-            ))}
+            <FaqList items={FAQS.slice(0, 5)} />
           </div>
         </section>
       </main>

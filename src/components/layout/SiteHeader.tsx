@@ -34,7 +34,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <details className="relative md:hidden">
             <summary className="p-2 text-sm">Menu</summary>
-            <nav className="absolute right-0 top-full grid w-44 gap-4 rounded-xl bg-white p-4 shadow-card">
+            <nav className="absolute right-0 top-[calc(100%+0.5rem)] z-50 grid w-52 gap-1 rounded-2xl border border-line bg-white p-3 shadow-pop">
               <Link href="/find-mechanic">Find a mechanic</Link>
               <Link href="/#svc">Services</Link>
               <Link href="/mechanic/register">Become a mechanic</Link>

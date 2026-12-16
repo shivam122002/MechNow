@@ -8,6 +8,8 @@ const date = (v: Date) =>
     timeStyle: "short",
     timeZone: "Asia/Kolkata",
   });
+const joinParts = (...parts: (string | null | undefined)[]) =>
+  parts.filter((part): part is string => Boolean(part?.trim())).join(" · ");
 export function Jobs({
   rows,
   online,
@@ -27,104 +29,158 @@ export function Jobs({
       {rows.map(({ job: j, name }) => {
         const next = steps[j.status],
           request = j.status === "REQUESTED";
+        const stages = [
+          "Request",
+          "Accepted",
+          "On the way",
+          "Arrived",
+          "Estimate",
+          "Approved",
+          "In service",
+          "Completed",
+        ];
+        const stage = [
+          "REQUESTED",
+          "ACCEPTED",
+          "ON_THE_WAY",
+          "ARRIVED",
+          "ESTIMATE_PENDING",
+          "ESTIMATE_APPROVED",
+          "SERVICE_IN_PROGRESS",
+          "COMPLETED",
+        ].indexOf(j.status);
         const status = <input type="hidden" name="status" value={j.status} />;
         return (
-          <Card key={j.id} className="space-y-3 p-5 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-bold">{j.service}</h3>
+          <Card key={j.id} className="overflow-hidden p-0 text-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3 p-5">
+              <div>
+                <h3 className="text-lg font-bold">{j.service}</h3>
+                <p className="mt-1 text-muted">{name}</p>
+              </div>
               <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
                 {j.status.replaceAll("_", " ")}
               </span>
             </div>
-            <p>
-              {name} · {j.vehicleLabel} · {j.registration}
-            </p>
-            <p>{j.problem}</p>
-            <p className="text-muted">
-              {j.address} · {date(j.created)} IST
-            </p>
-            <p className="text-xs text-muted">Reference {j.id}</p>
-            {j.completed && <p>Completed {date(j.completed)} IST</p>}
-            {j.estimate && (
-              <p>
-                {j.status === "ESTIMATE_PENDING"
-                  ? "Awaiting customer approval"
-                  : "Approved amount"}{" "}
-                · ₹{j.estimate}
-              </p>
-            )}
-            <details>
-              <summary className="py-2 font-semibold text-brand-700">
-                View details
-              </summary>
-              <p>
-                {j.business} · {j.service} · {j.registration}
-              </p>
-              <p>{j.scope || "No inspection notes yet."}</p>
-            </details>
-            {["COMPLETED", "PAYMENT_COMPLETED", "PAYMENT_PENDING"].includes(
-              j.status,
-            ) && (
-              <p>
-                Payment ·{" "}
-                {j.status === "PAYMENT_COMPLETED"
-                  ? "Paid"
-                  : j.status === "PAYMENT_PENDING"
-                    ? "Pending"
-                    : "Unconfirmed"}
-              </p>
-            )}
-            {next && (
-              <div className={request ? "grid gap-3 sm:grid-cols-2" : ""}>
-                <Action
-                  mechanic
-                  action="advance"
-                  id={j.id}
-                  disabled={request && !online}
-                  to={next[0] === "COMPLETED" ? "completed" : "active"}
-                  label={next[1]}
-                >
-                  {status}
-                  {j.status === "ARRIVED" && (
-                    <>
-                      <label>
-                        Inspection findings and proposed work
-                        <textarea
-                          required
-                          name="scope"
-                          minLength={3}
-                          maxLength={500}
-                          className="field"
-                        />
-                      </label>
-                      <label>
-                        Estimate (₹)
-                        <input
-                          required
-                          type="number"
-                          min="1"
-                          max="9999999"
-                          name="estimate"
-                          className="field"
-                        />
-                      </label>
-                    </>
-                  )}
-                </Action>
-                {request && (
-                  <Action
-                    mechanic
-                    action="reject"
-                    disabled={!online}
-                    id={j.id}
-                    to="requests"
-                    label="Reject request"
+            {stage >= 0 && (
+              <div className="grid grid-cols-4 gap-2 border-y border-line bg-canvas p-4 sm:grid-cols-8">
+                {stages.map((label, index) => (
+                  <div
+                    className="text-center text-[10px] font-semibold text-muted"
+                    key={label}
                   >
-                    {status}
-                  </Action>
-                )}
+                    <span
+                      className={
+                        "mx-auto mb-1 grid size-6 place-items-center rounded-full text-xs " +
+                        (index <= stage
+                          ? "bg-brand-600 text-white"
+                          : "bg-white text-muted")
+                      }
+                    >
+                      {index + 1}
+                    </span>
+                    {label}
+                  </div>
+                ))}
               </div>
             )}
+            <div className="space-y-3 p-5">
+              <p>
+                <span className="font-semibold">Vehicle</span> ·{" "}
+                {joinParts(j.vehicleLabel, j.registration) ||
+                  "Vehicle details unavailable"}
+              </p>
+              <p>
+                <span className="font-semibold">Location</span> · {j.address}
+              </p>
+              <p>
+                <span className="font-semibold">Problem</span> · {j.problem}
+              </p>
+              <p className="text-muted">
+                Requested {date(j.created)} IST · Reference {j.id}
+              </p>
+              {j.completed && <p>Completed {date(j.completed)} IST</p>}
+              {j.estimate && (
+                <p className="rounded-xl bg-brand-50 p-3 text-brand-700">
+                  {j.status === "ESTIMATE_PENDING"
+                    ? "Awaiting customer approval"
+                    : "Approved amount"}{" "}
+                  · ₹{j.estimate}
+                </p>
+              )}
+              <details>
+                <summary className="py-2 font-semibold text-brand-700">
+                  View details
+                </summary>
+                <p>
+                  {joinParts(j.business, j.service, j.registration) ||
+                    "No additional details"}
+                </p>
+                <p>{j.scope || "No inspection notes yet."}</p>
+              </details>
+              {["COMPLETED", "PAYMENT_COMPLETED", "PAYMENT_PENDING"].includes(
+                j.status,
+              ) && (
+                <p>
+                  Payment ·{" "}
+                  {j.status === "PAYMENT_COMPLETED"
+                    ? "Paid"
+                    : j.status === "PAYMENT_PENDING"
+                      ? "Pending"
+                      : "Unconfirmed"}
+                </p>
+              )}
+              {next && (
+                <div className={request ? "grid gap-3 sm:grid-cols-2" : ""}>
+                  <Action
+                    mechanic
+                    action="advance"
+                    id={j.id}
+                    disabled={request && !online}
+                    to={next[0] === "COMPLETED" ? "completed" : "active"}
+                    label={next[1]}
+                  >
+                    {status}
+                    {j.status === "ARRIVED" && (
+                      <>
+                        <label>
+                          Inspection findings and proposed work
+                          <textarea
+                            required
+                            name="scope"
+                            minLength={3}
+                            maxLength={500}
+                            className="field"
+                          />
+                        </label>
+                        <label>
+                          Estimate (₹)
+                          <input
+                            required
+                            type="number"
+                            min="1"
+                            max="9999999"
+                            name="estimate"
+                            className="field"
+                          />
+                        </label>
+                      </>
+                    )}
+                  </Action>
+                  {request && (
+                    <Action
+                      mechanic
+                      action="reject"
+                      disabled={!online}
+                      id={j.id}
+                      to="requests"
+                      label="Reject request"
+                    >
+                      {status}
+                    </Action>
+                  )}
+                </div>
+              )}
+            </div>
           </Card>
         );
       })}
