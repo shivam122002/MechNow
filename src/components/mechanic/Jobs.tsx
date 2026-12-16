@@ -1,4 +1,6 @@
 import { Card } from "@/components/ui/card";
+import { serviceTime } from "@/lib/booking-location";
+import { JobChat } from "@/components/BookingChat";
 import { Action } from "@/components/customer/Action";
 import { steps, type workload } from "@/server/work";
 import { ClipboardList } from "lucide-react";
@@ -92,9 +94,10 @@ export function Jobs({
                 {bookingLabel(j.vehicleLabel, j.registration) ||
                   "Vehicle details unavailable"}
               </p>
-              <p>
-                {bookingLabel("Location", j.address)}
-              </p>
+              <p className="font-semibold">Service time · {serviceTime(j.scheduledAt)}</p>
+              {j.address && <p>{bookingLabel("Location", j.address)}</p>}
+              {j.servicePoint && <p>Service pin · {j.servicePoint}</p>}
+              {request && <p className="text-muted">The service address is shared after acceptance.</p>}
               <p>
                 <span className="font-semibold">Problem</span> · {j.problem}
               </p>
@@ -133,6 +136,7 @@ export function Jobs({
                       : "Unconfirmed"}
                 </p>
               )}
+              {!request && <JobChat id={j.id}/>}
               {next && (
                 <div className={request ? "grid gap-3 sm:grid-cols-2" : ""}>
                   <Action

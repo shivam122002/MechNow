@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { bookingLabel } from "@/lib/booking-label";
-import { cancellable } from "@/server/booking";
+import { BookingActions, ReviewAction } from "@/components/customer/BookingActions";
 import { Suspense } from "react";
 import Loading from "@/components/PortalLoading";
 import { requirePage } from "@/server/access";
@@ -220,72 +220,11 @@ function Jobs({ items }: { items: Data["jobs"] }) {
                 {bookingLabel(job.vehicleLabel, job.registration, job.address) || "Vehicle and location unavailable"}
               </p>
               <p>{job.problem}</p>
-              {job.estimate && (
-                <p>
-                  {job.status === "ARRIVED" && notes.round > 0 && "Rejected estimate · "}
-                  {job.scope} · ₹{job.estimate}
-                </p>
-              )}
-              {job.status === "ARRIVED" && notes.round > 0 && (
-                <p className="rounded-xl bg-brand-50 p-3">Awaiting revision · {notes.latest}</p>
-              )}
-              {job.status === "ESTIMATE_PENDING" && job.estimate && (
-                <>
-                  <Action action="approve" label="Approve estimate" id={job.id} to="bookings">
-                    <input type="hidden" name="status" value={job.status} />
-                    <input type="hidden" name="round" value={notes.round} />
-                  </Action>
-                  <details>
-                    <summary className="cursor-pointer py-2 font-semibold">Reject estimate</summary>
-                    <Action action="rejectEstimate" label="Request revision" id={job.id} to="bookings">
-                      <input type="hidden" name="status" value={job.status} />
-                      <input type="hidden" name="round" value={notes.round} />
-                      <label>Reason for rejection<textarea className="field" name="reason" maxLength={500} required /></label>
-                    </Action>
-                  </details>
-                </>
-              )}
-              {cancellable.includes(job.status) && (
-                <details>
-                  <summary className="cursor-pointer py-2 font-semibold text-red-700">Cancel booking</summary>
-                  <Action action="cancel" id={job.id} label="Cancel request" to="bookings">
-                    <input type="hidden" name="status" value={job.status} />
-                    <input type="hidden" name="round" value={notes.round} />
-                    <label>Cancellation reason<textarea className="field" name="reason" maxLength={500} required /></label>
-                  </Action>
-                </details>
-              )}
-              {job.status === "PAYMENT_COMPLETED" && !review && (
-                <Action
-                  action="review"
-                  label="Post review"
-                  id={job.id}
-                  to="reviews"
-                >
-                  <label>
-                    Rating
-                    <input
-                      className="field"
-                      name="rating"
-                      type="number"
-                      min={1}
-                      max={5}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Comment
-                    <input
-                      name="comment"
-                      className="field"
-                      maxLength={100}
-                      required
-                    />
-                  </label>
-                </Action>
-              )}
+              <BookingActions job={job} notes={notes} />
+              <ReviewAction job={job} review={review} />
             </div>
           </details>
+          <Link className="block border-t border-line px-5 py-3 font-semibold text-brand-700 hover:bg-brand-50" href={"/customer/bookings/" + job.id}>View booking details →</Link>
           {review && (
             <p className="mt-3">
               {review.rating}/5 · {review.comment}
@@ -323,7 +262,9 @@ async function Content({ actor, profile, section, q }: {
   profile: NonNullable<Awaited<ReturnType<typeof customer>>>["profile"]; q: Query;
 }) {
   const data = await overview(actor.id);
-  const { garage, jobs, history, active, pending } = data;
+  const { garage, jobs, history, active, pending, cancelled } = data;
+  const tabs = { All: jobs, Active: active, Completed: history, Cancelled: cancelled };
+  const tab = typeof q.tab === "string" && Object.hasOwn(tabs,q.tab) ? q.tab as keyof typeof tabs : "All";
   const metrics = [
     ["Registered vehicles", garage.length, Car, "vehicles"],
     ["Active bookings", active.length, CalendarDays, "bookings"],
@@ -441,7 +382,15 @@ async function Content({ actor, profile, section, q }: {
       {section === "bookings" && (
         <>
           <LinkButton href="/customer/find">New request</LinkButton>
-          <Jobs items={jobs} />
+          <nav aria-label="Filter bookings" className="flex flex-wrap gap-2">
+            {Object.entries(tabs).map(([key,items]) => (
+              <Link key={key} href={"/customer/bookings?tab=" + key} aria-current={tab === key ? "page" : undefined}
+                className={"rounded-xl px-4 py-3 text-sm font-semibold " + (tab === key ? "bg-ink text-white" : "border border-line bg-white hover:bg-brand-50")}>
+                {key} ({items.length})
+              </Link>
+            ))}
+          </nav>
+          <Jobs items={tabs[tab]} />
         </>
       )}
       {section === "history" && <Jobs items={history} />}

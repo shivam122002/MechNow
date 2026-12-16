@@ -1,4 +1,5 @@
 import { ServiceChoice } from "./ServiceChoice";
+import { ServiceLocation } from "./ServiceLocation";
 import { discover, type Query } from "@/server/customer";
 import { names } from "@/server/categories";
 import { categories } from "@/lib/catalog";
@@ -57,7 +58,7 @@ export async function Discovery({
         {!list.length && (
           <Card className="p-8 text-center">
             <MapPin className="mx-auto mb-4 text-brand-600" />
-            <h2 className="font-bold">No matching mechanics</h2>
+            <h2 className="font-bold">{q.mechanic ? "This mechanic is currently unavailable" : "No matching mechanics"}</h2>
             <p className="text-muted">
               Try another area or broaden your filters.
             </p>
@@ -119,14 +120,14 @@ export async function Discovery({
                     {r.rating}/5 · {r.comment}
                   </blockquote>
                 ))}
-                {m.coords && (
+                {!q.mechanic && m.coords && (
                   <iframe
                     loading="lazy"
                     title={m.name + " saved service area"}
                     className="mt-3 h-60 w-full rounded-xl"
                     referrerPolicy="no-referrer"
                     src={
-                      "https://www.openstreetmap.org/export/embed.html?bbox=" +
+                      (process.env.NEXT_PUBLIC_OSM_EMBED_URL ?? "https://www.openstreetmap.org/export/embed.html") + "?bbox=" +
                       [
                         m.coords.lng - 0.04,
                         m.coords.lat - 0.04,
@@ -141,7 +142,7 @@ export async function Discovery({
                   />
                 )}
               </details>
-              <details>
+              <details open={q.mechanic === m.id}>
                 <summary className="rounded-xl bg-brand-600 px-4 py-3 text-center font-semibold text-white">
                   Book Now
                 </summary>
@@ -157,16 +158,7 @@ export async function Discovery({
                     </p>
                     <input type="hidden" name="mechanic" value={m.id} />
                     <ServiceChoice cars={cars} options={m.options} />
-                    <label>
-                      Service address
-                      <input
-                        name="address"
-                        className="field"
-                        defaultValue={address}
-                        required
-                        maxLength={100}
-                      />
-                    </label>
+                    <ServiceLocation address={address} center={m.coords} />
                     <label>
                       Problem
                       <textarea

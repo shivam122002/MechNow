@@ -1,5 +1,13 @@
 # MECHNOW · December 16, 2026
 
+- Booking requests support optional confirmed pins and future IST times. Local migration and automated checks passed. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)
+
+Booking chat · Two-party delivery, persistence, authorization, lost-response retry and submission limits verified with separate Better Auth sessions. Migration 0006 applied locally.
+
+Customer booking details · Owner-only deep links, filters, timeline and actions passed production browser tests across all 16 database states.
+
+Public mechanic profiles · Directory links, profile privacy and selected mechanic booking navigation passed production Edge checks on Extra-Features.
+
 Backend reliability · Duplicate creation and acceptance, assignment isolation, foreign keys and audit rollback verified on isolated PostgreSQL. Lint, typecheck, build and 50 tests passed.
 
 Admin operations · Application and complaint decisions, account controls, category validation and audit history passed isolated checks. Lint, typecheck, production build and 48 tests passed.

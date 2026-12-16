@@ -6,7 +6,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { expect, it, vi } from "vitest";
 import { POST as accept } from "@/app/api/bookings/accept/route";
 import { POST as customer } from "@/app/api/customer/route";
-import { updateWork } from "@/server/work";
+import { updateWork, workload } from "@/server/work";
 import { discover } from "@/server/customer";
 import { pageNumber, searchFilters, batches, batchSize } from "@/server/queries";
 import { readForm } from "@/server/operation";
@@ -46,7 +46,7 @@ it.runIf(process.env.MECHNOW_RACE_TEST==="1")("serializes duplicate requests and
   try {
     await pool.query("create schema "+name);
     created = true;
-    for(const file of ["0000_long_whirlwind","0001_sweet_blizzard","0002_goofy_white_queen","0003_strange_killraven","0004_noisy_korath","0005_mushy_lady_bullseye"]) {
+    for(const file of ["0000_long_whirlwind","0001_sweet_blizzard","0002_goofy_white_queen","0003_strange_killraven","0004_noisy_korath","0005_mushy_lady_bullseye","0006_booking_messages","0007_booking_location_schedule"]) {
       const script = await readFile("drizzle/migrations/"+file+".sql","utf8");
       await pool.query(script.replaceAll('"public".',name+"."));
     }
@@ -56,17 +56,19 @@ it.runIf(process.env.MECHNOW_RACE_TEST==="1")("serializes duplicate requests and
       const mechanic = ["assigned","rival"].includes(id);
       await db.insert(schema.user).values({id,name:id,email:id+"@example.invalid",role:mechanic?"MECHANIC":"CUSTOMER",emailVerified:true});
       await db.insert(schema.profiles).values({id,state:mechanic?"APPROVED":"COMPLETE",online:mechanic,
-        data:{business:id,services:"Oil Change",vehicles:"Car",location:"Pune"}});
+        data:{business:id,services:"Oil Change",vehicles:"Car",location:"Pune",point:"18,73",radius:"10"}});
     }
     await expect(pool.query("insert into vehicles(owner,registration,model) values ('missing','BAD1','test')")).rejects.toMatchObject({code:"23503"});
     const [car] = await db.insert(schema.vehicles).values({owner:"owner",registration:"TEST123",model:"Model",type:"Car"}).returning();
-    const book = ()=>customer(request({action:"book",id:car.id,mechanic:"assigned",service:"Oil Change",address:"Test Road",
+    const book = (servicePoint="18,73")=>customer(request({action:"book",id:car.id,mechanic:"assigned",service:"Oil Change",address:"Test Road",servicePoint,confirmPin:"yes",
       problem:"Oil warning",owner:"other",role:"ADMIN",status:"PAYMENT_COMPLETED",estimate:"1"}));
     actor.mockResolvedValue({id:"other",role:"CUSTOMER"});
     expect((await book()).status).toBe(404);
     actor.mockResolvedValue({id:"owner",role:"CUSTOMER"});
     expect((await customer(request({action:"add",type:"Car",model:"Test",make:"Test",registration:"----"}))).status).toBe(400);
+    expect((await book("19,75")).status).toBe(400);
     expect((await Promise.all([book(),book()])).map(r=>r.status).sort()).toEqual([200,409]);
+    expect((await workload("assigned")).requests[0].job).toMatchObject({address:null,servicePoint:null});
     const jobs = await db.select().from(schema.bookings);
     expect(jobs).toMatchObject([{owner:"owner",mechanic:"assigned",status:"REQUESTED",estimate:null}]);
     const id = jobs[0].id;
@@ -80,6 +82,7 @@ it.runIf(process.env.MECHNOW_RACE_TEST==="1")("serializes duplicate requests and
     const results = await Promise.all([take(),take(),updateWork("rival",rival)]);
     expect(results.map(r=>r.status).sort()).toEqual([200,404,409]);
     expect(pool.totalCount).toBeGreaterThan(1);
+    expect((await workload("assigned")).active[0].job).toMatchObject({address:"Test Road",servicePoint:"18,73"});
     expect(await db.select().from(schema.bookings)).toMatchObject([{status:"ACCEPTED",mechanic:"assigned"}]);
     expect((await db.select().from(schema.audit)).filter(row=>row.action==="ACCEPTED")).toHaveLength(1);
     await pool.query("alter table admin_audit add constraint simulate_failure check(action <> 'ON_THE_WAY')");
@@ -90,6 +93,7 @@ it.runIf(process.env.MECHNOW_RACE_TEST==="1")("serializes duplicate requests and
     expect((await updateWork("assigned",rival)).status).toBe(409);
     await pool.query("update bookings set status='PAYMENT_COMPLETED',estimate=500,completed=now()");
     await db.insert(schema.reviews).values({booking:id,rating:4,comment:"Clear explanation"});
+    expect((await workload("assigned")).completed[0].job).toMatchObject({address:null,servicePoint:null});
     const resultsPage = await discover({location:"Pune"});
     expect(resultsPage).toHaveLength(2);
     expect(resultsPage.find(row=>row.id==="assigned")).toMatchObject({

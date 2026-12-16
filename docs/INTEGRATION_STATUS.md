@@ -1,6 +1,6 @@
 # Integration Status
 
-Updated 2026-12-15. No providers are implemented or configured yet.
+Mapping entry updated 2026-12-16. Other entries reflect earlier checkpoints.
 
 | Integration | Code | Configured | External verification | Notes |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@ Updated 2026-12-15. No providers are implemented or configured yet.
 | PostgreSQL / Drizzle | NOT_STARTED | NO | NO | No schema or database connection yet |
 | Resend | NOT_STARTED | NO | NO | Console fallback planned |
 | Cloudinary | NOT_STARTED | NO | NO | Protect mechanic documents |
-| MapLibre / OSM / Nominatim / OSRM | NOT_STARTED | NO | NO | Manual fallback planned |
+| MapLibre / OSM | Booking pin picker | YES | NO | Browser tests use controlled tiles. Manual address fallback available. Nominatim and OSRM are unconfigured. |
 | Socket.IO | NOT_STARTED | NO | NO | Polling fallback planned |
 | Firebase Cloud Messaging | NOT_STARTED | NO | NO | Optional push provider |
 | Turnstile | NOT_STARTED | NO | NO | Local dev handling required |

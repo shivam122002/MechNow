@@ -4,6 +4,9 @@ import type { getDatabase } from "@/db";
 import { audit, bookings } from "@/db/schema";
 
 type Status = typeof bookings.$inferSelect.status;
+export function validEstimate(job: Pick<typeof bookings.$inferSelect,"estimate"|"scope">) {
+  return !!job.estimate && job.estimate >= 1 && job.estimate <= 9999999 && !!job.scope?.trim();
+}
 export const steps: Partial<Record<Status, [Status, string]>> = {
   REQUESTED: ["ACCEPTED", "Accept request"],
   ACCEPTED: ["ON_THE_WAY", "Start journey"],
@@ -90,7 +93,7 @@ export async function changeBooking(tx: Tx, actor: Actor, fields: Fields) {
     });
   }
   if (["ESTIMATE_APPROVED", "SERVICE_IN_PROGRESS", "COMPLETED"].includes(status) &&
-      (!job.estimate || job.estimate < 1 || job.estimate > 9999999 || !job.scope?.trim()))
+      !validEstimate(job))
     return fail("No complete estimate available.");
   const estimate = decision.estimate ?? job.estimate;
   const scope = decision.scope ?? job.scope;

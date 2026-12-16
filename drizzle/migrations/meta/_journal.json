@@ -43,6 +43,20 @@
       "when": 1797427258635,
       "tag": "0005_mushy_lady_bullseye",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797441839152,
+      "tag": "0006_booking_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797442575677,
+      "tag": "0007_booking_location_schedule",
+      "breakpoints": true
     }
   ]
 }

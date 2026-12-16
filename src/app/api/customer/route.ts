@@ -1,4 +1,6 @@
 import { catalog } from "@/server/work";
+import { serviceLocation } from "@/lib/booking-location";
+import { point, within } from "@/lib/distance";
 import { readForm, runOperation } from "@/server/operation";
 import { changeBooking } from "@/server/booking";
 import { customer } from "@/server/customer";
@@ -152,11 +154,15 @@ async function submit(request: Request) {
         mechanic: field,
         service: field,
         problem: z.string().trim().min(3).max(500),
-        address: field,
       })
       .safeParse(form);
     if (action !== "book" || !details.success)
       return fail("Check request details.");
+    const location = serviceLocation.safeParse(form);
+    if (!location.success) {
+      const issue = location.error.issues[0];
+      return fail(issue.code === "custom" ? issue.message : "Check your address, map pin and service time.");
+    }
     const [category] = await tx
       .select()
       .from(serviceCategories)
@@ -183,8 +189,14 @@ async function submit(request: Request) {
       )
     )
       return fail("Select a compatible vehicle and service.");
+    const { servicePoint, scheduledAt } = location.data;
+    if (servicePoint && point(provider.data.point || "") &&
+        !within(servicePoint, "", provider.data.point, Number(provider.data.radius)))
+      return fail("The pin is outside this mechanic’s service area. Choose another mechanic or location.");
+    if (scheduledAt && scheduledAt.getTime() <= Date.now()) return fail("Select a future service time in IST.");
     const [created] = await tx.insert(bookings).values({
       ...details.data,
+      ...location.data,
       owner,
       vehicle: id,
       registration: car.registration,

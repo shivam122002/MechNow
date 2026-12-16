@@ -5,7 +5,7 @@
 | Better Auth | Credentials, sessions, verification, reset | Auth adapter; no bypass fallback | Planned |
 | Resend | Email | Console development provider | Planned |
 | Cloudinary | Images and private mechanic files | Private local development storage | Planned; document access controls |
-| MapLibre + OSM | Maps | Manual location fallback | Planned |
+| MapLibre + OSM | Booking pin selection | Manual address fallback | Tile requests reveal the viewed area to OSM. No address sent for geocoding. |
 | Nominatim | Geocoding | Manual address fallback; respect usage policy | Planned |
 | OSRM + Turf.js | Routes/distance | Straight-line distance fallback where clearly labeled | Planned |
 | Socket.IO | Realtime | Polling fallback | Planned; persistent server may be separate |
