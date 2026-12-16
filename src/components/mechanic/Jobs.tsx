@@ -96,7 +96,7 @@ export function Jobs({
               </p>
               <p className="font-semibold">Service time · {serviceTime(j.scheduledAt)}</p>
               {j.address && <p>{bookingLabel("Location", j.address)}</p>}
-              {j.servicePoint && <p>Service pin · {j.servicePoint}</p>}
+              {j.servicePoint && <p className="text-muted">Map location saved for service navigation</p>}
               {request && <p className="text-muted">The service address is shared after acceptance.</p>}
               <p>
                 <span className="font-semibold">Problem</span> · {j.problem}

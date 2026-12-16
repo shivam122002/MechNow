@@ -70,7 +70,7 @@ export default async function BookingPage({params}:{params:Promise<{id:string}>}
             <div className="sm:col-span-2"><dt className="text-sm text-muted">Reported problem</dt><dd>{job.problem}</dd></div>
             <div className="sm:col-span-2"><dt className="flex items-center gap-1 text-sm text-muted"><MapPin size={15}/> {closed ? "Original request location" : "Service address"}</dt><dd>{job.address || "Not recorded"}</dd></div>
             <div><dt className="text-sm text-muted">Service time</dt><dd>{serviceTime(job.scheduledAt)}</dd></div>
-            {job.servicePoint && <div><dt className="text-sm text-muted">Service pin</dt><dd>{job.servicePoint}</dd></div>}
+            {job.servicePoint && <div><dt className="text-sm text-muted">Location pin</dt><dd>Saved for map and distance calculations</dd></div>}
           </dl>
         </Card>
         <Card className="space-y-3 p-5">

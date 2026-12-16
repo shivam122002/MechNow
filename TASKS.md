@@ -1,5 +1,9 @@
 # MECHNOW Tasks
 
+- [ ] Verify live Nominatim responses, long-address rendering and GPS accuracy on mobile. [Test evidence](competition/evidence/testing/2026-12-17-human-readable-location.md)
+
+- [ ] Run two-browser customer/mechanic realtime workflow, reconnection test and admin notification verification with configured Socket.IO URLs. [Test evidence](competition/evidence/testing/2026-12-17-realtime-notifications.md)
+
 - [ ] Verify mock online payment, cash confirmation, duplicate events, earnings totals and paid review eligibility in browser and PostgreSQL workflow tests.
 
 - [ ] Verify live OSM tiles and device GPS on a phone, then review scheduled requests with an assigned mechanic. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)

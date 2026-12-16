@@ -1,5 +1,11 @@
 # MECHNOW · December 16, 2026
 
+Fixed blank optional Socket.IO environment variables causing a Zod URL validation crash. TypeScript and lint pass.
+
+Human-readable location work added on 2026-12-17. Migration 0010 stores structured location metadata. GPS, map pins and address search use the server-side Nominatim proxy with caching and throttling. Raw coordinates are no longer primary customer-facing labels. Focused location tests and production build pass.
+
+Real-time notifications started on `feature/Real-Time-notifications`. Migration 0009, persistent notification APIs, lifecycle notification creation, polling fallback and an optional authenticated Socket.IO service are implemented. Automated checks pass. Two-browser and deployment verification remain pending.
+
 Payment and earnings integration started on `feature/Payment-integrations`. Migration 0008 adds idempotent payment records and persisted mechanic earnings. Mock online payment and assigned-mechanic cash confirmation are implemented. Focused payment rule test passed. Full workflow and browser verification remain pending.
 
 - Booking requests support optional confirmed pins and future IST times. Local migration and automated checks passed. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)

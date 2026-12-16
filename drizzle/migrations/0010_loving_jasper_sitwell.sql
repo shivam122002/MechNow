@@ -1,0 +1,1 @@
+ALTER TABLE "bookings" ADD COLUMN "location_data" jsonb;

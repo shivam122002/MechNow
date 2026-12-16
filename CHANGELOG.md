@@ -1,5 +1,11 @@
 # Changelog
 
+2026-12-17 · Fixed environment parsing for intentionally blank optional Socket.IO URLs. Empty values now disable the optional realtime transport without crashing module evaluation.
+
+2026-12-17 · Added human-readable GPS reverse geocoding, throttled address search, structured booking location metadata and coordinate-safe location presentation.
+
+2026-12-17 · Started `feature/Real-Time-notifications`. Added persistent notifications, unread/read APIs, booking lifecycle notification creation, polling fallback and an optional authenticated Socket.IO server.
+
 2026-12-16 · Started `feature/Payment-integrations`. Added payment and mechanic earnings persistence, trusted estimate payment action, assigned-mechanic cash confirmation and financial summary data. Migration 0008 applied locally.
 
 - 2026-12-16 · Added booking pin selection, address confirmation, scheduling and stage-based mechanic location access. Apply migration 0007 before deployment. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)

@@ -18,6 +18,7 @@ import {
 import { categories } from "@/lib/catalog";
 import { eq, and, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import { createNotification } from "@/server/notifications";
 const field = z.string().trim().min(1).max(100);
 const vehicle = z.object({
   type: z.enum(categories),
@@ -205,6 +206,11 @@ async function submit(request: Request) {
     }).returning({ id: bookings.id });
     await tx.insert(audit).values({
       actor: owner, entity: "bookings", target: created.id, action: "REQUESTED", note: details.data.service,
+    });
+    await createNotification(tx, {
+      userId: details.data.mechanic, type: "BOOKING_REQUESTED", relatedBookingId: created.id,
+      title: "New booking request", message: "A customer has requested your mechanic service.",
+      data: {bookingId: created.id},
     });
     return ok();
   });

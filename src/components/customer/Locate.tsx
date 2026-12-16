@@ -14,10 +14,10 @@ export function Locate({ area }: { area: string }) {
     setLocating(true);
     status("Locating…");
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating(false);
-        set(coords.latitude.toFixed(3) + "," + coords.longitude.toFixed(3));
-        status("Location selected");
+      async ({ coords }) => {
+        try { const r=await fetch(`/api/geocoding?mode=reverse&lat=${coords.latitude}&lon=${coords.longitude}`); const data=await r.json(); if(!r.ok || !data.results?.[0]) throw new Error(); set(data.results[0].formattedAddress); status("Readable location selected"); }
+        catch { status("Address lookup failed. Enter an area or city manually."); }
+        finally { setLocating(false); }
       },
       (error) =>
         fail(
