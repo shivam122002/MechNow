@@ -22,6 +22,7 @@ import { Action } from "@/components/customer/Action";
 import { Card } from "@/components/ui/card";
 import { Jobs } from "@/components/mechanic/Jobs";
 import { Business } from "@/components/mechanic/Business";
+import { mechanicFinancials } from "@/server/payments";
 const pages = [
   "dashboard",
   "requests",
@@ -74,6 +75,8 @@ async function Content({ actor, section, p, searchParams }: {
   const { requests, active, completed, feedback } = approved
     ? await workload(actor.id)
     : { requests: [], active: [], completed: [], feedback: [] };
+  const finances = approved && ["earnings","transactions"].includes(section)
+    ? await mechanicFinancials(actor.id) : {rows:[],totals:{gross:0,fee:0,net:0}};
   const { saved, q: search } = await searchParams;
   const q = typeof search === "string" ? search.trim().slice(0, 100) : "";
   const revisions = active.filter(({ job, notes }) => job.status === "ARRIVED" && notes.round > 0).length;
@@ -282,7 +285,7 @@ async function Content({ actor, section, p, searchParams }: {
           {["earnings", "transactions"].includes(section) && (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
-                {[
+                {[ 
                   "Total earnings",
                   "Pending settlements",
                   "Completed transactions",
@@ -290,14 +293,13 @@ async function Content({ actor, section, p, searchParams }: {
                 ].map((label) => (
                   <Card className="p-5" key={label}>
                     {label}
-                    <p className="text-sm text-muted">Unavailable</p>
+                    <p className="text-xl font-bold">{label === "Total earnings" ? `₹${finances.totals.net}` : label === "Commission deductions" ? `₹${finances.totals.fee}` : label === "Completed transactions" ? finances.rows.length : "Settled after payment"}</p>
                   </Card>
                 ))}
               </div>
               <Card className="p-5">
                 <h2 className="font-bold">Transaction history</h2>Payment
-                processing is in development. Verified transactions will appear
-                here.
+                {finances.rows.length ? finances.rows.map(({earning,service}) => <p key={earning.id} className="mt-3 flex justify-between border-t border-line pt-3"><span>{service}<small className="block text-muted">Gross ₹{earning.gross} · Fee ₹{earning.platformFee}</small></span><strong>₹{earning.net}</strong></p>) : <p className="mt-3 text-sm text-muted">No completed payments yet.</p>}
               </Card>
             </>
           )}

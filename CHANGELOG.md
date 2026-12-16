@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-16 · Started `feature/Payment-integrations`. Added payment and mechanic earnings persistence, trusted estimate payment action, assigned-mechanic cash confirmation and financial summary data. Migration 0008 applied locally.
+
 - 2026-12-16 · Added booking pin selection, address confirmation, scheduling and stage-based mechanic location access. Apply migration 0007 before deployment. [Test evidence](competition/evidence/testing/2026-12-16-booking-location.md)
 
 - 2026-12-16 · Booking chat · Two-party delivery, persistence, authorization, lost-response retry and submission limits verified with separate Better Auth sessions. Migration 0006 applied locally.
