@@ -1,5 +1,13 @@
 # MECHNOW Project Roadmap
 
+Phase 8 checkpoint · Backend reliability · Duplicate creation and acceptance, assignment isolation, foreign keys and audit rollback verified on isolated PostgreSQL. Lint, typecheck, build and 50 tests passed.
+
+Phase 6 checkpoint · Admin operations · Application and complaint decisions, account controls, category validation and audit history passed isolated checks. Lint, typecheck, production build and 48 tests passed.
+
+Phase 5 checkpoint · Mechanic service-area consistency · Shared validation, legacy address review and booking labels passed lint, typecheck, build and 38 tests including temporary PostgreSQL fixtures.
+
+Phase 8/10 checkpoint · Booking decisions now reuse the transition map and audit log. Lint, typecheck, build and 30 tests passed including temporary PostgreSQL tables. Browser and simultaneous transaction checks remain open.
+
 Last updated: 2026-12-16
 Total phases: 17 (Phase 0 through Phase 16)  
 Completed: 2  

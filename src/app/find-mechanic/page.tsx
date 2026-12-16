@@ -1,4 +1,5 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
+import { batches, batchSize, searchFilters } from "@/server/queries";
 import { getDatabase } from "@/db";
 import { bookings, profiles, reviews, user } from "@/db/schema";
 import { eligible } from "@/server/profile";
@@ -13,11 +14,12 @@ export default async function Find({
 }: {
   searchParams: Promise<{ location?: string; service?: string }>;
 }) {
-  const query = await searchParams;
+  const parsed = searchFilters.safeParse(await searchParams);
+  const query = parsed.success ? parsed.data : {};
   const area = String(query.location || "").trim();
   const service = String(query.service || "");
   const services = await names();
-  const results = await getDatabase()
+  const results = await batches(after => getDatabase()
     .select({
       id: profiles.id,
       coordinates: sql<string>`${profiles.data}->>'point'`,
@@ -31,26 +33,26 @@ export default async function Find({
     })
     .from(profiles)
     .innerJoin(user, eq(user.id, profiles.id))
-    .where(eligible);
-  const feedback = await getDatabase()
-    .select({ mechanic: bookings.mechanic, rating: reviews.rating })
+    .where(and(eligible, after ? gt(profiles.id,after) : undefined))
+    .orderBy(profiles.id).limit(batchSize), row => row.id);
+  const feedback = await batches(after => getDatabase()
+    .select({ mechanic: bookings.mechanic, total: sql<number>`count(*)`.mapWith(Number),
+      average: sql<number>`avg(${reviews.rating})`.mapWith(Number) })
     .from(reviews)
     .innerJoin(bookings, eq(bookings.id, reviews.booking))
-    .where(
-      and(
-        eq(bookings.status, "PAYMENT_COMPLETED"),
-        eq(reviews.moderation, "VISIBLE"),
-      ),
-    );
+    .where(and(eq(bookings.status, "PAYMENT_COMPLETED"), eq(reviews.moderation, "VISIBLE"),
+      after ? gt(bookings.mechanic,after) : undefined))
+    .groupBy(bookings.mechanic).orderBy(bookings.mechanic).limit(batchSize), row => row.mechanic);
+  const byMechanic = new Map(feedback.map(row => [row.mechanic, row]));
   const matches = results
     .map((r) => ({
       ...r,
-      skills: r.skills
+      skills: (r.skills || "")
         .split(", ")
         .filter((item) => services.includes(item))
         .join(", "),
     }))
-    .filter((r) => r.skills)
+    .filter((r) => parsed.success && r.skills)
     .filter(
       (r) =>
         within(area, r.area, r.coordinates, Number(r.radius)) &&
@@ -83,11 +85,8 @@ export default async function Find({
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {matches.map((r) => {
-              const ratings = feedback.filter((item) => item.mechanic === r.id);
-              const average = ratings.length
-                ? ratings.reduce((n, item) => n + item.rating, 0) /
-                  ratings.length
-                : null;
+              const ratings = byMechanic.get(r.id);
+              const average = ratings?.average;
               const offers = r.offers ?? [];
               return (
                 <article
@@ -123,10 +122,10 @@ export default async function Find({
                   </div>
                   <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted">
                     <span>
-                      {average
+                      {ratings && average
                         ? average.toFixed(1) +
                           " / 5 · " +
-                          ratings.length +
+                          ratings.total +
                           " reviews"
                         : "No ratings yet"}
                     </span>

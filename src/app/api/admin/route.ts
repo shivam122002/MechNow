@@ -1,4 +1,5 @@
 import { current } from "@/server/profile";
+import { readForm, runOperation } from "@/server/operation";
 import { getDatabase } from "@/db";
 import {
   audit,
@@ -13,13 +14,18 @@ import {
 } from "@/db/schema";
 import { eq, and, sql } from "drizzle-orm";
 import { categories } from "@/lib/catalog";
+import { nextComplaintStatus } from "@/lib/admin-actions";
 import { z } from "zod";
 const invalid = (
   error = "Check the details or refresh the page.",
   status = 400,
 ) => Response.json({ error }, { status });
-export async function POST(req: Request) {
+export function POST(req: Request) {
+  return runOperation(() => postRequest(req));
+}
+async function postRequest(req: Request) {
   const actor = await current();
+  if (!actor) return Response.json({ error: "Login required" }, { status: 401 });
   if (
     actor?.role !== "ADMIN" ||
     req.headers.get("origin") !== new URL(req.url).origin
@@ -27,7 +33,7 @@ export async function POST(req: Request) {
     return invalid("Access denied", 403);
   if (Number(req.headers.get("content-length")) > 1100000)
     return invalid("Maximum upload is 1 MB.");
-  const form = await req.formData().catch(() => null);
+  const form = await readForm(req, ["types"], ["evidence"]);
   if (!form) return invalid();
   const read = (k: string) => String(form.get(k) ?? "").trim();
   const action = read("action"),
@@ -78,7 +84,7 @@ export async function POST(req: Request) {
           .onConflictDoUpdate({ target: restrictions.id, set: { suspended } });
         if (suspended) await tx.delete(session).where(eq(session.userId, id));
       } else if (entity === "services" && action === "SAVE") {
-        const name = read("name"),
+        const name = read("name").replace(/\s+/g, " "),
           description = read("description"),
           types = form.getAll("types").map(String),
           active = read("active") === "yes";
@@ -87,12 +93,22 @@ export async function POST(req: Request) {
           description.length > 500 ||
           !types.length ||
           types.length > categories.length ||
+          new Set(types).size !== types.length ||
+          (form.has("active") && !active) ||
           types.some((t) => !categories.includes(t))
         )
           return invalid();
+        if (id && !z.uuid().safeParse(id).success) return invalid("Invalid category reference.");
+        // The existing unique constraint only compares exact strings. Serialize
+        // equivalent names across concurrent admin creates and renames.
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext('service_categories'), hashtext(lower(${name})))`);
+        const [duplicate] = await tx.select({ id: serviceCategories.id })
+          .from(serviceCategories)
+          .where(sql`lower(regexp_replace(trim(${serviceCategories.name}), '[[:space:]]+', ' ', 'g')) = lower(${name})
+            and ${serviceCategories.id}::text <> ${id}`).limit(1);
+        if (duplicate) return invalid("A category with this name already exists.", 409);
         const values = { name, description, types, active };
         if (id) {
-          if (!z.uuid().safeParse(id)) return invalid();
           const [old] = await tx
             .select()
             .from(serviceCategories)
@@ -126,7 +142,7 @@ export async function POST(req: Request) {
           target = result.id;
         }
         metadata = JSON.stringify(values) + " " + note;
-      } else if (!z.uuid().safeParse(id)) return invalid();
+      } else if (!z.uuid().safeParse(id).success) return invalid("Invalid record reference.");
       else if (
         entity === "reviews" &&
         ["REPORTED", "HIDDEN", "VISIBLE"].includes(action)
@@ -164,13 +180,9 @@ export async function POST(req: Request) {
             .from(complaints)
             .where(eq(complaints.id, id))
             .for("update");
-          if (
-            !old ||
-            ["OPEN", "UNDER_REVIEW", "RESOLVED"].indexOf(old.status) !==
-              ["UNDER_REVIEW", "RESOLVED", "CLOSED"].indexOf(action) ||
-            old.status === "CLOSED"
-          )
-            return invalid();
+          if (!old) return invalid("Complaint unavailable.", 404);
+          if (nextComplaintStatus(old.status) !== action)
+            return invalid("Complaint status changed or step unavailable. Refresh to continue.", 409);
           await tx
             .update(complaints)
             .set({
@@ -191,15 +203,19 @@ export async function POST(req: Request) {
       throw e;
     });
 }
-export async function GET(req: Request) {
+export function GET(req: Request) {
+  return runOperation(() => getRequest(req));
+}
+async function getRequest(req: Request) {
   const actor = await current();
+  if (!actor) return Response.json({ error: "Login required" }, { status: 401 });
   if (actor?.role !== "ADMIN") return new Response(null, { status: 403 });
   const q = new URL(req.url).searchParams,
     id = q.get("id") || "",
     key = q.get("key") || "";
   const db = getDatabase();
   let data: string | null | undefined;
-  if (key === "evidence" && z.uuid().safeParse(id)) {
+  if (key === "evidence" && z.uuid().safeParse(id).success) {
     const [row] = await db
       .select({ data: complaints.evidence })
       .from(complaints)

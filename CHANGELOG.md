@@ -1,5 +1,15 @@
 # Changelog
 
+- 2026-12-16 · Backend reliability · Duplicate creation and acceptance, assignment isolation, foreign keys and audit rollback verified on isolated PostgreSQL. Lint, typecheck, build and 50 tests passed.
+
+- 2026-12-16 · Admin operations · Application and complaint decisions, account controls, category validation and audit history passed isolated checks. Lint, typecheck, production build and 48 tests passed.
+
+- 2026-12-16 · Mechanic service-area consistency · Shared validation, legacy address review and booking labels passed lint, typecheck, build and 38 tests including temporary PostgreSQL fixtures.
+
+- 2026-12-16 · Booking decisions now reuse the transition map and audit log. Lint, typecheck, build and 30 tests passed including temporary PostgreSQL tables. Browser and simultaneous transaction checks remain open.
+
+- 2026-12-16 · Server guards now use verified Better Auth sessions, role dashboards and validated login destinations. See competition/evidence/testing/2026-12-16-access.md.
+
 ## 2026-12-16 · Global UI controls
 
 Created branch Improvements/UI-Improve. Standardized shared form controls, fixed select text and chevron alignment, added accessible focus/invalid/disabled states, and added reusable success, warning, info and error feedback styles. No business logic, API, database or authentication code was changed for this UI task.

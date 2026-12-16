@@ -8,8 +8,7 @@ const date = (v: Date) =>
     timeStyle: "short",
     timeZone: "Asia/Kolkata",
   });
-const joinParts = (...parts: (string | null | undefined)[]) =>
-  parts.filter((part): part is string => Boolean(part?.trim())).join(" · ");
+import { bookingLabel } from "@/lib/booking-label";
 export function Jobs({
   rows,
   online,
@@ -26,7 +25,8 @@ export function Jobs({
     );
   return (
     <div className="grid gap-4">
-      {rows.map(({ job: j, name }) => {
+      {rows.map(({ job: j, name, notes }) => {
+        const revise = j.status === "ARRIVED" && notes.round > 0;
         const next = steps[j.status],
           request = j.status === "REQUESTED";
         const stages = [
@@ -49,13 +49,16 @@ export function Jobs({
           "SERVICE_IN_PROGRESS",
           "COMPLETED",
         ].indexOf(j.status);
-        const status = <input type="hidden" name="status" value={j.status} />;
+        const status = <>
+          <input type="hidden" name="status" value={j.status} />
+          <input type="hidden" name="round" value={notes.round} />
+        </>;
         return (
           <Card key={j.id} className="overflow-hidden p-0 text-sm">
             <div className="flex flex-wrap items-start justify-between gap-3 p-5">
               <div>
                 <h3 className="text-lg font-bold">{j.service}</h3>
-                <p className="mt-1 text-muted">{name}</p>
+                <p className="mt-1 text-muted">{bookingLabel(name) || "Customer name unavailable"}</p>
               </div>
               <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
                 {j.status.replaceAll("_", " ")}
@@ -86,11 +89,11 @@ export function Jobs({
             <div className="space-y-3 p-5">
               <p>
                 <span className="font-semibold">Vehicle</span> ·{" "}
-                {joinParts(j.vehicleLabel, j.registration) ||
+                {bookingLabel(j.vehicleLabel, j.registration) ||
                   "Vehicle details unavailable"}
               </p>
               <p>
-                <span className="font-semibold">Location</span> · {j.address}
+                {bookingLabel("Location", j.address)}
               </p>
               <p>
                 <span className="font-semibold">Problem</span> · {j.problem}
@@ -99,9 +102,10 @@ export function Jobs({
                 Requested {date(j.created)} IST · Reference {j.id}
               </p>
               {j.completed && <p>Completed {date(j.completed)} IST</p>}
+              {revise && <p className="rounded-xl bg-amber-50 p-3">Revision requested · {notes.latest}</p>}
               {j.estimate && (
                 <p className="rounded-xl bg-brand-50 p-3 text-brand-700">
-                  {j.status === "ESTIMATE_PENDING"
+                  {revise ? "Rejected estimate" : j.status === "ESTIMATE_PENDING"
                     ? "Awaiting customer approval"
                     : "Approved amount"}{" "}
                   · ₹{j.estimate}
@@ -112,7 +116,7 @@ export function Jobs({
                   View details
                 </summary>
                 <p>
-                  {joinParts(j.business, j.service, j.registration) ||
+                  {bookingLabel(j.business, j.service, j.registration) ||
                     "No additional details"}
                 </p>
                 <p>{j.scope || "No inspection notes yet."}</p>
@@ -137,7 +141,7 @@ export function Jobs({
                     id={j.id}
                     disabled={request && !online}
                     to={next[0] === "COMPLETED" ? "completed" : "active"}
-                    label={next[1]}
+                    label={revise ? "Submit revised estimate" : next[1]}
                   >
                     {status}
                     {j.status === "ARRIVED" && (

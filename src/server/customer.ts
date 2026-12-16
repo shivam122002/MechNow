@@ -1,13 +1,14 @@
 import { listings } from "./categories";
 import { catalog } from "./work";
-import { and, eq, desc } from "drizzle-orm";
+import { rejectionNotes } from "./booking";
+import { and, eq, gt, sql } from "drizzle-orm";
+import { batches, batchSize, searchFilters } from "./queries";
 import { getDatabase } from "@/db";
 import { profiles, vehicles, bookings, user, reviews } from "@/db/schema";
 import { current, eligible } from "./profile";
 import { distance, point } from "@/lib/distance";
 
-export async function customer() {
-  const actor = await current();
+export async function customer(actor: Awaited<ReturnType<typeof current>>) {
   if (actor?.role !== "CUSTOMER") return null;
   const [profile] = await getDatabase()
     .select()
@@ -18,14 +19,16 @@ export async function customer() {
 export async function overview(owner: string) {
   const db = getDatabase();
   const [garage, jobs] = await Promise.all([
-    db.select().from(vehicles).where(eq(vehicles.owner, owner)),
-    db
-      .select({ job: bookings, review: reviews })
+    batches(after => db.select().from(vehicles).where(and(eq(vehicles.owner, owner), after ? gt(vehicles.id,after) : undefined))
+      .orderBy(vehicles.id).limit(batchSize), car => car.id),
+    batches(after => db
+      .select({ job: bookings, review: reviews, notes: rejectionNotes })
       .from(bookings)
       .leftJoin(reviews, eq(reviews.booking, bookings.id))
-      .where(eq(bookings.owner, owner))
-      .orderBy(desc(bookings.created)),
+      .where(and(eq(bookings.owner, owner), after ? gt(bookings.id,after) : undefined))
+      .orderBy(bookings.id).limit(batchSize), row => row.job.id),
   ]);
+  jobs.sort((a,b) => b.job.created.getTime() - a.job.created.getTime());
   const history = jobs.filter(({ job }) =>
     ["COMPLETED", "PAYMENT_PENDING", "PAYMENT_COMPLETED"].includes(job.status),
   );
@@ -48,28 +51,35 @@ export async function overview(owner: string) {
   return { garage, jobs, history, active, pending };
 }
 export type Query = Record<string, string>;
-export async function discover(q: Query) {
+export async function discover(query: Query) {
+  const parsed = searchFilters.safeParse(query);
+  if (!parsed.success) return [];
+  const q = parsed.data;
   const db = getDatabase();
   const available = await listings();
-  const providers = await db
+  const providers = await batches(after => db
     .select({ id: profiles.id, data: profiles.data, offers: profiles.offers })
     .from(profiles)
     .innerJoin(user, eq(user.id, profiles.id))
-    .where(eligible);
-  const feedback = await db
-    .select({
-      id: bookings.mechanic,
-      rating: reviews.rating,
-      comment: reviews.comment,
-    })
-    .from(reviews)
+    .where(and(eligible, after ? gt(profiles.id,after) : undefined))
+    .orderBy(profiles.id).limit(batchSize), row => row.id);
+  const ranked = db.select({
+    id: bookings.mechanic, rating: reviews.rating, comment: reviews.comment,
+    rank: sql<number>`row_number() over (partition by ${bookings.mechanic} order by ${reviews.submitted} desc, ${reviews.booking})`.as("rank"),
+  }).from(reviews)
     .innerJoin(bookings, eq(bookings.id, reviews.booking))
-    .where(
-      and(
-        eq(bookings.status, "PAYMENT_COMPLETED"),
-        eq(reviews.moderation, "VISIBLE"),
-      ),
-    );
+    .innerJoin(profiles, eq(profiles.id, bookings.mechanic))
+    .innerJoin(user, eq(user.id, profiles.id))
+    .where(and(eligible, eq(bookings.status,"PAYMENT_COMPLETED"), eq(reviews.moderation,"VISIBLE")))
+    .as("ranked");
+  const feedback = await batches(after => db.select({
+    id: ranked.id,
+    average: sql<number>`avg(${ranked.rating})`.mapWith(Number),
+    total: sql<number>`count(*)`.mapWith(Number),
+    ratings: sql<{rating:number;comment:string}[]>`jsonb_agg(jsonb_build_object('rating', ${ranked.rating}, 'comment', ${ranked.comment}) order by ${ranked.rank}) filter (where ${ranked.rank} <= 10)`,
+  }).from(ranked).where(after ? gt(ranked.id,after) : undefined)
+    .groupBy(ranked.id).orderBy(ranked.id).limit(batchSize), row => row.id);
+  const byMechanic = new Map(feedback.map(row => [row.id, row]));
   const area = String(q.location || "").trim(),
     origin = point(area);
   return providers
@@ -90,16 +100,15 @@ export async function discover(q: Query) {
       if (!options.length) return [];
       const coords = point(data.point || "");
       const km = origin && coords ? distance(origin, coords) : null;
-      const ratings = feedback.filter((r) => r.id === id);
-      const average = ratings.length
-        ? ratings.reduce((n, r) => n + r.rating, 0) / ratings.length
-        : null;
+      const summary = byMechanic.get(id);
+      const ratings = summary?.ratings ?? [];
+      const average = summary?.average ?? null;
       const skills = options.map((o) => o.name),
-        types = data.vehicles.split(", ");
+        types = (data.vehicles || "").split(", ").filter(Boolean);
       if (
         origin
-          ? km === null || km > Number(data.radius)
-          : !data.location.toLowerCase().includes(area.toLowerCase())
+          ? km === null || !Number.isInteger(+data.radius) || +data.radius < 1 || +data.radius > 200 || km > +data.radius
+          : !(data.location || "").toLowerCase().includes(area.toLowerCase())
       )
         return [];
       if (
@@ -120,9 +129,10 @@ export async function discover(q: Query) {
           coords,
           km,
           ratings,
+          reviewCount: summary?.total ?? 0,
           average,
           name: data.business,
-          area: data.location,
+          area: data.location || "",
           years: data.years,
           specialization: data.specialization,
         },

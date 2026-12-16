@@ -1,8 +1,6 @@
-import { headers } from "next/headers";
+import { dashboard, requirePage } from "@/server/access";
 import { redirect } from "next/navigation";
-import { auth } from "@/server/auth";
 
 export default async function Dashboard() {
-  const session = await auth().api.getSession({headers: await headers()});
-  redirect(session ? "/portal/" + session.user.role.toLowerCase() : "/login");
+  redirect(dashboard((await requirePage("/dashboard")).role));
 }

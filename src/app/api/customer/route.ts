@@ -1,8 +1,11 @@
 import { catalog } from "@/server/work";
+import { readForm, runOperation } from "@/server/operation";
+import { changeBooking } from "@/server/booking";
 import { customer } from "@/server/customer";
-import { eligible } from "@/server/profile";
+import { current, eligible } from "@/server/profile";
 import { getDatabase } from "@/db";
 import {
+  audit,
   profiles,
   vehicles,
   user,
@@ -11,7 +14,7 @@ import {
   serviceCategories,
 } from "@/db/schema";
 import { categories } from "@/lib/catalog";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 const field = z.string().trim().min(1).max(100);
 const vehicle = z.object({
@@ -22,19 +25,28 @@ const vehicle = z.object({
     .string()
     .toUpperCase()
     .transform((v) => v.replace(/\s/g, ""))
-    .pipe(z.string().regex(/^[A-Z0-9-]{4,18}$/)),
+    .pipe(z.string().regex(/^(?=.*[A-Z0-9])[A-Z0-9-]{4,18}$/)),
 });
 const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
 const ok = () => Response.json({ saved: true });
-export async function POST(request: Request) {
-  const me = await customer();
+export function POST(request: Request) {
+  return runOperation(() => submit(request));
+}
+async function submit(request: Request) {
+  const actor = await current();
+  if (!actor) return fail("Login required", 401);
+  const me = await customer(actor);
   if (!me || request.headers.get("origin") !== new URL(request.url).origin)
     return fail("Access denied", 403);
   const db = getDatabase(),
     owner = me.actor.id;
-  const form = Object.fromEntries(await request.formData());
+  const body = await readForm(request);
+  if (!body) return fail("Invalid form.");
+  const form = Object.fromEntries(body);
   const { action, id } = form;
+  if (!["profile","add","edit","remove","book","approve","rejectEstimate","cancel","review"].includes(String(action)))
+    return fail("Unknown customer action.");
   if (action === "profile") {
     const parsed = z
       .object({ address: field, location: field })
@@ -42,7 +54,7 @@ export async function POST(request: Request) {
     if (!parsed.success) return fail("Enter your address and location.");
     await db
       .update(profiles)
-      .set({ data: { ...me.profile.data, ...parsed.data } })
+      .set({ data: sql`${profiles.data} || ${JSON.stringify(parsed.data)}::jsonb` })
       .where(eq(profiles.id, owner));
     return ok();
   }
@@ -77,46 +89,15 @@ export async function POST(request: Request) {
     }
   }
   return db.transaction(async (tx) => {
-    if (action === "approve") {
-      if (
-        typeof form.amount !== "string" ||
-        !/^[1-9]\d{0,6}$/.test(form.amount)
-      )
-        return fail("Invalid estimate.");
-      const [row] = await tx
-        .update(bookings)
-        .set({ status: "ESTIMATE_APPROVED" })
-        .where(
-          and(
-            eq(bookings.id, id),
-            eq(bookings.owner, owner),
-            eq(bookings.status, "ESTIMATE_PENDING"),
-            eq(bookings.estimate, Number(form.amount) || 0),
-          ),
-        )
-        .returning({ id: bookings.id });
-      return row ? ok() : fail("Estimate changed. Refresh to check.", 409);
-    }
-    if (action === "cancel") {
-      const changed = await tx
-        .update(bookings)
-        .set({ status: "CANCELLED" })
-        .where(
-          and(
-            eq(bookings.id, id),
-            eq(bookings.owner, owner),
-            eq(bookings.status, "REQUESTED"),
-          ),
-        )
-        .returning({ id: bookings.id });
-      return changed.length
-        ? ok()
-        : fail("Request unavailable for cancellation.", 409);
-    }
+    if (action === "approve" || action === "cancel" || action === "rejectEstimate")
+      return changeBooking(tx, { role: "CUSTOMER", id: owner }, form);
     if (action === "review") {
+      const [ownedBooking] = await tx.select({ id: bookings.id }).from(bookings)
+        .where(and(eq(bookings.owner, owner), eq(bookings.id, id)));
+      if (!ownedBooking) return fail("Booking unavailable", 404);
       const data = z
         .object({
-          rating: z.coerce.number().int().min(1).max(5),
+          rating: z.string().regex(/^[1-5]$/).transform(Number),
           comment: field,
         })
         .safeParse(form);
@@ -130,7 +111,8 @@ export async function POST(request: Request) {
             eq(bookings.status, "PAYMENT_COMPLETED"),
           ),
         );
-      if (!job || !data.success) return fail("Review unavailable", 403);
+      if (!job) return fail("Review unavailable", 403);
+      if (!data.success) return fail("Enter a rating from 1 to 5 and a comment.");
       const rows = await tx
         .insert(reviews)
         .values({ booking: id, submitted: new Date(), ...data.data })
@@ -141,7 +123,7 @@ export async function POST(request: Request) {
     const [car] = await tx.select().from(vehicles).where(owned).for("update");
     if (!car) return fail("Vehicle unavailable", 404);
     const [open] = await tx
-      .select()
+      .select({id: bookings.id})
       .from(bookings)
       .where(
         and(
@@ -159,7 +141,7 @@ export async function POST(request: Request) {
             "DISPUTED",
           ]),
         ),
-      );
+      ).limit(1);
     if (open) return fail("This vehicle already has an active booking.", 409);
     if (action === "remove") {
       await tx.delete(vehicles).where(owned);
@@ -201,13 +183,16 @@ export async function POST(request: Request) {
       )
     )
       return fail("Select a compatible vehicle and service.");
-    await tx.insert(bookings).values({
+    const [created] = await tx.insert(bookings).values({
       ...details.data,
       owner,
       vehicle: id,
       registration: car.registration,
       vehicleLabel: [car.type, car.make, car.model].filter(Boolean).join(" "),
       business: provider.data.business,
+    }).returning({ id: bookings.id });
+    await tx.insert(audit).values({
+      actor: owner, entity: "bookings", target: created.id, action: "REQUESTED", note: details.data.service,
     });
     return ok();
   });

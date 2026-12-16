@@ -10,8 +10,10 @@ export function AuthForm({
   mode,
   token,
   mechanic = false,
+  destination = "/dashboard",
 }: {
   mechanic?: boolean;
+  destination?: string;
   mode: "login" | "register" | "forgot-password" | "reset-password";
   token?: string;
 }) {
@@ -67,7 +69,7 @@ export function AuthForm({
         return;
       }
       if (mode === "login") {
-        router.replace("/dashboard");
+        router.replace(destination);
         return;
       }
       if (mode === "register") setSent(true);

@@ -1,23 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import { columns, groups, list, type Query, type Row } from "@/server/admin";
-const states = [
-  "DRAFT",
-  "PENDING_VERIFICATION",
-  "UNDER_REVIEW",
-  "APPROVED",
-  "REJECTED",
-  "SUSPENDED",
-];
-const filters: Record<string, string[]> = {
-  applications: states,
-  mechanics: states,
-  customers: ["ACTIVE", "SUSPENDED", "UNVERIFIED"],
-  bookings: Object.keys(groups),
-  complaints: ["OPEN", "UNDER_REVIEW", "RESOLVED", "CLOSED"],
-  reviews: ["VISIBLE", "REPORTED", "HIDDEN"],
-  services: ["ACTIVE", "INACTIVE"],
-};
+import { columns, filters, list, type Query, type Row } from "@/server/admin";
+import { pageNumber } from "@/server/queries";
 export function Value({ k, v }: { k: string; v: string }) {
   if (v == null || v === "") return <>Not recorded</>;
   if (["registered", "submitted", "created", "completed"].includes(k))
@@ -132,7 +116,7 @@ export function Table({
 }
 export async function Directory({ section, q }: { section: string; q: Query }) {
   const data = await list(section, q),
-    page = Math.max(1, parseInt(q.page) || 1);
+    page = pageNumber(q.page);
   const path = (n: number) =>
     "?" + new URLSearchParams({ ...q, page: String(n) });
   return (
