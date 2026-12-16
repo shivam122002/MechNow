@@ -3,6 +3,11 @@ import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 export const serviceCategories = pgTable("service_categories", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull().unique(),
+  description: text("description").notNull().default(""),
+  types: text("types")
+    .array()
+    .notNull()
+    .default(["Bike", "Scooter", "Car", "Truck"]),
   active: boolean("active").notNull().default(true),
 });
 export * from "./auth";
@@ -27,6 +32,7 @@ export const profiles = pgTable("profiles", {
   id: text("id")
     .primaryKey()
     .references(() => user.id),
+  submitted: timestamp("submitted", { withTimezone: true }),
   online: boolean("online").default(false).notNull(),
   revision: integer("revision").default(0).notNull(),
   offers: jsonb("offers").$type<Offer[]>(),
@@ -103,6 +109,39 @@ export const reviews = pgTable("reviews", {
   booking: uuid("booking")
     .primaryKey()
     .references(() => bookings.id),
+  submitted: timestamp("submitted", { withTimezone: true }),
+  moderation: text("moderation").notNull().default("VISIBLE"),
   rating: integer("rating").notNull(),
   comment: text("comment").notNull(),
+});
+export const restrictions = pgTable("restrictions", {
+  id: text("id")
+    .primaryKey()
+    .references(() => user.id),
+  suspended: boolean("suspended").notNull(),
+});
+export const complaints = pgTable("complaints", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  booking: uuid("booking")
+    .notNull()
+    .references(() => bookings.id),
+  assigned: text("assigned")
+    .notNull()
+    .references(() => user.id),
+  description: text("description").notNull(),
+  evidence: text("evidence"),
+  status: text("status").notNull().default("OPEN"),
+  resolution: text("resolution"),
+  created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),
+});
+export const audit = pgTable("admin_audit", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  actor: text("actor")
+    .notNull()
+    .references(() => user.id),
+  action: text("action").notNull(),
+  entity: text("entity").notNull(),
+  target: text("target").notNull(),
+  note: text("note").notNull(),
+  created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),
 });

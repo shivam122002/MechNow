@@ -1,0 +1,251 @@
+import Link from "next/link";
+import { redirect, notFound } from "next/navigation";
+import {
+  Users,
+  Wrench,
+  CalendarDays,
+  ClipboardCheck,
+  ShieldCheck,
+  Clock,
+  ArrowUpRight,
+} from "lucide-react";
+import { current } from "@/server/profile";
+import {
+  list,
+  stats,
+  analytics,
+  columns,
+  type Query,
+  type Row,
+} from "@/server/admin";
+import { AdminShell } from "@/components/admin/Shell";
+import { Table, Directory } from "@/components/admin/Table";
+import { Detail, Service } from "@/components/admin/Detail";
+import { Card } from "@/components/ui/card";
+async function Dashboard({ s }: { s: Row }) {
+  const [pending, latest, activity] = await Promise.all([
+    list("applications", { status: "PENDING_VERIFICATION" }, 4),
+    list("bookings", {}, 4),
+    list("audit", {}, 5),
+  ]);
+  const metrics = [
+    ["Customers", "customers", Users, "customers"],
+    ["Mechanics", "mechanics", Wrench, "mechanics"],
+    [
+      "Pending applications",
+      "pending",
+      ShieldCheck,
+      "applications?status=PENDING_VERIFICATION",
+    ],
+    ["Total bookings", "bookings", CalendarDays, "bookings"],
+    ["Active bookings", "active", Clock, "bookings"],
+    [
+      "Completed bookings",
+      "completed",
+      ClipboardCheck,
+      "bookings?status=Completed",
+    ],
+  ] as const;
+  return (
+    <>
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">
+          Marketplace overview
+        </h2>
+        <p className="mt-1 text-muted">
+          Monitor service activity and review outstanding cases.
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {metrics.map(([label, key, Icon, url]) => (
+          <Link key={key} href={"/admin/" + url}>
+            <Card className="flex h-full items-center gap-4 p-5 hover:border-brand-500">
+              <Icon
+                size={46}
+                className="shrink-0 rounded-xl bg-brand-50 p-3 text-brand-700"
+              />
+              <div>
+                <p className="text-muted">{label}</p>
+                <p className="text-2xl font-bold">{s[key]}</p>
+              </div>
+              <ArrowUpRight className="ml-auto text-muted" size={16} />
+            </Card>
+          </Link>
+        ))}
+      </div>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
+        <Card className="min-w-0">
+          <div className="flex flex-wrap justify-between gap-2 p-5">
+            <h2 className="text-base font-bold">Pending applications</h2>
+            <Link
+              className="font-semibold text-brand-700"
+              href="/admin/applications"
+            >
+              View applications
+            </Link>
+          </div>
+          <Table
+            items={pending.slice(0, 4)}
+            section="applications"
+            keys={["name", "business", "submitted"]}
+          />
+        </Card>
+        <Card className="scroll-mt-24 p-5" id="alerts">
+          <h2 className="mb-3 text-base font-bold">Operational alerts</h2>
+          {[
+            [
+              "Pending verification",
+              "pending",
+              "applications?status=PENDING_VERIFICATION",
+            ],
+            ["Open complaints", "complaints", "complaints?status=OPEN"],
+            ["Reported reviews", "reported", "reviews?status=REPORTED"],
+          ].map(([label, key, href]) => (
+            <Link
+              key={key}
+              className="flex justify-between border-t border-line py-3"
+              href={"/admin/" + href}
+            >
+              {label}
+              <b className="text-brand-700">{s[key]}</b>
+            </Link>
+          ))}
+        </Card>
+      </div>
+      <Card>
+        <h2 className="p-5 text-base font-bold">Recent bookings</h2>
+        <Table
+          items={latest.slice(0, 4)}
+          section="bookings"
+          keys={["customer", "mechanic", "service", "created", "status"]}
+        />
+      </Card>
+      <Card>
+        <h2 className="p-5 text-base font-bold">Recent platform activity</h2>
+        <Table
+          items={activity.slice(0, 5)}
+          keys={["actor", "action", "entity", "created"]}
+        />
+      </Card>
+    </>
+  );
+}
+async function Reports({ s }: { s: Row }) {
+  const sets = await analytics();
+  return (
+    <div className="grid gap-5 xl:grid-cols-2">
+      {["completed", "cancelled"].map((key, i) => (
+        <Card className="space-y-3 p-5" key={key}>
+          <h2 className="font-bold">
+            {i ? "Cancellation" : "Completion"} rate
+          </h2>
+          {Number(s.bookings) ? (
+            <>
+              <p className="text-2xl font-bold">
+                {((100 * Number(s[key])) / Number(s.bookings)).toFixed(1)}%
+              </p>
+              <progress
+                max={Number(s.bookings)}
+                value={Number(s[key])}
+                className="w-full accent-brand-600"
+              />
+            </>
+          ) : (
+            "No bookings yet"
+          )}
+        </Card>
+      ))}
+      {sets.map((items, i) => (
+        <Card key={i} className="min-w-0">
+          <h2 className="p-5 font-bold">
+            {
+              [
+                "Registrations by month",
+                "Bookings by month",
+                "Popular services",
+                "Approved mechanic coverage",
+              ][i]
+            }
+          </h2>
+          <Table items={items} />
+        </Card>
+      ))}
+    </div>
+  );
+}
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ section: string }>;
+  searchParams: Promise<Query>;
+}) {
+  const actor = await current();
+  if (!actor) redirect("/login");
+  if (actor.role !== "ADMIN") notFound();
+  const { section } = await params,
+    q = await searchParams;
+  if (
+    !Object.hasOwn(columns, section) &&
+    !["dashboard", "settings", "reports"].includes(section)
+  )
+    notFound();
+  const s = await stats();
+  return (
+    <AdminShell
+      section={section}
+      name={actor.name}
+      count={Number(s.pending) + Number(s.complaints) + Number(s.reported)}
+    >
+      {q.saved === "1" && (
+        <p
+          role="status"
+          className="rounded-xl bg-brand-50 p-4 font-semibold text-brand-700"
+        >
+          Changes saved and recorded
+        </p>
+      )}
+      {section === "dashboard" ? (
+        <Dashboard s={s} />
+      ) : section === "reports" ? (
+        <Reports s={s} />
+      ) : section === "settings" ? (
+        <Card className="space-y-3 p-6">
+          <h2 className="text-lg font-bold">{actor.name}</h2>
+          <p>{actor.email} · Administrator</p>
+          <Link href="/forgot-password" className="text-brand-700">
+            Reset password
+          </Link>
+          <p>Access is managed through the administrator bootstrap process.</p>
+        </Card>
+      ) : q.id ? (
+        <Detail section={section} id={String(q.id)} />
+      ) : (
+        <>
+          {section === "services" && (
+            <Card className="p-5">
+              <details>
+                <summary className="font-semibold text-brand-700">
+                  Create service category
+                </summary>
+                <div className="mt-4 max-w-xl">
+                  <Service />
+                </div>
+              </details>
+            </Card>
+          )}
+          {section === "complaints" && (
+            <p>
+              Open a complaint from a{" "}
+              <Link href="/admin/bookings" className="font-bold text-brand-700">
+                booking record
+              </Link>
+              .
+            </p>
+          )}
+          <Directory section={section} q={q} />
+        </>
+      )}
+    </AdminShell>
+  );
+}

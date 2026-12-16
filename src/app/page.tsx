@@ -69,21 +69,11 @@ const TESTIMONIALS = [
   ["Rohan G.", "Tracking the mechanic on the map took away all the anxiety."],
 ];
 
-export default function Home() {
-  const cats = [
-    "General Repair",
-    "Engine Repair",
-    "Battery Problems",
-    "Tyre Puncture",
-    "Brake Repair",
-    "Oil Change",
-    "Vehicle Maintenance",
-    "Emergency Assistance",
-    "Towing",
-    "Electrical Issues",
-    "AC Repair",
-    "Other Services",
-  ].map((name, i) => ({
+import { names } from "@/server/categories";
+import { services } from "@/lib/catalog";
+export const dynamic = "force-dynamic";
+export default async function Home() {
+  const cats = (await names()).map((name) => ({
     name,
     id: name,
     icon: [
@@ -99,7 +89,7 @@ export default function Home() {
       "zap",
       "thermometer",
       "settings-2",
-    ][i],
+    ][services.indexOf(name)] || "wrench",
   }));
   return (
     <>

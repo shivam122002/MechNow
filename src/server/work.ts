@@ -1,7 +1,8 @@
 import { and, eq, desc } from "drizzle-orm";
 import { bookings, profiles, user, reviews, type Offer } from "@/db/schema";
 import { getDatabase } from "@/db";
-import { services, categories } from "@/lib/catalog";
+import { listings } from "./categories";
+import { categories } from "@/lib/catalog";
 import { point } from "@/lib/distance";
 import { z } from "zod";
 
@@ -53,7 +54,11 @@ export async function workload(id: string) {
       ),
     ),
     feedback: all.flatMap((x) =>
-      x.review && x.job.status === "PAYMENT_COMPLETED" ? [x.review] : [],
+      x.review &&
+      x.review.moderation === "VISIBLE" &&
+      x.job.status === "PAYMENT_COMPLETED"
+        ? [x.review]
+        : [],
     ),
   };
 }
@@ -141,7 +146,7 @@ export async function updateWork(id: string, form: FormData) {
       } else {
         const result = z
           .object({
-            name: z.enum(services),
+            name: field,
             description: z.string().trim().max(400),
             price: money.or(z.literal("")),
             types: z.array(z.enum(categories)).min(1).max(categories.length),
@@ -151,6 +156,14 @@ export async function updateWork(id: string, form: FormData) {
           return fail(
             "Choose a service, vehicle categories and a valid optional price.",
           );
+        const category = (await listings()).find(
+          (c) => c.name === result.data.name,
+        );
+        if (
+          !category ||
+          result.data.types.some((t) => !category.types.includes(t))
+        )
+          return fail("Choose an active category and supported vehicles.");
         if (offers.some((o, i) => i !== index && o.name === result.data.name))
           return fail("Service already listed.");
         offers[index < 0 ? offers.length : index] = result.data;

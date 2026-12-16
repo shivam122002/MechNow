@@ -199,17 +199,112 @@ try {
   await db.query("update auth_user set role='ADMIN' where email=$1", [
     email("reviewer"),
   ]);
-  await a.goto(base + "/portal/admin");
+  await a.context().clearCookies();
+  await a.goto(base + "/login");
+  await a.locator("[name=email]").fill(email("reviewer"));
+  await a.locator("[name=password]").fill(password);
+  await a.locator("form button").click();
+  await a.waitForURL("**/admin/dashboard");
+  await a.getByText("Marketplace overview").waitFor({ timeout: 20000 });
+  a.on("dialog", (dialog) => dialog.accept());
+  const applicant = (
+    await db.query("select id from auth_user where email=$1", [
+      email("mechanic"),
+    ])
+  ).rows[0].id;
+  const customerID = (
+    await db.query("select id from auth_user where email=$1", [email("other")])
+  ).rows[0].id;
+  const admin = async (form) => {
+    const result = await post(a, form, "/api/admin");
+    assert.equal(result.status(), 200);
+    return (await result.json()).target;
+  };
+  const doc = base + "/api/admin?key=identity&id=" + applicant;
+  assert.equal((await a.request.get(doc)).status(), 200);
+  assert.equal((await c.request.get(doc)).status(), 403);
+  assert.equal(
+    (
+      await post(
+        c,
+        {
+          action: "SUSPEND",
+          entity: "customers",
+          id: customerID,
+          note: "Denied",
+        },
+        "/api/admin",
+      )
+    ).status(),
+    403,
+  );
+  if (!process.argv.includes("--reject")) {
+    for (const width of [360, 768, 1440]) {
+      await a.setViewportSize({ width, height: 960 });
+      assert.ok(
+        await a.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await a.screenshot({
+        path: "competition/evidence/screenshots/admin-" + width + ".png",
+        mask: [a.locator("tbody")],
+        maskColor: "#eaf6f2",
+      });
+      if (width === 360) {
+        await a.getByRole("button", { name: "Open menu" }).click();
+        await a.getByRole("button", { name: "Close menu" }).click();
+      }
+    }
+    for (const section of [
+      "reports",
+      "audit",
+      "settings",
+      "admins",
+      "customers",
+      "mechanics",
+      "bookings",
+      "complaints",
+      "services",
+      "reviews",
+    ]) {
+      await a.goto(base + "/admin/" + section);
+      await a.locator("main").waitFor({ timeout: 15000 });
+      assert.equal(await a.locator("main [role=alert]").count(), 0, section);
+      await a.setViewportSize({ width: 360, height: 960 });
+      assert.ok(
+        await a.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        section,
+      );
+    }
+    await a.setViewportSize({ width: 1440, height: 960 });
+    console.log(
+      "Admin login, protected downloads, mobile sections and dashboard passed",
+    );
+  }
   const actions = process.argv.includes("--reject")
     ? ["REJECTED"]
     : ["UNDER_REVIEW", "APPROVED", "SUSPENDED"];
   for (const action of actions) {
-    const row = a.locator("details").filter({ hasText: email("mechanic") });
-    await row.locator("summary").click();
-    await row.locator("select").selectOption(action);
-    await row.locator("input[name=note]").fill("Test decision");
-    await row.locator("button").click();
-    await row.locator("summary").filter({ hasText: action }).waitFor();
+    await a.goto(
+      base + "/admin/applications?q=" + encodeURIComponent(email("mechanic")),
+    );
+    await a.getByRole("link", { name: "Review", exact: true }).click();
+    await a.locator("select[name=decision]").selectOption(action);
+    await a.locator("textarea[name=note]").fill("Test decision");
+    const response = a.waitForResponse(
+      (r) => r.url() === base + "/api/profile",
+    );
+    await a.getByRole("button", { name: "Record decision" }).click();
+    assert.equal((await response).status(), 200);
+    await a.getByText("Changes saved and recorded").waitFor();
+    assert.equal(
+      (await db.query("select state from profiles where id=$1", [applicant]))
+        .rows[0].state,
+      action,
+    );
     if (action === "APPROVED") {
       await check(false);
       await m.context().clearCookies();
@@ -370,7 +465,13 @@ try {
         price: "400",
       });
       await m.goto(base + "/mechanic/services");
-      await m.getByRole("heading",{name:"Oil Change · from ₹400"}).waitFor({timeout:15000}).catch(async e=>{console.log((await m.locator("main").innerText()).slice(0,450));throw e});
+      await m
+        .getByRole("heading", { name: "Oil Change · from ₹400" })
+        .waitFor({ timeout: 15000 })
+        .catch(async (e) => {
+          console.log((await m.locator("main").innerText()).slice(0, 450));
+          throw e;
+        });
       await work({ action: "delete", revision: "7", original: "Oil Change" });
       await work({
         action: "area",
@@ -409,6 +510,83 @@ try {
         );
       }
       console.log("Services, coverage, bio and mobile pages passed");
+      const target = {
+        entity: "customers",
+        id: customerID,
+        note: "Synthetic test",
+      };
+      await admin({ ...target, action: "SUSPEND" });
+      assert.equal(
+        (
+          await post(
+            other,
+            { action: "profile", location: "Test", address: "Test" },
+            "/api/customer",
+          )
+        ).status(),
+        403,
+      );
+      const signIn = () =>
+        other.request.post(base + "/api/auth/sign-in/email", {
+          headers: { Origin: base },
+          data: { email: email("other"), password },
+        });
+      assert.equal((await signIn()).ok(), false);
+      await admin({ ...target, action: "REACTIVATE" });
+      assert.equal((await signIn()).ok(), true);
+      const category = {
+        entity: "services",
+        action: "SAVE",
+        name: "Test " + tag,
+        types: "Bike",
+        note: "Test inactive category",
+      };
+      const serviceID = await admin(category);
+      await admin({ ...category, id: serviceID, description: "Updated" });
+      const booking = (
+        await db.query(
+          "select id from bookings where mechanic=$1 and status='COMPLETED'",
+          [applicant],
+        )
+      ).rows[0].id;
+      await a.goto(base + "/admin/bookings?id=" + booking);
+      await a.getByText("Open complaint", { exact: true }).waitFor();
+      const ticket = await admin({
+        entity: "complaints",
+        action: "OPEN",
+        id: booking,
+        note: "Test complaint",
+      });
+      for (const action of ["UNDER_REVIEW", "RESOLVED", "CLOSED"])
+        await admin({
+          entity: "complaints",
+          action,
+          id: ticket,
+          note: "Test " + action,
+        });
+      assert.equal(
+        (
+          await db.query("select count(*) from admin_audit where target=$1", [
+            ticket,
+          ])
+        ).rows[0].count,
+        "4",
+      );
+      await a.goto(base + "/admin/complaints?id=" + ticket);
+      await a.getByText("This case is closed.").waitFor();
+      console.log(
+        "Customer controls, service changes, complaint lifecycle and audit passed",
+      );
+    }
+    if (action === "SUSPENDED") {
+      const reactivated = await post(
+        a,
+        { id: applicant, decision: "APPROVED", note: "Test reactivation" },
+        "/api/profile",
+      );
+      assert.equal(reactivated.status(), 200);
+      await check(false);
+      console.log("Reactivation remains offline");
     }
     if (action === "REJECTED") {
       await m.goto(base + "/mechanic/verification");
@@ -421,7 +599,10 @@ try {
     console.log(action);
   }
 } finally {
-  await db.query("update profiles set online=false where id=(select id from auth_user where email=$1)",[email("mechanic")]);
+  await db.query(
+    "update profiles set online=false where id=(select id from auth_user where email=$1)",
+    [email("mechanic")],
+  );
   await db.query("update auth_user set role='CUSTOMER' where email=$1", [
     email("reviewer"),
   ]);

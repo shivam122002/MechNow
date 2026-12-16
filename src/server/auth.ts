@@ -1,3 +1,5 @@
+import { restrictions } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { getDatabase } from "@/db";
@@ -49,20 +51,39 @@ function configure() {
       },
     },
     databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => {
+            const [restriction] = await getDatabase()
+              .select()
+              .from(restrictions)
+              .where(eq(restrictions.id, session.userId));
+            if (restriction?.suspended) return false;
+            return { data: session };
+          },
+        },
+      },
       user: {
         create: {
           before: async (user, ctx) => {
             const phone = ctx?.body?.phone;
-            if (typeof phone !== "string" || !/^\+?\d{10,15}$/.test(phone) || !user.name.trim()) return false;
+            if (
+              typeof phone !== "string" ||
+              !/^\+?\d{10,15}$/.test(phone) ||
+              !user.name.trim()
+            )
+              return false;
             return {
-            data: {
-              ...user,
-              mobile: /^\+?\d{10,15}$/.test(ctx?.body?.phone ?? "")
-                ? ctx?.body?.phone
-                : null,
-              role:
-                ctx?.body?.accountType === "mechanic" ? "MECHANIC" : "CUSTOMER",
-            },
+              data: {
+                ...user,
+                mobile: /^\+?\d{10,15}$/.test(ctx?.body?.phone ?? "")
+                  ? ctx?.body?.phone
+                  : null,
+                role:
+                  ctx?.body?.accountType === "mechanic"
+                    ? "MECHANIC"
+                    : "CUSTOMER",
+              },
             };
           },
         },

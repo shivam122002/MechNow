@@ -2,10 +2,11 @@ import { Card } from "@/components/ui/card";
 import { Action } from "@/components/customer/Action";
 import { Coordinates } from "@/components/Coordinates";
 import { point } from "@/lib/distance";
-import { categories, services } from "@/lib/catalog";
+import { categories } from "@/lib/catalog";
 import type { Offer, profiles } from "@/db/schema";
 type Profile = typeof profiles.$inferSelect;
-export function Business({
+import { names } from "@/server/categories";
+export async function Business({
   p,
   offers,
   section,
@@ -14,6 +15,7 @@ export function Business({
   offers: Offer[];
   section: string;
 }) {
+  const services = await names();
   const d = p.data,
     coords = point(d.point || "");
   const revision = <input type="hidden" name="revision" value={p.revision} />;

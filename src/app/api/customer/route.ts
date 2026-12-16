@@ -2,7 +2,14 @@ import { catalog } from "@/server/work";
 import { customer } from "@/server/customer";
 import { eligible } from "@/server/profile";
 import { getDatabase } from "@/db";
-import { profiles, vehicles, user, bookings, reviews } from "@/db/schema";
+import {
+  profiles,
+  vehicles,
+  user,
+  bookings,
+  reviews,
+  serviceCategories,
+} from "@/db/schema";
 import { categories } from "@/lib/catalog";
 import { eq, and, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -126,7 +133,7 @@ export async function POST(request: Request) {
       if (!job || !data.success) return fail("Review unavailable", 403);
       const rows = await tx
         .insert(reviews)
-        .values({ booking: id, ...data.data })
+        .values({ booking: id, submitted: new Date(), ...data.data })
         .onConflictDoNothing()
         .returning();
       return rows.length ? ok() : fail("Already reviewed", 409);
@@ -168,6 +175,18 @@ export async function POST(request: Request) {
       .safeParse(form);
     if (action !== "book" || !details.success)
       return fail("Check request details.");
+    const [category] = await tx
+      .select()
+      .from(serviceCategories)
+      .where(
+        and(
+          eq(serviceCategories.active, true),
+          eq(serviceCategories.name, details.data.service),
+        ),
+      )
+      .for("share");
+    if (!category || !car.type || !category.types.includes(car.type))
+      return fail("Choose an active service for this vehicle.");
     const [provider] = await tx
       .select({ data: profiles.data, offers: profiles.offers })
       .from(profiles)

@@ -1,10 +1,11 @@
 import { point } from "@/lib/distance";
 import { otpEnabled, mobileCheck } from "@/server/otp";
 import { getDatabase } from "@/db";
-import { profiles, decisions, vehicles } from "@/db/schema";
+import { profiles, decisions, vehicles, audit, user } from "@/db/schema";
 import { current } from "@/server/profile";
 import { eq } from "drizzle-orm";
-import { categories, services, types } from "@/lib/catalog";
+import { names } from "@/server/categories";
+import { categories, types } from "@/lib/catalog";
 import { z } from "zod";
 
 const invalid = () =>
@@ -26,13 +27,20 @@ export async function POST(req: Request) {
     id = actor.id;
   if (actor.role === "ADMIN") {
     const decision = z
-      .enum(["UNDER_REVIEW", "APPROVED", "REJECTED", "SUSPENDED"])
+      .enum(["DRAFT", "UNDER_REVIEW", "APPROVED", "REJECTED", "SUSPENDED"])
       .safeParse(read("decision"));
     const applicant = read("id"),
       note = read("note");
-    if (!decision.success || !note || note.length > 500) return invalid();
+    if (!decision.success || note.length < 3 || note.length > 500)
+      return invalid();
     const state = decision.data;
     return db.transaction(async (tx) => {
+      const [target] = await tx
+        .select({ role: user.role })
+        .from(user)
+        .where(eq(user.id, applicant))
+        .for("share");
+      if (target?.role !== "MECHANIC") return denied();
       const [row] = await tx
         .select()
         .from(profiles)
@@ -43,7 +51,7 @@ export async function POST(req: Request) {
         !(row.state === "PENDING_VERIFICATION"
           ? state !== "SUSPENDED"
           : row.state === "UNDER_REVIEW"
-            ? ["APPROVED", "REJECTED"].includes(state)
+            ? ["APPROVED", "REJECTED", "DRAFT"].includes(state)
             : row.state === "APPROVED"
               ? state === "SUSPENDED"
               : row.state === "SUSPENDED" && state === "APPROVED")
@@ -51,9 +59,24 @@ export async function POST(req: Request) {
         return denied();
       await tx
         .update(profiles)
-        .set({ state, note, online: false, revision: row.revision + 1 })
+        .set({
+          state,
+          note,
+          ...(state === "DRAFT" ? { step: 2 } : {}),
+          online: false,
+          revision: row.revision + 1,
+        })
         .where(eq(profiles.id, applicant));
       await tx.insert(decisions).values({ actor: id, applicant, state, note });
+      await tx
+        .insert(audit)
+        .values({
+          actor: id,
+          action: state === "DRAFT" ? "INFORMATION_REQUESTED" : state,
+          entity: "applications",
+          target: applicant,
+          note,
+        });
       return done();
     });
   }
@@ -130,6 +153,7 @@ export async function POST(req: Request) {
       await tx.update(profiles).set({ data }).where(eq(profiles.id, id));
       return done();
     }
+    const services = step === 4 ? await names() : [];
     const fields = customer
       ? ["address", "location"]
       : [
@@ -203,6 +227,9 @@ export async function POST(req: Request) {
         data,
         files,
         step: step + 1,
+        ...(!customer && step === 7
+          ? { submitted: new Date(), note: null }
+          : {}),
         state: customer
           ? "COMPLETE"
           : step === 7
