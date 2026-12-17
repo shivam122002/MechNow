@@ -2,9 +2,9 @@ import { readForm, runOperation } from "@/server/operation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
-import { bookings } from "@/db/schema";
+import { bookings, payments } from "@/db/schema";
 import { current } from "@/server/profile";
-import { completePayment } from "@/server/payments";
+import { completePayment, requestCashPayment } from "@/server/payments";
 import { serverEnv } from "@/lib/env";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -17,7 +17,7 @@ async function submit(request:Request){
   if (!actor) return fail("Sign in required",401);
   const form=await readForm(request);
   if(!form)return fail("Invalid payment request");
-  const data=z.object({id:z.uuid(),action:z.enum(["pay","cash"])}).safeParse(Object.fromEntries(form));
+  const data=z.object({id:z.uuid(),action:z.enum(["pay","cash","cash-request"])}).safeParse(Object.fromEntries(form));
   if (!data.success) return fail("Invalid payment request");
   const db=getDatabase();
   return db.transaction(async tx=>{
@@ -25,7 +25,13 @@ async function submit(request:Request){
     if (!job) return fail("Booking unavailable",404);
     if (data.data.action==="pay" && (actor.role!=="CUSTOMER" || job.owner!==actor.id)) return fail("Payment unavailable",403);
     if (data.data.action==="cash" && (actor.role!=="MECHANIC" || job.mechanic!==actor.id)) return fail("Cash confirmation unavailable",403);
+    if (data.data.action==="cash-request" && (actor.role!=="CUSTOMER" || job.owner!==actor.id)) return fail("Cash payment request unavailable",403);
     if (job.status!=="COMPLETED") return fail("Payment is available after service completion.",409);
+    if (data.data.action === "cash-request") {
+      const result = await requestCashPayment(tx, job.id, actor.id);
+      if (result.error) return fail(result.error,409);
+      return Response.json({saved:true,pending:true});
+    }
     if (data.data.action === "pay" && serverEnv.PAYMENT_PROVIDER === "razorpay") {
       if (!serverEnv.RAZORPAY_KEY_ID || !serverEnv.RAZORPAY_KEY_SECRET) return fail("Razorpay is not configured.",503);
       if (!job.estimate || job.estimate * 100 < 100) return fail("Payment amount must be at least ₹1.",400);
@@ -58,6 +64,8 @@ export async function PUT(request:Request) {
   return db.transaction(async tx=>{
     const [job]=await tx.select().from(bookings).where(eq(bookings.id,data.data.id)).for("update");
     if (!job || job.owner!==actor.id) return fail("Payment unavailable",403);
+    const [existing] = await tx.select().from(payments).where(eq(payments.booking, job.id));
+    if (!existing) await tx.insert(payments).values({booking:job.id,amount:job.estimate!,provider:"razorpay",providerOrderId:data.data.orderId,providerPaymentId:data.data.paymentId,providerSignature:data.data.signature,actor:actor.id,idempotencyKey:`booking:${job.id}`});
     const result=await completePayment(tx,job.id,actor.id,"SUCCEEDED");
     if(result.error)return fail(result.error,409);
     return Response.json({saved:true,provider:"razorpay"});

@@ -23,7 +23,7 @@ export default async function BookingPage({params,searchParams}:{searchParams:Pr
   if (!me) redirect("/portal/customer");
   const item = await bookingDetail(actor.id,id);
   if (!item) notFound();
-  const {job,events,review,notes} = item;
+  const {job,events,review,notes,payment} = item;
   const recorded = new Map(events.map(e=>[e.action,e.at]));
   recorded.set("REQUESTED",job.created);
   if (job.completed) recorded.set("COMPLETED",job.completed);
@@ -39,6 +39,7 @@ export default async function BookingPage({params,searchParams}:{searchParams:Pr
   return <Shell section="bookings" name={actor.name} area={me.profile.data.location} photo={me.profile.files.photo}>
       {query.saved==="payment"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Mock payment completed successfully.</p>}
       {query.saved==="cash"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Cash payment confirmation saved.</p>}
+      {query.saved==="cash-request"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Cash payment requested. Your mechanic will confirm after receiving it.</p>}
     {(await searchParams).saved==="book" && <p role="status" className="feedback feedback-success">Booking request sent</p>}
     <Link href="/customer/bookings" className="inline-flex items-center gap-2 font-semibold text-brand-700">
       <ArrowLeft size={17}/> My bookings
@@ -80,10 +81,10 @@ export default async function BookingPage({params,searchParams}:{searchParams:Pr
         { ["ACCEPTED","ON_THE_WAY","ARRIVED","ESTIMATE_PENDING","ESTIMATE_APPROVED","SERVICE_IN_PROGRESS"].includes(status) && <Card className="p-5"><LiveTracking bookingId={job.id}/></Card> }
         <Card className="space-y-3 p-5">
           <h2 className="text-lg font-bold">Payment</h2>
-          {paid ? <p>Payment completed</p> : status === "COMPLETED" && validEstimate(job) ? <>
+          {paid ? <div className="space-y-2"><p>Payment completed</p><p className="text-sm text-muted">Invoice {payment?.invoiceNumber || "being generated"} · {payment?.provider === "razorpay" ? "Razorpay" : payment?.provider === "cash" ? "Cash" : "Mock payment"}</p><p className="font-semibold">Amount paid: ₹{payment?.amount ?? job.estimate}</p></div> : status === "COMPLETED" && validEstimate(job) ? <>
             <p className="text-2xl font-bold">₹{job.estimate}</p>
             <p className="text-sm text-muted">Amount from the approved server-side estimate. Development payments use the configured mock provider.</p>
-            <PaymentAction id={job.id} action="pay" amount={job.estimate ?? undefined}/>
+            {payment?.status === "PENDING" ? <p className="rounded-xl bg-amber-50 p-3 text-amber-800">Cash payment pending mechanic confirmation.</p> : <div className="flex flex-wrap gap-3"><PaymentAction id={job.id} action="pay" amount={job.estimate ?? undefined}/><PaymentAction id={job.id} action="cash-request" amount={job.estimate ?? undefined}/></div>}
           </> : <p>{status === "PAYMENT_PENDING" ? "Payment pending" : finished || closed ? "No payment requested here." : "Payment becomes available after service completion."}</p>}
           <h2 className="border-t border-line pt-4 text-lg font-bold">Your review</h2>
           {review ? <div><p>{review.rating}/5 · {review.comment}</p>{review.submitted && <Timestamp at={review.submitted}/>}</div> :

@@ -17,10 +17,18 @@ async function ensurePayment(tx:Tx, bookingId:string, actor:string, cash:boolean
   const [payment] = await tx.insert(payments).values({booking:bookingId,amount:job.estimate,actor,idempotencyKey:`booking:${bookingId}`}).returning();
   return {job,payment};
 }
+export async function requestCashPayment(tx:Tx, bookingId:string, actor:string) {
+  const [job] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).for("update");
+  if (!job || job.status !== "COMPLETED" || job.owner !== actor || !job.estimate || job.estimate < 1) return {error:"Cash payment is unavailable."};
+  const [existing] = await tx.select().from(payments).where(eq(payments.booking, bookingId));
+  if (existing) return existing.status === "PENDING" ? {payment: existing} : {error:"Payment has already been settled."};
+  const [payment] = await tx.insert(payments).values({booking:bookingId, amount:job.estimate, provider:"cash", actor, idempotencyKey:`booking:${bookingId}`}).returning();
+  return {payment};
+}
 export async function completePayment(tx:Tx, bookingId:string, actor:string, status:"SUCCEEDED"|"CASH_CONFIRMED") {
   const found = await ensurePayment(tx,bookingId,actor,status==="CASH_CONFIRMED");
   if (!found) return {error:"Payment is unavailable."};
-  const [payment] = await tx.update(payments).set({status,actor,paidAt:new Date()}).where(and(eq(payments.id,found.payment.id),eq(payments.status,"PENDING"))).returning();
+  const [payment] = await tx.update(payments).set({status,actor,paidAt:new Date(),invoiceNumber:`MN-${new Date().toISOString().slice(0,10).replaceAll("-","")}-${bookingId.slice(0,8).toUpperCase()}`}).where(and(eq(payments.id,found.payment.id),eq(payments.status,"PENDING"))).returning();
   if (!payment) return {error:"Payment changed. Refresh and try again."};
   const figures=calculateEarnings(payment.amount);
   await tx.insert(earnings).values({booking:bookingId,mechanic:found.job.mechanic,...figures});

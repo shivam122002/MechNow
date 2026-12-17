@@ -4,7 +4,7 @@ import { rejectionNotes } from "./booking";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { batches, batchSize, searchFilters } from "./queries";
 import { getDatabase } from "@/db";
-import { profiles, vehicles, bookings, user, reviews, audit } from "@/db/schema";
+import { profiles, vehicles, bookings, user, reviews, audit, payments } from "@/db/schema";
 import { z } from "zod";
 import { current, eligible } from "./profile";
 import { distance, point } from "@/lib/distance";
@@ -21,8 +21,8 @@ export async function bookingDetail(owner: string, id: string) {
   if (!z.uuid().safeParse(id).success) return null;
   const db = getDatabase();
   const owned = and(eq(bookings.id,id),eq(bookings.owner,owner));
-  const [item] = await db.select({job:bookings, review:reviews, notes:rejectionNotes})
-    .from(bookings).leftJoin(reviews,eq(reviews.booking,bookings.id)).where(owned).limit(1);
+  const [item] = await db.select({job:bookings, review:reviews, notes:rejectionNotes, payment:payments})
+    .from(bookings).leftJoin(reviews,eq(reviews.booking,bookings.id)).leftJoin(payments,eq(payments.booking,bookings.id)).where(owned).limit(1);
   if (!item) return null;
   const events = await db.select({
     action:audit.action, at:sql<Date>`max(${audit.created})`.mapWith(audit.created),

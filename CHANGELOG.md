@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-17 - Added invoice-ready payment references and stable invoice numbers through migration 0012.
+
 2026-12-17 - Added opt-in Razorpay Test Mode order creation and server-side checkout signature verification; mock remains the default.
 
 2026-12-17 - Replaced native browser confirmations with the responsive accessible ConfirmDialog across customer, admin, and payment actions. See competition/evidence/testing/2026-12-17-dialogs.md.

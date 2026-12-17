@@ -2,6 +2,8 @@
 
 - [x] Payment mock and cash confirmation in-app return flow. [Evidence](competition/evidence/testing/2026-12-17-payment-mock-ui.md)
 - [x] Add opt-in Razorpay Test Mode order creation and checkout signature verification. [Evidence](competition/evidence/testing/2026-12-17-razorpay-initial.md)
+- [x] Persist verified payment references and invoice numbers for settlement records. [Evidence](competition/evidence/testing/2026-12-17-invoice-payment-records.md)
+- [ ] Add printable/PDF invoice rendering and tax/billing fields after requirements are confirmed.
 - [ ] Add and verify Razorpay raw-body webhook signature handling and durable event deduplication.
 
 - [x] Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
