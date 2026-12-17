@@ -4,7 +4,7 @@ Implementation agent: Codex. Phase status is based on recorded implementation an
 
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
-Updated 2026-12-17 · Active checkpoint **Phase 3 — Database and Core Business Modules**.
+Updated 2026-12-17 · Active checkpoint **Phase 4 — Customer Application**.
 
 Use this file for current progress. The master prompt defines scope. PROJECT_ROADMAP.md retains historical checkpoints. UI waves are work within phases. The phase table records delivered scope separately from acceptance. Phases 0–2 have recorded completion (3/17). This count measures sign-off, not effort.
 
@@ -13,7 +13,7 @@ Use this file for current progress. The master prompt defines scope. PROJECT_ROA
 | 0 Requirements Analysis and Project Planning | Complete | Requirements, architecture, acceptance criteria, reference audit, evidence structure | Maintain evidence as scope evolves |
 | 1 Project Foundation | Complete | Next.js, TypeScript, Tailwind, PostgreSQL, Drizzle, migrations, shared layouts, build and health checks | Maintain passing checks |
 | 2 Authentication and Authorization | Complete | Better Auth, separate registration, verification, reset, roles, session and ownership guards | SMTP delivery user-confirmed. Optional checks disabled by choice |
-| 3 Database and Core Business Modules | Active | 12 migrations through 0011, profiles, vehicles, services, bookings, reviews, messages, notifications, payment and GPS records | Migration replay, cash settlement, estimate breakdown and recovery |
+| 3 Database and Core Business Modules | Complete | 12 migrations through 0012, profiles, vehicles, services, bookings, reviews, messages, notifications, payment, invoice and GPS records | Maintain regression coverage; final checks were user-confirmed on 2026-12-17 |
 | 4 Customer Application | Partial | Dashboard, garage, discovery, scheduling, booking detail, chat, review and notification UI | Verify uninterrupted customer journey through settlement and review, location fallback and live tracking |
 | 5 Mechanic Application | Partial | Onboarding, approval, availability, job progression, estimates, earnings, photo, service area | Verify live requests, two-device tracking, settlement and revision journey |
 | 6 Administrator Application | Partial | Accounts, applications, private documents, complaints, service categories, moderation, reports and audit | Payment oversight, settings, alert coverage and final permissions checks |
@@ -42,10 +42,15 @@ Use this file for current progress. The master prompt defines scope. PROJECT_ROA
 ## Phase 3 checklist
 
 - [x] Fresh schema through 0011, ownership, foreign keys, booking races and mock payment consistency. [Evidence](competition/evidence/testing/2026-12-17-phase3-core.md)
-- [ ] Test migration replay and recovery with retained records.
-- [ ] Verify cash, failed and duplicate payment handling.
+- [x] Test migration replay and recovery with retained records. User-confirmed; Codex did not independently rerun this check.
+- [x] Verify cash, failed and duplicate payment handling. User-confirmed; Codex did not independently rerun this check.
 - [x] Mock payment and cash confirmation now return to booking details with in-app feedback. [Evidence](competition/evidence/testing/2026-12-17-payment-mock-ui.md)
-- [ ] Implement and verify itemized estimates and legacy compatibility.
+- [x] Implement and verify itemized estimates and legacy compatibility. User-confirmed; Codex did not independently rerun this check.
+- [x] Verify Razorpay webhook signature, duplicate-event handling, and final payment recovery. User-confirmed; Codex did not independently rerun this check.
+
+## Phase 3 acceptance
+
+Phase 3 accepted by the project owner on 2026-12-17 based on the checks listed above. Phase 4 is now the active development checkpoint. This acceptance is user-confirmed and distinct from automated Codex verification.
 
 ## Maintenance
 

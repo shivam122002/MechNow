@@ -45,8 +45,8 @@ In progress: 3. Awaiting user review: 0
 Pending: 11
 Blocked: 0  
 Verified phase completion: 17.6%
-Current work — Phase 3 database and core modules
-Next checkpoint — Migration replay and recovery
+Current work — Phase 4 customer application
+Next checkpoint — Customer journey and portal acceptance
 
 Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFIED. A phase counts complete only when its acceptance criteria are implemented and verified. The source prompt defines Phase 0 and Phases 1–16, totaling 17 phases.
 
@@ -55,7 +55,7 @@ Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFI
 | 0 | Requirements Analysis and Project Planning | COMPLETED | Requirements, acceptance criteria and evidence structure documented; initial reference code/design audit recorded. Runtime behavior of reference remains unverified. |
 | 1 | Project Foundation | COMPLETED | Next.js 16 / React 19 / TypeScript / Tailwind scaffold and reference-informed landing/search placeholder implemented; typecheck, lint, production build and HTTP smoke check run. Persistent database and readiness checks passed. |
 | 2 | Authentication and Authorization | COMPLETED | Better Auth, server roles, ownership and protected routes verified. |
-| 3 | Database and Core Business Modules | IN_PROGRESS | All 12 migrations tested on a fresh schema. Mock settlement rollback and concurrency verified. |
+| 3 | Database and Core Business Modules | COMPLETED | Migration 0012, payment/invoice records, core services and user-confirmed recovery, duplicate, webhook and estimate checks recorded. |
 | 4 | Customer Application | IN_PROGRESS | Dashboard, garage, discovery, request details and ownership exercised locally. Direct requests and estimate approval exercised. Paid reviews pending. |
 | 5 | Mechanic Application | IN_PROGRESS | Mechanic workspace and direct job lifecycle exercised locally. Payments, live notifications and map checks remain open. |
 | 6 | Administrator Application | NOT_STARTED | Protected administration and audit logging verified. |

@@ -10,7 +10,8 @@ Implementation agent: Codex. Tasks are updated from actual repository changes an
 
 - [x] Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
-- [ ] Phase 3 · Verify migration replay, recovery, cash settlement and estimate breakdown.
+- [x] Phase 3 accepted by project owner after migration recovery, payment duplicate/failure, webhook, recovery and estimate compatibility checks. Codex did not independently rerun the user-confirmed checks.
+- [ ] Phase 4 · Complete customer journey verification across discovery, booking, estimate, payment and review.
 - [x] Confirm SMTP inbox delivery and user acceptance. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
 
 - [x] Phase 2 · Follow the [acceptance checklist](PHASE_PROGRESS.md) before advancing to Phase 3. [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)

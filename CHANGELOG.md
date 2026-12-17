@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-17 - Phase 3 accepted by the project owner after user-confirmed migration, payment, webhook, recovery, and estimate checks. Phase 4 customer application is now active.
+
 Implementation agent: Codex. Entries record repository changes; verification claims include their actual check status.
 
 2026-12-17 - Added invoice-ready payment references and stable invoice numbers through migration 0012.
