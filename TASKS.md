@@ -1,10 +1,15 @@
 # MECHNOW Tasks
 
+- [x] Payment mock and cash confirmation in-app return flow. [Evidence](competition/evidence/testing/2026-12-17-payment-mock-ui.md)
+- [x] Add opt-in Razorpay Test Mode order creation and checkout signature verification. [Evidence](competition/evidence/testing/2026-12-17-razorpay-initial.md)
+- [ ] Add and verify Razorpay raw-body webhook signature handling and durable event deduplication.
+
 - [x] Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
-- [ ] Confirm SMTP inbox delivery and user acceptance. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
+- [ ] Phase 3 · Verify migration replay, recovery, cash settlement and estimate breakdown.
+- [x] Confirm SMTP inbox delivery and user acceptance. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
 
-- [ ] Phase 2 · Follow the [acceptance checklist](PHASE_PROGRESS.md) before advancing to Phase 3. [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
+- [x] Phase 2 · Follow the [acceptance checklist](PHASE_PROGRESS.md) before advancing to Phase 3. [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
 
 - [x] Verify multi-provider sorting, card-to-map focus, filter reset and account form keyboard controls. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
 
@@ -114,7 +119,7 @@ Unchecked items are not complete. Completion requires implementation and recorde
 - [ ] Add shared portal layouts, error handling and structured environment configuration.
 
 ## MVP workflow
-- [ ] Phase 2: Better Auth email/password, verification/reset configuration, role protection and ownership checks.
+- [x] Phase 2: Better Auth email/password, verification/reset configuration, role protection and ownership checks.
 - [ ] Phase 3: PostgreSQL/Drizzle core schema and migrations.
 - [ ] Phase 4: customer profile, vehicles, service discovery, booking and history.
 - [ ] Phase 5: mechanic onboarding, verification, availability and job lifecycle.

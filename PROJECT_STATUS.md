@@ -2,9 +2,9 @@
 
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
-Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. Inbox delivery remains open. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
+Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. User confirmed inbox delivery. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
 
-Phase 2 local authentication checks passed. Live delivery, bot challenge and user acceptance remain open. See [phase tracker](PHASE_PROGRESS.md). [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
+Phase 2 accepted following user-confirmed SMTP inbox delivery. Phase 3 is active. [Core database checks](competition/evidence/testing/2026-12-17-phase3-core.md) See [phase tracker](PHASE_PROGRESS.md). [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
 
 Follow-up verification passed for account controls, shared admin badges and multi-provider discovery. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
 

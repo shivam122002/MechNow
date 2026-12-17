@@ -4,6 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useReady } from "@/components/useReady";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 export function Form({
   entity,
   active,
@@ -20,12 +21,16 @@ export function Form({
   children?: ReactNode;
 }) {
   const dialog=useRef<HTMLDialogElement>(null);
+  const formRef=useRef<HTMLFormElement>(null);
   const ready = useReady(),
     router = useRouter();
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [confirmOpen, setConfirmOpen] = useState(false),
+    [confirmed, setConfirmed] = useState(false),
+    [operationLabel, setOperationLabel] = useState("");
   return (
-    <form
+    <form ref={formRef}
       method="post"
       className="grid min-w-0 gap-4"
       onSubmit={async (e) => {
@@ -46,7 +51,12 @@ export function Form({
           : decision === "UNDER_REVIEW" ? "Start application review"
           : action === "SUSPEND" ? "Suspend customer and revoke their sessions"
           : label;
-        if (!deactivate && !confirm(operation + "? This will be recorded in the audit log.")) return;
+        if (!deactivate && !confirmed) {
+          setOperationLabel(operation);
+          setConfirmOpen(true);
+          return;
+        }
+        if (confirmed) setConfirmed(false);
         setError("");
         setBusy(true);
         try {
@@ -75,6 +85,7 @@ export function Form({
       }}
     >
       {children}
+      <ConfirmDialog open={confirmOpen} title={`${operationLabel}?`} description="This action will be recorded in the audit log." danger={/reject|suspend|deactivat|delete/i.test(operationLabel)} onCancel={()=>setConfirmOpen(false)} onConfirm={()=>{setConfirmed(true);setConfirmOpen(false);requestAnimationFrame(()=>formRef.current?.requestSubmit())}} />
       {active && <dialog ref={dialog} className="m-auto w-[90vw] max-w-md rounded-2xl p-6 backdrop:bg-slate-950/50" aria-labelledby="deactivate-heading" aria-describedby="deactivate-effect">
         <TriangleAlert className="text-amber-500"/>
         <h2 className="my-3 text-xl font-bold" id="deactivate-heading">Deactivate category?</h2>

@@ -2,9 +2,9 @@
 
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
-Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. Inbox delivery remains open. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
+Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. User confirmed inbox delivery. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
 
-The [phase tracker](PHASE_PROGRESS.md) supersedes historical status counts below. Phase 2 is active. [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
+The [phase tracker](PHASE_PROGRESS.md) supersedes historical status counts below. Phase 2 accepted following user-confirmed SMTP inbox delivery. Phase 3 is active. [Core database checks](competition/evidence/testing/2026-12-17-phase3-core.md) [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
 
 UI blueprint follow-up verified within the existing phases. Live integration checks remain open. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
 
@@ -38,13 +38,13 @@ Phase 8/10 checkpoint · Booking decisions now reuse the transition map and audi
 
 Last updated: 2026-12-16
 Total phases: 17 (Phase 0 through Phase 16)  
-Completed: 2  
-In progress: 3. Awaiting user review: 1
+Completed: 3
+In progress: 3. Awaiting user review: 0
 Pending: 11
 Blocked: 0  
-Verified phase completion: 11.8%  
-Current work: Phases 3–5 — Shared booking data and customer and mechanic portals
-Next checkpoint: mechanic workspace review and booking history
+Verified phase completion: 17.6%
+Current work — Phase 3 database and core modules
+Next checkpoint — Migration replay and recovery
 
 Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFIED. A phase counts complete only when its acceptance criteria are implemented and verified. The source prompt defines Phase 0 and Phases 1–16, totaling 17 phases.
 
@@ -52,8 +52,8 @@ Statuses: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, NEEDS_REVIEW, NOT_VERIFI
 |---:|---|---|---|
 | 0 | Requirements Analysis and Project Planning | COMPLETED | Requirements, acceptance criteria and evidence structure documented; initial reference code/design audit recorded. Runtime behavior of reference remains unverified. |
 | 1 | Project Foundation | COMPLETED | Next.js 16 / React 19 / TypeScript / Tailwind scaffold and reference-informed landing/search placeholder implemented; typecheck, lint, production build and HTTP smoke check run. Persistent database and readiness checks passed. |
-| 2 | Authentication and Authorization | NEEDS_REVIEW | Better Auth, server roles, ownership and protected routes verified. |
-| 3 | Database and Core Business Modules | IN_PROGRESS | Migration 0003 adds vehicle fields, booking requests and reviews. Migration 0004 adds estimate, completion and provider settings. Payments pending. |
+| 2 | Authentication and Authorization | COMPLETED | Better Auth, server roles, ownership and protected routes verified. |
+| 3 | Database and Core Business Modules | IN_PROGRESS | All 12 migrations tested on a fresh schema. Mock settlement rollback and concurrency verified. |
 | 4 | Customer Application | IN_PROGRESS | Dashboard, garage, discovery, request details and ownership exercised locally. Direct requests and estimate approval exercised. Paid reviews pending. |
 | 5 | Mechanic Application | IN_PROGRESS | Mechanic workspace and direct job lifecycle exercised locally. Payments, live notifications and map checks remain open. |
 | 6 | Administrator Application | NOT_STARTED | Protected administration and audit logging verified. |

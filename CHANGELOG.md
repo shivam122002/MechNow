@@ -1,5 +1,13 @@
 # Changelog
 
+2026-12-17 - Added opt-in Razorpay Test Mode order creation and server-side checkout signature verification; mock remains the default.
+
+2026-12-17 - Replaced native browser confirmations with the responsive accessible ConfirmDialog across customer, admin, and payment actions. See competition/evidence/testing/2026-12-17-dialogs.md.
+
+2026-12-17 · Mock payment and cash confirmation now use in-app actions with booking success feedback.
+
+Phase 2 accepted following user-confirmed SMTP inbox delivery. Phase 3 is active. [Core database checks](competition/evidence/testing/2026-12-17-phase3-core.md) Settlement now rejects inconsistent records and rolls back ledger conflicts.
+
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
 Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. Inbox delivery remains open. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)

@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { useReady } from "../useReady";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 export function Action({
   action,
   vehicle,
@@ -22,32 +23,18 @@ export function Action({
   children?: ReactNode;
   to: string;
 }) {
-  const dialog=useRef<HTMLDialogElement>(null);
+  const formRef=useRef<HTMLFormElement>(null);
   const ready = useReady();
   const router = useRouter();
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [confirmOpen,setConfirmOpen]=useState(false), [confirmed,setConfirmed]=useState(false);
   return (
-    <form
+    <form ref={formRef}
       method="post"
       className="grid gap-4"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (action === "cancel" && !confirm("Cancel this service request?"))
-          return;
-        if(action==="remove"){
-          if(!dialog.current?.open){dialog.current?.showModal();return;}
-          dialog.current.close();
-        }
-        if (
-          ["reject", "delete"].includes(action) &&
-          !confirm(
-            action === "reject"
-              ? "Reject this request?"
-              : "Remove this service?",
-          )
-        )
-          return;
+        if (["cancel","remove","reject","delete"].includes(action) && !confirmed) { setConfirmOpen(true); return; }
+        if(confirmed)setConfirmed(false);
         const body = new FormData(e.currentTarget);
         body.set("action", action);
         if (id) body.set("id", id);
@@ -78,14 +65,7 @@ export function Action({
       }}
     >
       {children}
-      {action==="remove" && <dialog ref={dialog} aria-label="Remove vehicle" className="m-auto w-[90vw] max-w-sm rounded-2xl bg-white p-6 shadow-pop backdrop:bg-slate-950/50">
-        <h2 className="text-xl font-bold">Remove vehicle?</h2>
-        <p className="my-4">Remove {vehicle} from your garage? This cannot be undone.</p>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" onClick={()=>dialog.current?.close()}>Cancel</Button>
-          <Button type="submit" variant="danger">Remove vehicle</Button>
-        </div>
-      </dialog>}
+      <ConfirmDialog open={confirmOpen} title={action==="cancel"?"Cancel service request":action==="remove"?"Remove vehicle":action==="reject"?"Reject request":"Delete record"} description={action==="remove"?`Remove ${vehicle||"this vehicle"} from your garage? This cannot be undone.`:`${action==="cancel"?"Cancel this service request?":"Confirm this action?"} This decision will be recorded.`} danger onCancel={()=>setConfirmOpen(false)} onConfirm={()=>{setConfirmed(true);setConfirmOpen(false);requestAnimationFrame(()=>formRef.current?.requestSubmit())}}/>
       {error && <p role="alert" aria-live="assertive">{error}</p>}
       <Button
         type="submit"

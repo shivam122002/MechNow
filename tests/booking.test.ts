@@ -40,6 +40,7 @@ it.runIf(process.env.MECHNOW_BOOKING_TEST === "1")("persists decisions on isolat
   await client.connect();
   try {
     await client.query("create temp table bookings (like public.bookings including defaults)");
+    await client.query("create temp table notifications (like public.notifications including defaults including indexes)");
     await client.query("create temp table admin_audit (like public.admin_audit including defaults)");
     await client.query("set search_path to pg_temp");
     const db = drizzle(client,{schema});

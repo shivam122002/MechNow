@@ -2,16 +2,16 @@
 
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
-Updated 2026-12-17 · Active checkpoint **Phase 2 — Authentication and Authorization**.
+Updated 2026-12-17 · Active checkpoint **Phase 3 — Database and Core Business Modules**.
 
-Use this file for current progress. The master prompt defines scope. PROJECT_ROADMAP.md retains historical checkpoints. UI waves are work within phases. The phase table records delivered scope separately from acceptance. Only Phases 0 and 1 have recorded completion (2/17). This count measures sign-off, not effort.
+Use this file for current progress. The master prompt defines scope. PROJECT_ROADMAP.md retains historical checkpoints. UI waves are work within phases. The phase table records delivered scope separately from acceptance. Phases 0–2 have recorded completion (3/17). This count measures sign-off, not effort.
 
 | Phase | Status | Delivered or evidenced | Remaining before sign-off |
 |---|---|---|---|
 | 0 Requirements Analysis and Project Planning | Complete | Requirements, architecture, acceptance criteria, reference audit, evidence structure | Maintain evidence as scope evolves |
 | 1 Project Foundation | Complete | Next.js, TypeScript, Tailwind, PostgreSQL, Drizzle, migrations, shared layouts, build and health checks | Maintain passing checks |
-| 2 Authentication and Authorization | Active | Better Auth, separate registration, verification, reset, roles, session and ownership guards | Local checks passed. Live checks and user acceptance pending |
-| 3 Database and Core Business Modules | Partial | 12 migrations through 0011, profiles, vehicles, services, bookings, reviews, messages, notifications, payment and GPS records | Verify fresh install, constraints, financial consistency, estimate breakdown and recovery |
+| 2 Authentication and Authorization | Complete | Better Auth, separate registration, verification, reset, roles, session and ownership guards | SMTP delivery user-confirmed. Optional checks disabled by choice |
+| 3 Database and Core Business Modules | Active | 12 migrations through 0011, profiles, vehicles, services, bookings, reviews, messages, notifications, payment and GPS records | Migration replay, cash settlement, estimate breakdown and recovery |
 | 4 Customer Application | Partial | Dashboard, garage, discovery, scheduling, booking detail, chat, review and notification UI | Verify uninterrupted customer journey through settlement and review, location fallback and live tracking |
 | 5 Mechanic Application | Partial | Onboarding, approval, availability, job progression, estimates, earnings, photo, service area | Verify live requests, two-device tracking, settlement and revision journey |
 | 6 Administrator Application | Partial | Accounts, applications, private documents, complaints, service categories, moderation, reports and audit | Payment oversight, settings, alert coverage and final permissions checks |
@@ -35,10 +35,23 @@ Use this file for current progress. The master prompt defines scope. PROJECT_ROA
 - [x] Local mail capture and simulated OTP success, rejection and outage tests passed. Login screens and three portal logins passed.
 - [x] SMTP selected and authenticated over STARTTLS. [Verification record](competition/evidence/testing/2026-12-17-phase2-smtp.md)
 - [x] CAPTCHA and customer OTP are independently configurable and currently disabled. Live challenge checks deferred until enabled.
-- [ ] Confirm verification and reset email arrival in an authorized inbox. Review production proxy and shared throttling during deployment.
-- [ ] Record final test evidence and user acceptance before Phase 3.
+- [x] User confirmed SMTP delivery and authorized Phase 3. Proxy and distributed throttling remain deployment checks.
+
+## Phase 3 checklist
+
+- [x] Fresh schema through 0011, ownership, foreign keys, booking races and mock payment consistency. [Evidence](competition/evidence/testing/2026-12-17-phase3-core.md)
+- [ ] Test migration replay and recovery with retained records.
+- [ ] Verify cash, failed and duplicate payment handling.
+- [x] Mock payment and cash confirmation now return to booking details with in-app feedback. [Evidence](competition/evidence/testing/2026-12-17-payment-mock-ui.md)
+- [ ] Implement and verify itemized estimates and legacy compatibility.
 
 ## Maintenance
+
+### 2026-12-17 confirmation dialog polish
+
+- [x] Audited application source for native alert/confirm/prompt usage.
+- [x] Replaced customer, admin, and payment confirmations with the shared responsive `ConfirmDialog`.
+- [x] Typecheck, lint, and full Vitest suite passed. Manual multi-device visual verification remains for the user.
 
 For every meaningful task update its row, checklist and dated evidence alongside PROJECT_STATUS.md, TASKS.md and CHANGELOG.md. Record blockers, skipped checks and dependencies. At each phase boundary stop for user testing. Advance only after acceptance. Never infer completion from a route, enum or migration alone.
 
