@@ -1,5 +1,7 @@
 # MECHNOW
 
+Implementation agent: Codex. Development records and verification evidence are maintained by Codex and reviewed by the project owner.
+
 On-demand mechanic booking and roadside assistance marketplace. This is a new project; the application is at the beginning of Phase 1 and its current public landing page is an initial implementation, not a completed MVP.
 
 ## Current status

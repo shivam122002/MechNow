@@ -1,5 +1,7 @@
 # MECHNOW phase progress
 
+Implementation agent: Codex. Phase status is based on recorded implementation and verification evidence; it is not a substitute for owner acceptance.
+
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
 Updated 2026-12-17 · Active checkpoint **Phase 3 — Database and Core Business Modules**.

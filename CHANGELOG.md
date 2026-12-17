@@ -1,5 +1,7 @@
 # Changelog
 
+Implementation agent: Codex. Entries record repository changes; verification claims include their actual check status.
+
 2026-12-17 - Added invoice-ready payment references and stable invoice numbers through migration 0012.
 
 2026-12-17 - Added opt-in Razorpay Test Mode order creation and server-side checkout signature verification; mock remains the default.

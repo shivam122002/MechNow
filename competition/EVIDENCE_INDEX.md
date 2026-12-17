@@ -46,3 +46,5 @@ Add dated artifacts only when actually produced and verified.
 - Phase 2 ready for user review. Authentication migration 0001 applied. Local console-email API journey passed, including unverified login rejection, verified mechanic login, admin portal denial, logout session invalidation and password reset. Browser mechanic registration passed. Production build and TypeScript passed. Lint reported two navigation warnings. Live Resend delivery failed and remains unverified.
 - Phase 2 UI review: aligned the account form shell with the local reference. TypeScript passed. All four account forms rendered in Edge at 360 and 1440 pixels without horizontal overflow.
 - [Responsive and error-page polish](evidence/testing/2026-12-16-responsive-error-polish.md) · safe-area spacing, tablet layouts, route status behavior and production checks.
+Implementation agent: Codex. Evidence entries are maintained by Codex from observed repository changes and verification results.
+

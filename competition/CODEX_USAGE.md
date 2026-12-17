@@ -1,5 +1,7 @@
 # Codex Usage Evidence
 
+Implementation agent: Codex. This document records Codex-assisted implementation, verification, and documented limitations.
+
 December 16 · Reviewed the local mechanic portal reference, reused shared navigation and forms, applied migration 0004 and exercised the booking lifecycle with synthetic accounts. See the mechanic testing record.
 
 December 16 · Customer portal. Inspected local dashboard, shell, discovery and garage patterns. Applied migration 0003, built protected customer routes and extended scripts/check-onboarding.mjs. Browser checks passed across two customer identities including cancellation and isolation. TypeScript, lint, authentication and distance checks passed. Live dispatch remains pending.

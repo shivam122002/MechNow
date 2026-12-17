@@ -1,5 +1,7 @@
 # MECHNOW Project Roadmap
 
+Implementation agent: Codex. Historical and current roadmap entries are maintained from verified repository work.
+
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
 Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. User confirmed inbox delivery. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)

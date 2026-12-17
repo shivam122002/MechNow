@@ -1,5 +1,7 @@
 # MECHNOW Tasks
 
+Implementation agent: Codex. Tasks are updated from actual repository changes and executed checks.
+
 - [x] Payment mock and cash confirmation in-app return flow. [Evidence](competition/evidence/testing/2026-12-17-payment-mock-ui.md)
 - [x] Add opt-in Razorpay Test Mode order creation and checkout signature verification. [Evidence](competition/evidence/testing/2026-12-17-razorpay-initial.md)
 - [x] Persist verified payment references and invoice numbers for settlement records. [Evidence](competition/evidence/testing/2026-12-17-invoice-payment-records.md)

@@ -1,5 +1,7 @@
 # MECHNOW · December 16, 2026
 
+Implementation agent: Codex. Status entries describe observed implementation and verification work; user acceptance remains separate.
+
 Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
 
 Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. User confirmed inbox delivery. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
