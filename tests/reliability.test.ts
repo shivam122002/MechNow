@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readMigrationFiles } from "drizzle-orm/migrator";
+import { POST as settle } from "@/app/api/payment/route";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { expect, it, vi } from "vitest";
@@ -46,10 +47,14 @@ it.runIf(process.env.MECHNOW_RACE_TEST==="1")("serializes duplicate requests and
   try {
     await pool.query("create schema "+name);
     created = true;
-    for(const file of ["0000_long_whirlwind","0001_sweet_blizzard","0002_goofy_white_queen","0003_strange_killraven","0004_noisy_korath","0005_mushy_lady_bullseye","0006_booking_messages","0007_booking_location_schedule"]) {
-      const script = await readFile("drizzle/migrations/"+file+".sql","utf8");
-      await pool.query(script.replaceAll('"public".',name+"."));
+    expect((await pool.query("select current_schema() as active")).rows[0].active).toBe(name);
+    const migrations=readMigrationFiles({migrationsFolder:"drizzle/migrations"});
+    for(const migration of migrations){
+      for(const statement of migration.sql){
+        await pool.query(statement.replaceAll('"public".',name+"."));
+      }
     }
+    expect(migrations.length).toBeGreaterThanOrEqual(12);
     const db = drizzle(pool,{schema});
     database.mockReturnValue(db);
     for(const id of ["owner","other","assigned","rival"]) {
@@ -91,7 +96,24 @@ it.runIf(process.env.MECHNOW_RACE_TEST==="1")("serializes duplicate requests and
     expect(await db.select().from(schema.bookings)).toMatchObject([{status:"ACCEPTED"}]);
     rival.set("status","PAYMENT_COMPLETED");
     expect((await updateWork("assigned",rival)).status).toBe(409);
-    await pool.query("update bookings set status='PAYMENT_COMPLETED',estimate=500,completed=now()");
+    const pay=()=>settle(request({id,action:"pay",amount:"1"}));
+    await pool.query("update bookings set status='COMPLETED',estimate=500,completed=now()");
+    actor.mockResolvedValue({id:"other",role:"CUSTOMER"});
+    expect((await pay()).status).toBe(403);
+    actor.mockResolvedValue({id:"owner",role:"CUSTOMER"});
+    await pool.query("insert into mechanic_earnings(booking,mechanic,gross,platform_fee,net) values ($1,'assigned',1,0,1)",[id]);
+    expect((await pay()).status).toBe(409);
+    expect(await db.select().from(schema.payments)).toHaveLength(0);
+    expect(await db.select().from(schema.bookings)).toMatchObject([{status:"COMPLETED"}]);
+    await pool.query("delete from mechanic_earnings where booking=$1",[id]);
+    await pool.query("insert into payments(booking,amount,idempotency_key) values ($1,1,'fixture')",[id]);
+    expect((await pay()).status).toBe(409);
+    expect(await db.select().from(schema.earnings)).toHaveLength(0);
+    await pool.query("update payments set amount=500 where booking=$1",[id]);
+    expect((await Promise.all([pay(),pay()])).map(r=>r.status).sort()).toEqual([200,409]);
+    expect(await db.select().from(schema.payments)).toMatchObject([{amount:500,status:"SUCCEEDED",actor:"owner"}]);
+    expect(await db.select().from(schema.earnings)).toMatchObject([{gross:500,platformFee:50,net:450,mechanic:"assigned"}]);
+    expect(await db.select().from(schema.bookings)).toMatchObject([{status:"PAYMENT_COMPLETED"}]);
     await db.insert(schema.reviews).values({booking:id,rating:4,comment:"Clear explanation"});
     expect((await workload("assigned")).completed[0].job).toMatchObject({address:null,servicePoint:null});
     const resultsPage = await discover({location:"Pune"});

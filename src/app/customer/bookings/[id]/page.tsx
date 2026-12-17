@@ -13,6 +13,7 @@ import { bookingDetail, customer } from "@/server/customer";
 import { validEstimate } from "@/server/booking";
 import { LiveTracking } from "@/components/LiveTracking";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { PaymentAction } from "@/components/PaymentAction";
 
 export default async function BookingPage({params,searchParams}:{searchParams:Promise<{saved?:string}>;params:Promise<{id:string}>}) {
   const {id} = await params;
@@ -34,7 +35,10 @@ export default async function BookingPage({params,searchParams}:{searchParams:Pr
   const currentTime = recorded.get(status);
   const rejectedAt = recorded.get("ESTIMATE_REJECTED");
 
+  const query=await searchParams;
   return <Shell section="bookings" name={actor.name} area={me.profile.data.location} photo={me.profile.files.photo}>
+      {query.saved==="payment"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Mock payment completed successfully.</p>}
+      {query.saved==="cash"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Cash payment confirmation saved.</p>}
     {(await searchParams).saved==="book" && <p role="status" className="feedback feedback-success">Booking request sent</p>}
     <Link href="/customer/bookings" className="inline-flex items-center gap-2 font-semibold text-brand-700">
       <ArrowLeft size={17}/> My bookings
@@ -79,7 +83,7 @@ export default async function BookingPage({params,searchParams}:{searchParams:Pr
           {paid ? <p>Payment completed</p> : status === "COMPLETED" && validEstimate(job) ? <>
             <p className="text-2xl font-bold">₹{job.estimate}</p>
             <p className="text-sm text-muted">Amount from the approved server-side estimate. Development payments use the configured mock provider.</p>
-            <form action="/api/payment" method="post"><input type="hidden" name="id" value={job.id}/><input type="hidden" name="action" value="pay"/><button className="button" type="submit">Pay securely</button></form>
+            <PaymentAction id={job.id} action="pay" amount={job.estimate ?? undefined}/>
           </> : <p>{status === "PAYMENT_PENDING" ? "Payment pending" : finished || closed ? "No payment requested here." : "Payment becomes available after service completion."}</p>}
           <h2 className="border-t border-line pt-4 text-lg font-bold">Your review</h2>
           {review ? <div><p>{review.rating}/5 · {review.comment}</p>{review.submitted && <Timestamp at={review.submitted}/>}</div> :

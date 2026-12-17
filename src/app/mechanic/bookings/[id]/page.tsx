@@ -8,8 +8,8 @@ import { mechanicBooking } from "@/server/work";
 import { Shell } from "@/components/customer/Shell";
 import { Card } from "@/components/ui/card";
 import { LiveTracking } from "@/components/LiveTracking";
-export default async function MechanicBooking({params}:{params:Promise<{id:string}>}) {
-  const {id}=await params; const actor=await requirePage(`/mechanic/bookings/${id}`,{},"MECHANIC"); const item=await mechanicBooking(id,actor.id); if(!item) notFound(); const {job,online}=item;
+export default async function MechanicBooking({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{saved?:string}>}) {
+  const {id}=await params; const query=await searchParams; const actor=await requirePage(`/mechanic/bookings/${id}`,{},"MECHANIC"); const item=await mechanicBooking(id,actor.id); if(!item) notFound(); const {job,online}=item;
   const recorded=new Map(item.events.map(e=>[e.action,e.at]));
   recorded.set("REQUESTED",job.created);
   if(job.completed) recorded.set("COMPLETED",job.completed);
@@ -17,6 +17,7 @@ export default async function MechanicBooking({params}:{params:Promise<{id:strin
   const section=job.status==="REQUESTED"?"requests":active?"active":"completed";
   const pin=active && point(job.servicePoint || "");
   return <Shell section={section} mechanic={{count:0,revisions:0}} name={actor.name} area="Mechanic workspace">
+    {query.saved==="cash"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Cash payment confirmation saved.</p>}
     <Link href={"/mechanic/"+section} className="font-semibold text-brand-700">← Back to jobs</Link>
     <h1 className="text-2xl font-bold">Booking details</h1>
     <div className="grid gap-5 lg:grid-cols-3">
