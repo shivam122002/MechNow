@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
-declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => { open: () => void }; } }
+declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => { open: () => void; on: (event: string, handler: (response: {error?: {description?: string}}) => void) => void }; } }
 
 export function PaymentAction({id,action,amount,name,redirectTo}:{id:string;action:"pay"|"cash";amount?:number;name?:string;redirectTo?:string}) {
   const router=useRouter();
@@ -26,7 +26,7 @@ export function PaymentAction({id,action,amount,name,redirectTo}:{id:string;acti
       if (data.provider === "razorpay") {
         const loaded = await new Promise<boolean>(resolve => { const existing=document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]'); if(existing)return resolve(true); const script=document.createElement("script"); script.src="https://checkout.razorpay.com/v1/checkout.js"; script.onload=()=>resolve(true); script.onerror=()=>resolve(false); document.body.appendChild(script); });
         if (!loaded || !window.Razorpay) { setError("Razorpay checkout could not be loaded."); return; }
-        await new Promise<void>(resolve => { const Razorpay=window.Razorpay; if(!Razorpay)return resolve(); const checkout=new Razorpay({key:data.keyId,amount:data.amount,currency:data.currency,name:"MECHNOW",description:"Roadside assistance service",order_id:data.orderId,handler:async (result:{razorpay_payment_id:string;razorpay_order_id:string;razorpay_signature:string})=>{ const verified=await fetch("/api/payment",{method:"PUT",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id,orderId:result.razorpay_order_id,paymentId:result.razorpay_payment_id,signature:result.razorpay_signature})}); if(!verified.ok){const body=await verified.json().catch(()=>({}));setError(body.error||"Payment verification failed.");}else{router.replace(`${redirectTo??`/customer/bookings/${encodeURIComponent(id)}`}?saved=payment`);router.refresh();} resolve(); },modal:{ondismiss:()=>resolve()}}); checkout.open(); });
+        await new Promise<void>(resolve => { const Razorpay=window.Razorpay; if(!Razorpay)return resolve(); const checkout=new Razorpay({key:data.keyId,amount:data.amount,currency:data.currency,name:"MECHNOW",description:"Roadside assistance service",order_id:data.orderId,handler:async (result:{razorpay_payment_id:string;razorpay_order_id:string;razorpay_signature:string})=>{ const verified=await fetch("/api/payment",{method:"PUT",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id,orderId:result.razorpay_order_id,paymentId:result.razorpay_payment_id,signature:result.razorpay_signature})}); if(!verified.ok){const body=await verified.json().catch(()=>({}));setError(body.error||"Payment verification failed.");}else{router.replace(`${redirectTo??`/customer/bookings/${encodeURIComponent(id)}`}?saved=payment`);router.refresh();} resolve(); },modal:{ondismiss:()=>{setError("Payment was cancelled.");resolve();}}}); checkout.on("payment.failed", failure => { setError(failure.error?.description || "Razorpay payment failed."); resolve(); }); checkout.open(); });
         return;
       }
       router.replace(`${redirectTo??`/customer/bookings/${encodeURIComponent(id)}`}?saved=${cash?"cash":"payment"}`);

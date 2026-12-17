@@ -28,6 +28,7 @@ async function submit(request:Request){
     if (job.status!=="COMPLETED") return fail("Payment is available after service completion.",409);
     if (data.data.action === "pay" && serverEnv.PAYMENT_PROVIDER === "razorpay") {
       if (!serverEnv.RAZORPAY_KEY_ID || !serverEnv.RAZORPAY_KEY_SECRET) return fail("Razorpay is not configured.",503);
+      if (!job.estimate || job.estimate * 100 < 100) return fail("Payment amount must be at least ₹1.",400);
       const response = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
         headers: { Authorization: `Basic ${Buffer.from(`${serverEnv.RAZORPAY_KEY_ID}:${serverEnv.RAZORPAY_KEY_SECRET}`).toString("base64")}`, "content-type": "application/json" },
