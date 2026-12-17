@@ -14,9 +14,10 @@ const schema = "mechnow_public_" + randomUUID().replaceAll("-","");
 url.searchParams.set("options","-c search_path="+schema);
 const client = new pg.Client({connectionString:url.href});
 const password = randomUUID();
-const port=process.argv.includes("--wave3")?"3000":"3197";
+const phase2=process.argv.includes("--phase2");
+const port=phase2?"3199":process.argv.includes("--wave3")?"3000":"3197";
 const origin = "http://localhost:"+port;
-let created = false, server, browser;
+let created = false, server, browser, mail;
 await client.connect();
 try {
   await client.query("create schema "+schema);
@@ -39,17 +40,22 @@ try {
       JSON.stringify([{name:"Oil Change",types:["Car"],price:"450",description:""}]),
     ]);
   await client.query("insert into vehicles(owner,registration,type,model) values ('driver','TEST001','Car','Test')");
+  if(phase2)mail=await (await import("./phase2-mail.mjs")).captureMail();
   server = spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","localhost","-p",port],{
     windowsHide:true,stdio:["ignore","pipe","inherit"],
-    env:{...process.env,DATABASE_URL:url.href,BETTER_AUTH_URL:origin,BETTER_AUTH_SECRET:randomUUID()+randomUUID()},
+    env:{...process.env,...mail?.env,DATABASE_URL:url.href,BETTER_AUTH_URL:origin,BETTER_AUTH_SECRET:randomUUID()+randomUUID()},
   });
   await new Promise((resolve,reject)=>{
     const timer = setTimeout(()=>reject(new Error("Server timeout")),15000);
     server.stdout.on("data",chunk=>{if(String(chunk).includes("Ready")){clearTimeout(timer);resolve();}});
     server.once("exit",()=>{clearTimeout(timer);reject(new Error("Server exited"));});
   });
+  if(mail){await mail.verify(origin)}else{
   browser = await chromium.launch({channel:"msedge"});
-  if(process.argv.includes("--wave3")){
+  if(process.argv.includes("--setup")){
+    const {checkSetup}=await import("./check-setup.mjs");
+    await checkSetup({browser,client,origin,password});
+  } else if(process.argv.includes("--wave3")){
     const {checkPortals}=await import("./check-portals.mjs");
     await checkPortals({browser,client,origin,password});
   } else {
@@ -329,7 +335,9 @@ try {
   assert.equal((await tech.request.post(endpoint,{headers:{Origin:origin},data:payload})).status(),404);
   console.log("Booking chat passed: delivery in both directions, reload, access revocation, validation, retry, rate limit and closed booking");
   }
+  }
 } finally {
+  mail?.close();
   await browser?.close();
   if (server?.pid && server.exitCode===null) {
     const exit = once(server,"exit");

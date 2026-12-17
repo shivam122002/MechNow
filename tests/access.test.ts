@@ -51,3 +51,7 @@ it.each(["cancel","approve","review"])("conceals another customer's booking on %
   expect(tx.update).not.toHaveBeenCalled();
   expect(tx.insert).not.toHaveBeenCalled();
 });
+it("retains an assigned mechanic job destination for the server guard",()=>{
+  const target="/mechanic/bookings/11111111-2222-4333-8444-555555555555";
+  expect(safeNext(target)).toBe(target);
+});

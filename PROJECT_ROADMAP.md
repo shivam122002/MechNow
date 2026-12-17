@@ -1,5 +1,11 @@
 # MECHNOW Project Roadmap
 
+Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
+
+Phase 2 · SMTP authentication passed. Optional CAPTCHA and OTP checks are off. Inbox delivery remains open. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
+
+The [phase tracker](PHASE_PROGRESS.md) supersedes historical status counts below. Phase 2 is active. [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
+
 UI blueprint follow-up verified within the existing phases. Live integration checks remain open. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
 
 Wave 3 portal experience checkpoint reached. The 17 development phases remain unchanged. [Wave 3 evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave3.md)

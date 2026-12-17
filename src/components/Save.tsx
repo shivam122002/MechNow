@@ -37,12 +37,14 @@ export function Save({
     <form method="post" className="grid gap-4" onSubmit={submit}>
       {children}
       {message && <p role="alert" aria-live="assertive">{message}</p>}
-      <Button type="submit" disabled={!ready} loading={busy}>
+      <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row-reverse">
+      <Button className="sm:flex-1" type="submit" disabled={!ready} loading={busy}>
         {label}
       </Button>
       {back && (
         <Button
           type="submit"
+          className="sm:min-w-28"
           name="back"
           value="1"
           formNoValidate
@@ -52,6 +54,7 @@ export function Save({
           Back
         </Button>
       )}
+      </div>
     </form>
   );
 }

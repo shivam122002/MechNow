@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { BotCheck, botCheckEnabled } from "./BotCheck";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Wrench } from "lucide-react";
@@ -39,6 +40,8 @@ export function AuthForm({
   token?: string;
 }) {
   const router = useRouter();
+  const [challenge,setChallenge]=useState("");
+  const [attempt,setAttempt]=useState(0);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [success,setSuccess]=useState(false);
@@ -68,9 +71,14 @@ export function AuthForm({
         setMessage("Passwords must match.");
         return;
       }
+      if(botCheckEnabled&&!challenge){
+        setMessage("Complete the security check before continuing.");
+        return;
+      }
+      const headers:Record<string,string>=challenge?{"x-captcha-response":challenge}:{};
       const result =
         mode === "login"
-          ? await client.signIn.email({ email, password })
+          ? await client.signIn.email({ email, password, fetchOptions:{headers} })
           : mode === "register"
             ? await client.signUp.email({
                 email,
@@ -78,6 +86,7 @@ export function AuthForm({
                 name: String(data.get("name")),
                 callbackURL: "/dashboard",
                 fetchOptions: {
+                  headers,
                   body: {
                     phone: data.get("phone"),
                     accountType: mechanic ? "mechanic" : "customer",
@@ -88,9 +97,11 @@ export function AuthForm({
               ? await client.requestPasswordReset({
                   email,
                   redirectTo: "/reset-password",
+                  fetchOptions:{headers},
                 })
               : await client.resetPassword({
                   newPassword: password,
+                  fetchOptions:{headers},
                   token: token ?? "",
                 });
       if (result.error) {
@@ -113,6 +124,7 @@ export function AuthForm({
       setRedirecting(false);
       setMessage("Unable to reach the account service. Please try again.");
     } finally {
+      if(challenge){setChallenge("");setAttempt(n=>n+1)}
       setBusy(false);
     }
   }
@@ -189,6 +201,7 @@ export function AuthForm({
               )}
               {mode !== "forgot-password" && <PasswordField login={mode==="login"}/>}
               {mode === "register" && <PasswordField confirm invalid={mismatch}/>}
+              {botCheckEnabled && !redirecting && <BotCheck key={attempt} onToken={setChallenge}/>}
               <button
                 disabled={busy||redirecting}
                 className="rounded-xl bg-brand-600 p-3 text-white"

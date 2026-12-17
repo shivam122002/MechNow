@@ -1,5 +1,11 @@
 # MECHNOW Tasks
 
+- [x] Phase 2 · Customer and mechanic setup layout improved and checked at four widths. [Evidence](competition/evidence/testing/2026-12-17-onboarding-layout.md)
+
+- [ ] Confirm SMTP inbox delivery and user acceptance. [Evidence](competition/evidence/testing/2026-12-17-phase2-smtp.md)
+
+- [ ] Phase 2 · Follow the [acceptance checklist](PHASE_PROGRESS.md) before advancing to Phase 3. [Evidence](competition/evidence/testing/2026-12-17-phase2-auth.md)
+
 - [x] Verify multi-provider sorting, card-to-map focus, filter reset and account form keyboard controls. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
 
 - [ ] Review Wave 3 in all three portals, including live provider behavior, keyboard focus, contrast, clipboard and PDF rendering. [Wave 3 evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave3.md)

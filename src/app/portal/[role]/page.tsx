@@ -1,3 +1,5 @@
+import { BadgeCheck, CloudCheck, Wrench } from "lucide-react";
+import { SetupUpload } from "@/components/SetupUpload";
 import { Coordinates } from "@/components/Coordinates";
 import { otpEnabled } from "@/server/otp";
 import { redirect, notFound } from "next/navigation";
@@ -13,10 +15,25 @@ import { categories, stages } from "@/lib/catalog";
 import Link from "next/link";
 import { baseAddress } from "@/lib/service-area";
 
+function Progress({step,total}:{step:number;total:number}){
+  return <div className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+      {total===3?<span className="inline-flex items-center gap-1.5 text-brand-700"><BadgeCheck size={18}/> Email verified</span>:<span className="text-brand-700">Mechanic application</span>}
+      <span className="text-muted">Step {step} of {total}</span>
+    </div>
+    <div role="progressbar" aria-label="Setup progress" aria-valuenow={step} aria-valuemin={0} aria-valuemax={total} className="flex gap-1.5">
+      {Array.from({length:total},(_,i)=><span key={i} className={"h-1.5 flex-1 rounded-full "+(i<step?"bg-brand-600":"bg-slate-200")}/>)}
+    </div>
+  </div>;
+}
+
+const layout="mx-auto my-4 w-[calc(100%-1.5rem)] max-w-2xl space-y-6 rounded-2xl border border-line bg-white p-5 shadow-card [overflow-wrap:anywhere] sm:my-10 sm:p-8";
+const heading="text-2xl font-bold tracking-tight text-ink";
+
 function summary(data: Record<string, string>) {
   return (
     <dl>
-      {Object.entries(data).map(([k, v]) => (
+      {Object.entries(data).filter(([key])=>key!=="point").map(([k, v]) => (
         <div className="border-b border-line py-2" key={k}>
           <dt className="capitalize text-muted">{k}</dt>
           <dd>{v}</dd>
@@ -36,9 +53,11 @@ export default async function Portal({
   const db = getDatabase(),
     id = actor.id;
   const header = (
-    <header className="flex justify-between">
-      <Link href="/">MechNow</Link>
-      <Logout />
+    <header className="flex items-center justify-between gap-3 border-b border-line pb-4">
+      <Link href="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-xl font-extrabold text-ink">
+        <Wrench size={34} className="rounded-xl bg-brand-600 p-2 text-white"/>MechNow
+      </Link>
+      <div className="shrink-0 whitespace-nowrap text-sm font-semibold text-muted hover:text-brand-700 [&_button]:min-h-11"><Logout /></div>
     </header>
   );
   if (actor.role === "ADMIN") redirect("/admin/dashboard");
@@ -60,37 +79,23 @@ export default async function Portal({
         type={type}
         min={min}
         max={max}
+        placeholder={name==="address"?"House number, street or landmark":name==="location"?"Enter your area or city":name==="specialization"?"e.g. Bike repairs":undefined}
         maxLength={180}
         defaultValue={name === "address" && actor.role === "MECHANIC" ? baseAddress(data) : data[name] ?? ""}
         required
       />
     </label>
   );
-  const upload = (key: string, label: string) => (
-    <label>
-      {label}
-      <input
-        className="field"
-        type="file"
-        accept={
-          key === "photo"
-            ? "image/jpeg,image/png"
-            : "image/jpeg,image/png,application/pdf"
-        }
-        name={key}
-        required={key !== "photo" && !profile?.files[key]}
-      />
-    </label>
-  );
+  const upload = (key:string,label:string) => <SetupUpload name={key} label={label} saved={Boolean(profile?.files[key])}/>;
   if (actor.role === "CUSTOMER") {
     if (profile?.state === "COMPLETE") {
       redirect("/customer/dashboard");
     }
     if (otpEnabled() && !data.mobileVerified)
       return (
-        <main className="panel space-y-4">
+        <main className={layout}>
           {header}
-          <h1>Step 2 · Verify mobile</h1>
+          <Progress step={2} total={3}/><h1 className={heading}>Verify mobile</h1>
           <p>
             Email verified. Request a code for your registered mobile number.
           </p>
@@ -107,13 +112,15 @@ export default async function Portal({
         </main>
       );
     return (
-      <main className="panel space-y-4">
+      <main className={layout}>
         {header}
-        <p>Step 3 of 3 · Email verified</p>
-        <h1>Set up your profile</h1>
+        <Progress step={3} total={3}/>
+        <div><h1 className={heading}>Set up your profile</h1>
+          <p className="mt-1 text-sm text-muted">We’ll use this address for bookings. You can change it for each request.</p>
+        </div>
         <Save label="Finish setup">
           <input type="hidden" name="step" value="2" />
-          {upload("photo", "Profile photo (optional, up to 1 MB)")}
+          {upload("photo", "Profile photo")}
           {field("address", "Default address")}
           {field("location", "Area or city")}
         </Save>
@@ -128,12 +135,12 @@ export default async function Portal({
     );
   const services = step === 4 ? await names() : [];
   const choices = (name: string, items: string[]) => (
-    <fieldset className="grid gap-2 sm:grid-cols-2">
+    <fieldset className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
       <legend className="mb-2 font-bold capitalize">{name}</legend>
       {items.map((item) => (
-        <label key={item}>
+        <label key={item} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-3 py-2 text-sm hover:border-brand-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:text-brand-700 focus-within:ring-2 focus-within:ring-brand-600">
           <input
-            type="checkbox"
+            type="checkbox" className="shrink-0"
             name={name}
             value={item}
             defaultChecked={data[name]?.split(", ").includes(item)}
@@ -144,12 +151,14 @@ export default async function Portal({
     </fieldset>
   );
   return (
-    <main className="panel space-y-4">
+    <main className={layout}>
       {header}
-      <p>Mechanic application · Step {step} of 7</p>
+      <Progress step={step} total={7}/>
       {profile?.note && <p role="status">{profile.note}</p>}
-      <progress className="w-full accent-brand-600" value={step} max={7} />
-      <h1>{stages[step - 1]}</h1>
+      <div>
+        <h1 className={heading}>{stages[step - 1]}</h1>
+        {step===4 && <p className="mt-1 text-sm text-muted">Choose at least one service and one vehicle type.</p>}
+      </div>
       <Save
         back={step > 2}
         label={step === 7 ? "Submit application" : "Save and continue"}
@@ -178,8 +187,7 @@ export default async function Portal({
         )}
         {step === 6 && (
           <>
-            <p>JPEG, PNG or PDF · 1 MB per document</p>
-            {upload("photo", "Profile photo (optional)")}
+            {upload("photo", "Profile photo")}
             {upload("identity", "Proof of identity")}
             {upload("support", "Supporting document")}
           </>
@@ -194,7 +202,7 @@ export default async function Portal({
           </>
         )}
       </Save>
-      <p>Each saved step is available when you sign back in.</p>
+      <p className="flex items-center justify-center gap-2 text-sm text-muted"><CloudCheck size={18} className="shrink-0 text-brand-700"/>You can resume from your last saved step.</p>
     </main>
   );
 }
