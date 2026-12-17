@@ -1,3 +1,5 @@
+import { sendAccountMail } from "./smtp";
+import { authProtection } from "./auth-protection";
 import { restrictions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
@@ -7,6 +9,7 @@ import * as schema from "@/db/auth";
 import { serverEnv } from "@/lib/env";
 
 async function deliver(email: string, url: string, subject: string) {
+  if(process.env.MECHNOW_EMAIL_PROVIDER==="smtp") return sendAccountMail(email,url,subject);
   if (
     !serverEnv.RESEND_API_KEY ||
     (process.env.NODE_ENV === "development" &&
@@ -20,6 +23,8 @@ async function deliver(email: string, url: string, subject: string) {
   }
   const result = await fetch(serverEnv.RESEND_API_URL, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
+    redirect: "error",
     headers: {
       Authorization: "Bearer " + serverEnv.RESEND_API_KEY,
       "Content-Type": "application/json",
@@ -37,6 +42,7 @@ function configure() {
   if (!serverEnv.BETTER_AUTH_SECRET)
     throw new Error("Authentication secret required");
   return betterAuth({
+    ...authProtection(serverEnv.BETTER_AUTH_URL),
     secret: serverEnv.BETTER_AUTH_SECRET,
     baseURL: serverEnv.BETTER_AUTH_URL,
     database: drizzleAdapter(getDatabase(), { provider: "pg", schema }),

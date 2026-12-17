@@ -132,7 +132,8 @@ async function postRequest(req: Request) {
             { error: "Wait one minute before requesting another code." },
             { status: 429 },
           );
-        if (!(await mobileCheck(actor.mobile))) return invalid();
+        const sent=await mobileCheck(actor.mobile).catch(()=>false);
+        if(!sent)return Response.json({error:"Could not send a code. Please try again later."},{status:503});
         data.attempts = "0";
         data.sentAt = String(Date.now());
       } else {
@@ -142,7 +143,9 @@ async function postRequest(req: Request) {
           Number(data.attempts || 0) >= 5
         )
           return invalid();
-        if (!(await mobileCheck(actor.mobile, code))) {
+        const verified=await mobileCheck(actor.mobile,code).catch(()=>null);
+        if(verified===null)return Response.json({error:"Verification unavailable. Please retry later."},{status:503});
+        if(!verified){
           data.attempts = String(Number(data.attempts || 0) + 1);
           await tx.update(profiles).set({ data }).where(eq(profiles.id, id));
           return Response.json(
