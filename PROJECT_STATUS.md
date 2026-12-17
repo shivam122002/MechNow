@@ -1,5 +1,13 @@
 # MECHNOW · December 16, 2026
 
+Follow-up verification passed for account controls, shared admin badges and multi-provider discovery. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
+
+Wave 3 reached user review. Build, typecheck, lint and two isolated Edge suites passed. Vitest passed 56 and skipped 8. [Wave 3 evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave3.md)
+
+Wave 2 is ready for user testing. Production build, lint, typecheck and isolated browser workflow passed. Vitest passed 56 and skipped 8. [Evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave2.md)
+
+UI blueprint Wave 1 checkpoint added 2026-12-17. Shared status badges, mechanic booking deep links, alert contrast, customer mobile clearance and admin drawer semantics are implemented. Typecheck, lint, 56-test suite and production build pass. Remaining blueprint waves and browser viewport review are pending.
+
 GPS tracking checkpoint started on 2026-12-17. Migration 0011 and participant-authorized last-known location APIs are implemented. Customer booking details now include a MapLibre live-tracking surface with throttled browser sharing and polling recovery. Production build, typecheck and lint pass. Mechanic embedding, Socket.IO location transport, OSRM ETA and two-browser verification remain.
 
 Fixed blank optional Socket.IO environment variables causing a Zod URL validation crash. TypeScript and lint pass.

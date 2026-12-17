@@ -44,7 +44,7 @@ export function BookingChat({id}:{id:string}) {
       try {
         const after = last.current;
         const response = await fetch(url+(after === undefined ? "" : "?after="+after), {
-          cache:"no-store",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]),
+          cache:"no-store",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(6000)]),
         });
         if ([401,403,404].includes(response.status)) {
           last.current = undefined;
@@ -55,6 +55,7 @@ export function BookingChat({id}:{id:string}) {
         if (!response.ok) throw new Error();
         const data:Page = await response.json();
         if (controller.signal.aborted) return;
+        if(typeof data.canSend!=="boolean" || !Array.isArray(data.messages)) throw new Error();
         if (after === undefined) setMore(data.more);
         else if (data.more) delay = 0;
         last.current = data.messages.at(-1)?.id ?? after ?? 0;

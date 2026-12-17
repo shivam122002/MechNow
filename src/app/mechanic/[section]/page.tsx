@@ -12,9 +12,9 @@ import {
   Radio,
   ArrowUpRight,
 } from "lucide-react";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { getDatabase } from "@/db";
-import { profiles } from "@/db/schema";
+import { profiles, decisions } from "@/db/schema";
 import { requirePage } from "@/server/access";
 import { catalog, workload } from "@/server/work";
 import { Shell } from "@/components/customer/Shell";
@@ -39,6 +39,9 @@ const pages = [
   "settings",
   "help",
 ];
+const money=(n:number)=>"₹"+n.toLocaleString("en-IN");
+const date=(d:Date)=>d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST";
+
 export default async function Workspace({
   params,
   searchParams,
@@ -75,8 +78,12 @@ async function Content({ actor, section, p, searchParams }: {
   const { requests, active, completed, feedback } = approved
     ? await workload(actor.id)
     : { requests: [], active: [], completed: [], feedback: [] };
-  const finances = approved && ["earnings","transactions"].includes(section)
-    ? await mechanicFinancials(actor.id) : {rows:[],totals:{gross:0,fee:0,net:0}};
+  const cash=completed.filter(({job})=>job.status==="COMPLETED" && Number(job.estimate)>0);
+  const due=cash.reduce((sum,{job})=>sum+(job.estimate??0),0);
+  const [decision]=section==="verification" ? await getDatabase().select({at:decisions.created})
+    .from(decisions).where(eq(decisions.applicant,actor.id)).orderBy(desc(decisions.created)).limit(1):[];
+  const finances = approved && ["dashboard","earnings","transactions"].includes(section)
+    ? await mechanicFinancials(actor.id) : {rows:[],totals:{total:0,gross:0,fee:0,net:0}};
   const { saved, q: search } = await searchParams;
   const q = typeof search === "string" ? search.trim().slice(0, 100) : "";
   const revisions = active.filter(({ job, notes }) => job.status === "ARRIVED" && notes.round > 0).length;
@@ -130,7 +137,7 @@ async function Content({ actor, section, p, searchParams }: {
     ["New requests", requests.length, Inbox, "requests"],
     ["Active jobs", active.length, BriefcaseBusiness, "active"],
     ["Completed jobs", completed.length, CheckCheck, "completed"],
-    ["Total earnings", "Unavailable", Wallet, "earnings"],
+    ["Total earnings", money(finances.totals.net), Wallet, "earnings"],
   ] as const;
   const restricted =
     !approved &&
@@ -145,14 +152,19 @@ async function Content({ actor, section, p, searchParams }: {
     >
       {saved && (
         <p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">
-          Changes saved
+          {section==="profile"?"Profile updated":"Changes saved"}
         </p>
       )}
       {(restricted || section === "verification") && (
         <Card className="space-y-4 p-6">
           <h1 className="text-xl font-bold">Verification status</h1>
           <p className="font-semibold">{state}</p>
-          <p>{p.note || "Your application is awaiting review."}</p>
+          <p>Submitted · {p.submitted?date(p.submitted):"Not recorded"}</p>
+          {decision && <p>Last review · {date(decision.at)}</p>}
+          <h2 className="font-bold">Application documents</h2>
+          <p>Identity document · {p.files.identity?"Submitted":"Not on file"}</p>
+          <p>Supporting document · {p.files.support?"Submitted":"Not on file"}</p>
+          {p.note && <p>Reviewer note · {p.note}</p>}
           {!approved && <p>Business tools require approval.</p>}
           {p.state === "REJECTED" && (
             <Action
@@ -194,9 +206,7 @@ async function Content({ actor, section, p, searchParams }: {
                         <p className="text-sm text-muted">{label}</p>
                         <p
                           className={
-                            typeof value === "string"
-                              ? "font-semibold"
-                              : "text-2xl font-bold"
+                            "text-2xl font-bold"
                           }
                         >
                           {value}
@@ -249,6 +259,8 @@ async function Content({ actor, section, p, searchParams }: {
           {section === "availability" && availability}
           {["requests", "active", "completed"].includes(section) && (
             <>
+              <h1 className="text-2xl font-bold">{section==="requests"?"New requests":section==="active"?"Active jobs":"Completed jobs"}</h1>
+              {section==="completed" && <p className="text-muted">Review finished repairs, customer messages and cash confirmations.</p>}
               {section === "requests" && !p.online && availability}
               <form className="flex items-center gap-3">
                 <input
@@ -256,7 +268,7 @@ async function Content({ actor, section, p, searchParams }: {
                   className="field min-w-0"
                   name="q"
                   aria-label="Search jobs"
-                  placeholder="Customer, service or reference"
+                  placeholder="Search jobs"
                   defaultValue={q}
                 />
                 <button className="p-3 font-semibold text-brand-700">
@@ -264,6 +276,7 @@ async function Content({ actor, section, p, searchParams }: {
                 </button>
               </form>
               <Jobs
+                empty={q?"No jobs match your search. Try another name or reference.":section==="requests"?"No new requests right now.":section==="active"?"No active jobs. Accepted requests appear here.":"No completed jobs yet."}
                 rows={queue.filter(({ job, name }) =>
                   [name, job.id, job.service, job.registration]
                     .join(" ")
@@ -287,19 +300,24 @@ async function Content({ actor, section, p, searchParams }: {
               <div className="grid gap-4 sm:grid-cols-2">
                 {[ 
                   "Total earnings",
-                  "Pending settlements",
+                  "Pending cash confirmations",
                   "Completed transactions",
                   "Commission deductions",
                 ].map((label) => (
-                  <Card className="p-5" key={label}>
+                  <Card className={label.startsWith("Pending")?"border-amber-200 bg-amber-50 p-5":"p-5"} key={label}>
                     {label}
-                    <p className="text-xl font-bold">{label === "Total earnings" ? `₹${finances.totals.net}` : label === "Commission deductions" ? `₹${finances.totals.fee}` : label === "Completed transactions" ? finances.rows.length : "Settled after payment"}</p>
+                    <p className="text-xl font-bold">{label === "Total earnings" ? money(finances.totals.net) : label === "Commission deductions" ? money(finances.totals.fee) : label === "Completed transactions" ? finances.totals.total : money(due)+" · "+cash.length+" pending"}</p>
+                    {label.startsWith("Pending") && <Link className="font-semibold text-brand-700" href="/mechanic/completed">Review pending jobs →</Link>}
                   </Card>
                 ))}
               </div>
               <Card className="p-5">
-                <h2 className="font-bold">Transaction history</h2>Payment
-                {finances.rows.length ? finances.rows.map(({earning,service}) => <p key={earning.id} className="mt-3 flex justify-between border-t border-line pt-3"><span>{service}<small className="block text-muted">Gross ₹{earning.gross} · Fee ₹{earning.platformFee}</small></span><strong>₹{earning.net}</strong></p>) : <p className="mt-3 text-sm text-muted">No completed payments yet.</p>}
+                <h2 className="font-bold">Transaction history</h2><p className="text-sm text-muted">Latest 100 paid jobs · Totals include all transactions</p>
+                {finances.rows.length ? finances.rows.map(({earning,service,customer}) => <article key={earning.id} className="mt-3 flex flex-wrap justify-between gap-3 border-t border-line pt-3">
+                  <div><Link className="font-semibold text-brand-700" href={"/mechanic/bookings/"+earning.booking}>{service} · Ref {earning.booking.slice(0,8)}</Link>
+                  <p className="text-sm">{customer} · {date(earning.created)}</p>
+                  <p className="text-sm text-muted">Gross {money(earning.gross)} · Fee {money(earning.platformFee)}</p></div>
+                  <strong>Net {money(earning.net)}</strong></article>) : <p className="mt-3 text-sm text-muted">No completed payments yet.</p>}
               </Card>
             </>
           )}
@@ -312,7 +330,7 @@ async function Content({ actor, section, p, searchParams }: {
                       feedback.reduce((n, r) => n + r.rating, 0) /
                       feedback.length
                     ).toFixed(1)}{" "}
-                    / 5 · {feedback.length} reviews
+                    / 5 · {feedback.length} {feedback.length===1?"review":"reviews"}
                   </h2>
                   {[5, 4, 3, 2, 1].map((i) => (
                     <p key={i}>
@@ -343,12 +361,15 @@ async function Content({ actor, section, p, searchParams }: {
                   className="rounded-full"
                 />
               )}
-              <h1 className="text-xl font-bold">{actor.name}</h1>
+              {!p.files.photo && <span className="grid size-14 place-items-center rounded-full bg-brand-50 text-xl font-bold text-brand-700">{actor.name[0]}</span>}
+                <h1 className="text-xl font-bold">{actor.name}</h1>
+                <h2 className="font-semibold">Business information</h2>
+                <p className="text-sm text-muted">Verified identity and workshop details are read-only. Contact support to request changes.</p>
               <p>
-                {actor.email} · {actor.mobile}
+                {[actor.email,actor.mobile].filter(Boolean).join(" · ")}
               </p>
               <p>
-                {d.business} · {d.type} · {d.detail}
+                {[d.business,d.type,d.detail].filter(Boolean).join(" · ")}
               </p>
               <p>
                 {d.years} years · {d.specialization}
@@ -360,10 +381,19 @@ async function Content({ actor, section, p, searchParams }: {
                 {coverage(d)}
               </p>
               {approved && (
-                <Action mechanic action="bio" label="Save profile" to="profile">
+                <nav className="flex flex-wrap gap-4 font-semibold text-brand-700">
+                    <Link href="/mechanic/services">Services</Link>
+                    <Link href="/mechanic/area">Service area</Link>
+                    <Link href="/mechanic/verification">Verification</Link>
+                  </nav>)}
+                {approved && (<Action mechanic action="bio" label="Save profile" to="profile">
                   {revision}
                   <label>
-                    Public introduction
+                    Profile photo or logo (PNG or JPEG, up to 1 MB)
+                  <input type="file" accept="image/jpeg,image/png" name="photo" className="field"/>
+                </label>
+                <label>
+                  Public introduction
                     <textarea
                       name="bio"
                       className="field"

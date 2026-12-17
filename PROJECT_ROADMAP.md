@@ -1,5 +1,11 @@
 # MECHNOW Project Roadmap
 
+UI blueprint follow-up verified within the existing phases. Live integration checks remain open. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
+
+Wave 3 portal experience checkpoint reached. The 17 development phases remain unchanged. [Wave 3 evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave3.md)
+
+UI blueprint Wave 2 reached user review within the existing roadmap. Discovery, booking review and mechanic job details have browser evidence. No phase advanced. [Evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave2.md)
+
 Live GPS tracking checkpoint in progress. Secure latest-location persistence and customer tracking surface are implemented. Full participant realtime and routing verification remain.
 
 Location checkpoint in progress. Reverse geocoding, address search and structured booking location metadata are implemented. Live provider and device verification remain.

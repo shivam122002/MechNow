@@ -14,14 +14,15 @@ const schema = "mechnow_public_" + randomUUID().replaceAll("-","");
 url.searchParams.set("options","-c search_path="+schema);
 const client = new pg.Client({connectionString:url.href});
 const password = randomUUID();
-const origin = "http://localhost:3197";
+const port=process.argv.includes("--wave3")?"3000":"3197";
+const origin = "http://localhost:"+port;
 let created = false, server, browser;
 await client.connect();
 try {
   await client.query("create schema "+schema);
   created = true;
   assert.equal((await client.query("select current_schema() s")).rows[0].s,schema);
-  for(const file of ["0000_long_whirlwind","0001_sweet_blizzard","0002_goofy_white_queen","0003_strange_killraven","0004_noisy_korath","0005_mushy_lady_bullseye","0006_booking_messages","0007_booking_location_schedule"]) {
+  for(const file of ["0000_long_whirlwind","0001_sweet_blizzard","0002_goofy_white_queen","0003_strange_killraven","0004_noisy_korath","0005_mushy_lady_bullseye","0006_booking_messages","0007_booking_location_schedule","0008_icy_steve_rogers","0009_previous_hairball","0010_loving_jasper_sitwell","0011_crazy_sabretooth"]) {
     const sql = await readFile("drizzle/migrations/"+file+".sql","utf8");
     await client.query(sql.replaceAll('"public".',schema+"."));
   }
@@ -38,7 +39,7 @@ try {
       JSON.stringify([{name:"Oil Change",types:["Car"],price:"450",description:""}]),
     ]);
   await client.query("insert into vehicles(owner,registration,type,model) values ('driver','TEST001','Car','Test')");
-  server = spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","localhost","-p","3197"],{
+  server = spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","localhost","-p",port],{
     windowsHide:true,stdio:["ignore","pipe","inherit"],
     env:{...process.env,DATABASE_URL:url.href,BETTER_AUTH_URL:origin,BETTER_AUTH_SECRET:randomUUID()+randomUUID()},
   });
@@ -48,12 +49,17 @@ try {
     server.once("exit",()=>{clearTimeout(timer);reject(new Error("Server exited"));});
   });
   browser = await chromium.launch({channel:"msedge"});
+  if(process.argv.includes("--wave3")){
+    const {checkPortals}=await import("./check-portals.mjs");
+    await checkPortals({browser,client,origin,password});
+  } else {
   const page = await browser.newPage();
   const workerErrors = [];
   page.on("console", msg=>{
     if(msg.text().includes("Worker failed to load")) workerErrors.push(msg.text());
   });
   page.setDefaultTimeout(8000);
+  await page.route("**/api/geocoding**",route=>route.fulfill({json:{results:[{formattedAddress:"Fixture area"}]}}));
   const profile = origin+"/mechanics/shop";
   for(const path of ["/find-mechanic","/mechanics/shop"]) {
     const response = await page.request.get(origin+path);
@@ -63,6 +69,14 @@ try {
   for(const id of ["pending","missing","driver"])
     assert.equal((await page.request.get(origin+"/mechanics/"+id)).status(),404);
   await page.goto(origin+"/find-mechanic");
+  for(const width of [375,768,1024,1440]){
+    await page.setViewportSize({width,height:850});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(width<1024) await page.getByRole("button",{name:"Map",exact:true}).click();
+    await page.getByRole("button",{name:"Show Test Motors",exact:true}).click();
+    await page.getByText("View Profile",{exact:true}).waitFor();
+  }
+  console.log("Directory widths and marker navigation passed");
   await page.getByText("View Profile",{exact:true}).click();
   await page.waitForURL(profile);
   await page.getByRole("heading",{name:"Test Motors"}).waitFor();
@@ -90,12 +104,12 @@ try {
   await page.fill("[name=password]",password);
   await page.getByRole("button",{name:"Log in",exact:true}).click();
   await page.waitForURL(origin+target);
-  await page.getByText("Send request",{exact:true}).waitFor();
+  await page.getByText("Review Request",{exact:true}).waitFor();
   assert.equal(await page.locator("input[name=mechanic]").inputValue(),"shop");
   await page.goto(profile);
   await page.getByText("Book Now",{exact:true}).click();
   await page.waitForURL(origin+target);
-  await page.getByText("Send request",{exact:true}).waitFor();
+  await page.getByText("Review Request",{exact:true}).waitFor();
   console.log("Better Auth login return and authenticated booking navigation passed");
   await page.context().grantPermissions(["geolocation"],{origin});
   await page.context().setGeolocation({latitude:18.55677,longitude:73.99811});
@@ -107,8 +121,8 @@ try {
   for(const mode of ["gps","pin","scheduled"]){
     await page.setViewportSize({width:mode==="pin"?768:375,height:812});
     await page.goto(origin+target);
-    const form = page.locator("form").filter({has:page.getByRole("button",{name:"Send request"})});
-    await form.getByLabel("Service address",{exact:true}).fill("Test gate "+mode);
+    const form = page.locator("form").filter({has:page.getByRole("button",{name:"Review Request"})});
+    await form.getByLabel("Service street / landmark address",{exact:true}).fill("Test gate "+mode);
     await form.getByLabel("Problem").fill("Oil warning "+mode);
     if(mode==="gps"){
       await form.getByRole("button",{name:"Use current location"}).click();
@@ -119,7 +133,9 @@ try {
       const bounds = await canvas.boundingBox();
       await canvas.click({position:{x:bounds.width/2+20,y:bounds.height/2+15}});
     }
-    await form.getByLabel("The pin matches this service address.").check();
+    await form.getByText("Fixture area",{exact:true}).waitFor();
+    await form.locator("#booking-service-address").fill("Test gate "+mode);
+    await form.getByLabel("Confirm GPS pin matches address").check();
     if(mode!=="gps"){
       assert.deepEqual(workerErrors,[]);
       const worker = page.workers().find(w=>w.url().includes("maplibre-gl-worker"));
@@ -135,10 +151,11 @@ try {
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),mode+" overflow");
     const result = page.waitForResponse(r=>r.url()===origin+"/api/customer");
-    await form.getByRole("button",{name:"Send request"}).click();
+    await form.getByRole("button",{name:"Review Request"}).click();
+    await page.getByRole("button",{name:"Send Booking Request"}).click();
     const res = await result;
     assert.equal(res.status(),200,await res.text());
-    await page.waitForURL("**/customer/bookings?saved=book");
+    await page.waitForURL("**/customer/bookings/*?saved=book");
     const row = (await client.query("select * from bookings where problem=$1",["Oil warning "+mode])).rows[0];
     assert.equal(row.service_point,pin);
     assert.equal(row.address,"Test gate "+mode);
@@ -146,7 +163,7 @@ try {
     await client.query("update bookings set status='CANCELLED' where id=$1",[row.id]);
   }
   await page.goto(origin+target);
-  const bookingForm = page.locator("form").filter({has:page.getByRole("button",{name:"Send request"})});
+  const bookingForm = page.locator("form").filter({has:page.getByRole("button",{name:"Review Request"})});
   for(const [code,message] of [[1,"permission denied"],[2,"unavailable"],[3,"timed out"]]){
     await page.evaluate(code=>Object.defineProperty(navigator,"geolocation",{
       configurable:true,value:{getCurrentPosition:(_,fail)=>fail({code})},
@@ -186,7 +203,7 @@ try {
     assert.equal(response.status(),200,status);
     const main = page.locator("main");
     assert.ok((await main.innerText()).includes(status.replaceAll("_"," ")),status);
-    assert.equal(await main.locator("ol li").count(),8);
+    assert.equal(await main.locator("ol li").count(),status==="CANCELLED"?9:8);
     assert.equal(await main.getByText("Approve estimate",{exact:true}).count(),Number(status==="ESTIMATE_PENDING"));
     assert.equal(await main.getByText("Reject estimate",{exact:true}).count(),Number(status==="ESTIMATE_PENDING"));
     assert.equal(await main.getByText("Cancel booking",{exact:true}).count(),Number(cancellable.includes(status)));
@@ -247,11 +264,30 @@ try {
   assert.equal((await tech.request.get(endpoint)).status(),401);
   await client.query("insert into auth_account(id,user_id,account_id,provider_id,password) values ('shop-login','shop','shop','credential',$1)",[await hashPassword(password)]);
   const targetJob = origin+"/mechanic/active?q="+id;
+  const notices=["PAYMENT_COMPLETED","COMPLETED","CANCELLED"];
+  for(const state of notices){
+    await client.query("insert into notifications(user_id,type,title,message,related_booking_id) values ('shop','BOOKING_REQUESTED',$1,'Fixture',$2)",[state,links[state].split("/").at(-1)]);
+  }
   await tech.goto(targetJob);
   await tech.fill("[name=email]","owner@example.invalid");
   await tech.fill("[name=password]",password);
   await tech.getByRole("button",{name:"Log in",exact:true}).click();
   await tech.waitForURL(targetJob);
+  for(const state of notices){
+    const path="/mechanic/bookings/"+links[state].split("/").at(-1);
+    await tech.getByRole("button",{name:/^Notifications/}).first().click();
+    await tech.locator('a[href="'+path+'"]').filter({hasText:"Open booking"}).first().click();
+    await tech.waitForURL(origin+path);
+    await tech.getByRole("heading",{name:"Service timeline"}).waitFor();
+    assert.equal((await tech.request.get(origin+path)).status(),200);
+    assert.equal((await client.query("select is_read from notifications where title=$1",[state])).rows[0].is_read,true);
+  }
+  console.log("Notification links and read state passed");
+  const jobPage=origin+"/mechanic/bookings/"+id;
+  assert.equal((await tech.goto(jobPage)).status(),200);
+  await tech.getByRole("heading",{name:"Booking details"}).waitFor();
+  assert.equal(await tech.locator("ol time").last().getAttribute("datetime"),"2026-12-15T08:15:00.000Z");
+  console.log("Mechanic deep link passed");
   await tech.getByText("Customer messages",{exact:true}).click();
   await page.goto(links.ACCEPTED);
   await page.getByText("No messages yet.").waitFor();
@@ -292,6 +328,7 @@ try {
   assert.equal((await tech.request.get(endpoint)).status(),404);
   assert.equal((await tech.request.post(endpoint,{headers:{Origin:origin},data:payload})).status(),404);
   console.log("Booking chat passed: delivery in both directions, reload, access revocation, validation, retry, rate limit and closed booking");
+  }
 } finally {
   await browser?.close();
   if (server?.pid && server.exitCode===null) {

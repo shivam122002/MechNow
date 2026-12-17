@@ -2,10 +2,31 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Wrench } from "lucide-react";
+import { Eye, EyeOff, Wrench } from "lucide-react";
 import { Card, CardBody } from "@/components/ui/card";
 import { createAuthClient } from "better-auth/react";
 const client = createAuthClient();
+function PasswordField({confirm=false,login=false,invalid=false}:{confirm?:boolean;login?:boolean;invalid?:boolean}){
+  const [visible,setVisible]=useState(false);
+  const name=confirm?"confirm":"password";
+  const label=confirm?"Confirm password":"Password";
+  const Icon=visible?EyeOff:Eye;
+  return <div className="grid gap-1.5">
+    <label htmlFor={name}>{label}</label>
+    <div className="relative">
+      <input id={name} name={name} className="field !pr-12" required
+        type={visible?"text":"password"} minLength={confirm?undefined:login?1:10}
+        autoComplete={login?"current-password":"new-password"}
+        aria-invalid={invalid||undefined} aria-describedby={invalid?"auth-feedback":undefined}/>
+      <button type="button" aria-controls={name} aria-label={(visible?"Hide ":"Show ")+label.toLowerCase()}
+        className="absolute inset-y-0 right-0 grid min-h-11 w-11 place-items-center rounded-xl text-muted hover:text-ink"
+        onClick={()=>setVisible(value=>!value)}>
+        <Icon aria-hidden size={19}/>
+      </button>
+    </div>
+  </div>;
+}
+
 export function AuthForm({
   mode,
   token,
@@ -20,6 +41,9 @@ export function AuthForm({
   const router = useRouter();
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
+  const [success,setSuccess]=useState(false);
+  const [redirecting,setRedirecting]=useState(false);
+  const [mismatch,setMismatch]=useState(false);
   const [busy, setBusy] = useState(false);
   const title = {
     login: "Log in",
@@ -29,6 +53,9 @@ export function AuthForm({
   }[mode];
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(busy||redirecting)return;
+    setSuccess(false);
+    setMismatch(false);
     setBusy(true);
     setMessage("");
     const data = new FormData(event.currentTarget);
@@ -36,6 +63,8 @@ export function AuthForm({
       password = String(data.get("password") ?? "");
     try {
       if (mode === "register" && password !== data.get("confirm")) {
+        setMismatch(true);
+        event.currentTarget.querySelector<HTMLInputElement>("#confirm")?.focus();
         setMessage("Passwords must match.");
         return;
       }
@@ -69,9 +98,11 @@ export function AuthForm({
         return;
       }
       if (mode === "login") {
+        setRedirecting(true);
         router.replace(destination);
         return;
       }
+      setSuccess(true);
       if (mode === "register") setSent(true);
       setMessage(
         mode === "reset-password"
@@ -79,6 +110,7 @@ export function AuthForm({
           : "Check your email for the next step.",
       );
     } catch {
+      setRedirecting(false);
       setMessage("Unable to reach the account service. Please try again.");
     } finally {
       setBusy(false);
@@ -126,7 +158,7 @@ export function AuthForm({
                 </p>
               )}
             </div>
-            <form onSubmit={submit} className="grid gap-4">
+            <form onSubmit={submit} aria-busy={busy||redirecting} onInput={()=>{if(mismatch){setMismatch(false);setMessage("")}}} className="grid gap-4">
               {mode === "register" && (
                 <label>
                   Full name
@@ -150,63 +182,28 @@ export function AuthForm({
                   />
                 </label>
               )}
-              {mode !== "forgot-password" && (
-                <label>
-                  Password
-                  <input
-                    className="field"
-                    name="password"
-                    type="password"
-                    minLength={mode === "login" ? 1 : 10}
-                    autoComplete={
-                      mode === "login" ? "current-password" : "new-password"
-                    }
-                    required
-                  />
+              {mode === "register" && (
+                <label>Mobile number
+                  <input className="field" required name="phone" type="tel" pattern="[+]?[0-9]{10,15}" autoComplete="tel"/>
                 </label>
               )}
-              {mode === "register" && (
-                <>
-                  <label>
-                    Mobile number
-                    <input
-                      className="field"
-                      required
-                      name="phone"
-                      type="tel"
-                      pattern="[+]?[0-9]{10,15}"
-                      autoComplete="tel"
-                    />
-                  </label>
-                  <label>
-                    Confirm password
-                    <input
-                      className="field"
-                      required
-                      name="confirm"
-                      type="password"
-                      autoComplete="new-password"
-                    />
-                  </label>
-                </>
-              )}
+              {mode !== "forgot-password" && <PasswordField login={mode==="login"}/>}
+              {mode === "register" && <PasswordField confirm invalid={mismatch}/>}
               <button
-                disabled={busy}
+                disabled={busy||redirecting}
                 className="rounded-xl bg-brand-600 p-3 text-white"
               >
-                {title}
+                {redirecting?"Opening your dashboard…":busy?"Please wait…":title}
               </button>
             </form>
-            <p role="status" aria-live="polite" className="my-3">
-              {message}
-            </p>
+            {message && <p id="auth-feedback" role={success?"status":"alert"} className="my-3">{message}</p>}
             <nav className="flex flex-wrap justify-between gap-3 text-sm font-medium text-brand-700">
-              {mode !== "login" && <Link href="/login">Log in</Link>}
+              {mode !== "login" && <Link href="/login">Back to Log in</Link>}
               <Link href={mechanic ? "/register" : "/mechanic/register"}>
                 {mechanic ? "Customer registration" : "Become a mechanic"}
               </Link>
               {mode === "login" && <Link href="/register">Create account</Link>}
-              <Link href="/forgot-password">Forgot password?</Link>
+              {mode==="login" && <Link href="/forgot-password">Forgot password?</Link>}
             </nav>
           </CardBody>
         </Card>

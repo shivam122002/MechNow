@@ -2,7 +2,7 @@ import { and, eq, gt, getTableColumns, inArray, sql } from "drizzle-orm";
 import { batches, batchSize } from "./queries";
 import { changeBooking, rejectionNotes, steps } from "./booking";
 export { steps };
-import { bookings, profiles, user, reviews, type Offer } from "@/db/schema";
+import { audit, bookings, profiles, user, reviews, type Offer } from "@/db/schema";
 import { getDatabase } from "@/db";
 import { listings } from "./categories";
 import { categories } from "@/lib/catalog";
@@ -24,16 +24,18 @@ export function catalog(p: Pick<Profile, "offers" | "data">): Offer[] {
       }))
   );
 }
-export async function workload(id: string) {
+function jobColumns() {
   const shareLocation = inArray(bookings.status, [
     "ACCEPTED","ON_THE_WAY","ARRIVED","ESTIMATE_PENDING","ESTIMATE_APPROVED","SERVICE_IN_PROGRESS",
   ]);
-  const all = await batches(after => getDatabase()
-    .select({ job: {
+  return {
       ...getTableColumns(bookings),
       address: sql<string | null>`case when ${shareLocation} then ${bookings.address} end`,
       servicePoint: sql<string | null>`case when ${shareLocation} then ${bookings.servicePoint} end`,
-    }, name: user.name, review: reviews, notes: rejectionNotes })
+     locationData: sql<typeof bookings.$inferSelect.locationData>`case when ${shareLocation} then ${bookings.locationData} end` };
+}
+export async function workload(id:string) {
+  const all = await batches(after => getDatabase().select({ job:jobColumns(), name: user.name, review: reviews, notes: rejectionNotes })
     .from(bookings)
     .innerJoin(user, eq(user.id, bookings.owner))
     .leftJoin(reviews, eq(reviews.booking, bookings.id))
@@ -63,6 +65,16 @@ export async function workload(id: string) {
         : [],
     ),
   };
+}
+export async function mechanicBooking(id:string, mechanic:string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  const [row]=await getDatabase().select({job:jobColumns(),online:profiles.online,name:user.name,review:reviews,notes:rejectionNotes}).from(bookings).innerJoin(profiles,and(eq(profiles.id,bookings.mechanic),eq(profiles.state,"APPROVED"))).innerJoin(user,eq(user.id,bookings.owner)).leftJoin(reviews,eq(reviews.booking,bookings.id)).where(and(eq(bookings.id,id),eq(bookings.mechanic,mechanic))).limit(1);
+  if (!row) return null;
+  const events=await getDatabase().select({
+    action:audit.action, at:sql<Date>`max(${audit.created})`.mapWith(audit.created),
+  }).from(audit).where(and(eq(audit.entity,"bookings"),eq(audit.target,row.job.id)))
+    .groupBy(audit.action).limit(32);
+  return {...row,events};
 }
 const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
@@ -155,7 +167,17 @@ export async function updateWork(id: string, form: FormData) {
         if (!bio.success) return fail("Enter a bio of up to 400 characters.");
         data.bio = bio.data;
       }
-      await tx.update(profiles).set({ revision, data }).where(own);
+      const photo=form.get("photo");
+      let files;
+      if(action==="bio" && photo instanceof File && photo.size){
+        if(photo.size>1000000)return fail("Choose a photo up to 1 MB.");
+        const bytes=Buffer.from(await photo.arrayBuffer());
+        const header=bytes.subarray(0,8).toString("hex");
+        const mime=header==="89504e470d0a1a0a"?"image/png":header.startsWith("ffd8ff")?"image/jpeg":null;
+        if(!mime)return fail("Choose a PNG or JPEG photo.");
+        files={...p.files,photo:"data:"+mime+";base64,"+bytes.toString("base64")};
+      }
+      await tx.update(profiles).set({ revision, data, files }).where(own);
     } else return fail("Unknown action.");
     return ok();
   });

@@ -133,6 +133,7 @@ export async function discover(query: Query) {
           bio: data.bio,
           doorstep: data.doorstep,
           types,
+          radius: Number(data.radius) || null,
           coords,
           km,
           ratings,

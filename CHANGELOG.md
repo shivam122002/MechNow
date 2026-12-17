@@ -1,5 +1,13 @@
 # Changelog
 
+2026-12-17 · Improved account form accessibility and navigation feedback, reused shared admin badges and extended discovery tests. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
+
+2026-12-17 · Wave 3 added notification feed parity, garage confirmation, cancellation timeline, full earnings totals, mechanic photo and verification details, admin previews, responsive tables, reports and category guards. [Wave 3 evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave3.md)
+
+2026-12-17 · Wave 2 added shared map and list discovery, booking review and direct confirmation navigation, stage-restricted mechanic job details, recorded timelines and notification read handling. [Evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave2.md)
+
+2026-12-17 · UI blueprint Wave 1 added shared status badges, mechanic booking detail routing, alert contrast, customer mobile clearance and admin drawer semantics.
+
 2026-12-17 · Added booking-scoped last-known GPS persistence, participant authorization, throttled browser sharing and customer MapLibre tracking surface.
 
 2026-12-17 · Fixed environment parsing for intentionally blank optional Socket.IO URLs. Empty values now disable the optional realtime transport without crashing module evaluation.

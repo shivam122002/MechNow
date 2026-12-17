@@ -1,6 +1,9 @@
+import { CashConfirmation } from "./CashConfirmation";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { serviceTime } from "@/lib/booking-location";
 import { JobChat } from "@/components/BookingChat";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Action } from "@/components/customer/Action";
 import { steps, type workload } from "@/server/work";
 import { ClipboardList } from "lucide-react";
@@ -13,16 +16,16 @@ const date = (v: Date) =>
 import { bookingLabel } from "@/lib/booking-label";
 export function Jobs({
   rows,
-  online,
+  online, empty="No new requests right now.", detail=false,
 }: {
   rows: Awaited<ReturnType<typeof workload>>["active"];
-  online: boolean;
+  online: boolean; empty?:string; detail?:boolean;
 }) {
   if (!rows.length)
     return (
       <div className="grid justify-items-center gap-2 py-8 text-sm text-muted">
         <ClipboardList className="text-brand-600" />
-        No matching jobs yet
+        {empty}
       </div>
     );
   return (
@@ -56,17 +59,15 @@ export function Jobs({
           <input type="hidden" name="round" value={notes.round} />
         </>;
         return (
-          <Card key={j.id} className="overflow-hidden p-0 text-sm">
+          <Card key={j.id} className={detail?"min-w-0 break-words p-0 text-sm":"overflow-hidden p-0 text-sm"}>
             <div className="flex flex-wrap items-start justify-between gap-3 p-5">
               <div>
-                <h3 className="text-lg font-bold">{j.service}</h3>
+                <h3 className="text-lg font-bold">{detail?j.service:<Link className="hover:underline" href={"/mechanic/bookings/"+j.id}>{j.service}</Link>}</h3>
                 <p className="mt-1 text-muted">{bookingLabel(name) || "Customer name unavailable"}</p>
               </div>
-              <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
-                {j.status.replaceAll("_", " ")}
-              </span>
+              <StatusBadge status={j.status} />
             </div>
-            {stage >= 0 && (
+            {!detail && stage >= 0 && (
               <div className="grid grid-cols-4 gap-2 border-y border-line bg-canvas p-4 sm:grid-cols-8">
                 {stages.map((label, index) => (
                   <div
@@ -105,11 +106,7 @@ export function Jobs({
                 Requested {date(j.created)} IST · Reference {j.id}
               </p>
               {j.completed && <p>Completed {date(j.completed)} IST</p>}
-              {j.status === "COMPLETED" && j.estimate && <form action="/api/payment" method="post" className="rounded-xl bg-amber-50 p-3">
-                <input type="hidden" name="id" value={j.id}/><input type="hidden" name="action" value="cash"/>
-                <p className="mb-2 text-sm">Confirm that you received ₹{j.estimate} in cash from the customer.</p>
-                <button className="button" type="submit">Confirm cash payment</button>
-              </form>}
+              {j.status === "COMPLETED" && j.estimate && <CashConfirmation id={j.id} name={name} amount={j.estimate}/>}
               {revise && <p className="rounded-xl bg-amber-50 p-3">Revision requested · {notes.latest}</p>}
               {j.estimate && (
                 <p className="rounded-xl bg-brand-50 p-3 text-brand-700">
@@ -143,7 +140,7 @@ export function Jobs({
               )}
               {!request && <JobChat id={j.id}/>}
               {next && (
-                <div className={request ? "grid gap-3 sm:grid-cols-2" : ""}>
+                <div className={(detail && j.status!=="ARRIVED" ? "sticky bottom-20 z-10 rounded-xl bg-white p-2 md:static " : "")+(request?"grid gap-3 sm:grid-cols-2":"")}>
                   <Action
                     mechanic
                     action="advance"

@@ -1,6 +1,6 @@
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq, desc, sql } from "drizzle-orm";
 import { getDatabase } from "@/db";
-import { bookings, earnings, payments } from "@/db/schema";
+import { bookings, earnings, payments, user } from "@/db/schema";
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDatabase>["transaction"]>[0]>[0];
 export const PLATFORM_FEE_PERCENT = 10;
@@ -29,9 +29,14 @@ export async function completePayment(tx:Tx, bookingId:string, actor:string, sta
 }
 export async function mechanicFinancials(mechanic:string) {
   const db=getDatabase();
-  const rows=await db.select({earning:earnings,service:bookings.service,business:bookings.business})
+  const rows=await db.select({earning:earnings,service:bookings.service,business:bookings.business,customer:user.name,
+    total:sql<number>`count(*) over ()`.mapWith(Number),
+    gross:sql<number>`sum(${earnings.gross}) over ()`.mapWith(Number),
+    fee:sql<number>`sum(${earnings.platformFee}) over ()`.mapWith(Number),
+    net:sql<number>`sum(${earnings.net}) over ()`.mapWith(Number)})
     .from(earnings).innerJoin(bookings,eq(bookings.id,earnings.booking))
-    .where(eq(earnings.mechanic,mechanic)).orderBy(desc(earnings.created)).limit(100);
-  const totals=rows.reduce((a,{earning})=>({gross:a.gross+earning.gross,fee:a.fee+earning.platformFee,net:a.net+earning.net}),{gross:0,fee:0,net:0});
-  return {rows,totals};
+    .innerJoin(user,eq(user.id,bookings.owner))
+    .where(and(eq(earnings.mechanic,mechanic),eq(bookings.mechanic,mechanic))).orderBy(desc(earnings.created)).limit(100);
+  const {total=0,gross=0,fee=0,net=0}=rows[0]??{};
+  return {rows,totals:{total,gross,fee,net}};
 }

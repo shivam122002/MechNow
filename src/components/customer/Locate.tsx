@@ -1,7 +1,10 @@
 "use client";
+import { point } from "@/lib/distance";
+import { LocateFixed } from "lucide-react";
 import { useState } from "react";
 export function Locate({ area }: { area: string }) {
-  const [value, set] = useState(area),
+  const [value, set] = useState(point(area) ? "Current location" : area),
+    [origin,setOrigin]=useState(point(area)?area:""),
     [message, status] = useState(""),
     [locating, setLocating] = useState(false);
   function locate() {
@@ -15,7 +18,7 @@ export function Locate({ area }: { area: string }) {
     status("Locating…");
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
-        try { const r=await fetch(`/api/geocoding?mode=reverse&lat=${coords.latitude}&lon=${coords.longitude}`); const data=await r.json(); if(!r.ok || !data.results?.[0]) throw new Error(); set(data.results[0].formattedAddress); status("Readable location selected"); }
+        try { const r=await fetch(`/api/geocoding?mode=reverse&lat=${coords.latitude}&lon=${coords.longitude}`); const data=await r.json(); if(!r.ok || !data.results?.[0]) throw new Error(); setOrigin(coords.latitude.toFixed(3)+","+coords.longitude.toFixed(3)); set(data.results[0].formattedAddress); status("Readable location selected"); }
         catch { status("Address lookup failed. Enter an area or city manually."); }
         finally { setLocating(false); }
       },
@@ -31,24 +34,24 @@ export function Locate({ area }: { area: string }) {
     );
   }
   return (
-    <div>
+    <div className="relative">
+      <input type="hidden" name="location" value={origin||value}/>
       <label>
         Area or city
         <input
-          className="field"
-          name="location"
+          className="field !pr-11" readOnly={locating}
           value={value}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => {setOrigin("");status("");set(e.target.value)}}
         />
       </label>
       <button
         type="button"
-        className="pt-3 font-semibold text-brand-700"
+        aria-label="Use current location" title="Use current location" className="absolute right-0 top-6 grid size-11 place-items-center text-brand-700"
         onClick={locate}
         disabled={locating}
         aria-busy={locating}
       >
-        Use current location
+        <LocateFixed size={18}/>
       </button>
       <p role="status" aria-live="polite">
         {message}

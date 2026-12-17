@@ -1,7 +1,12 @@
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { CopyId } from "./CopyId";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { columns, filters, list, type Query, type Row } from "@/server/admin";
 import { pageNumber } from "@/server/queries";
+export function caption(key:string){
+  return key.replaceAll("_"," ").replace(/\b\w+/g,word=>word.toLowerCase()==="id"?"ID":word[0].toUpperCase()+word.slice(1).toLowerCase());
+}
 export function Value({ k, v }: { k: string; v: string }) {
   if (v == null || v === "") return <>Not recorded</>;
   if (["registered", "submitted", "created", "completed"].includes(k))
@@ -14,26 +19,7 @@ export function Value({ k, v }: { k: string; v: string }) {
         })}
       </>
     );
-  if (k === "status")
-    return (
-      <span
-        className={
-          "inline-block rounded-lg px-2 py-1 text-xs font-bold " +
-          (["SUSPENDED", "REJECTED", "HIDDEN", "CANCELLED"].includes(v)
-            ? "bg-red-50 text-red-800"
-            : [
-                  "OPEN",
-                  "PENDING_VERIFICATION",
-                  "REPORTED",
-                  "UNDER_REVIEW",
-                ].includes(v)
-              ? "bg-amber-50 text-amber-900"
-              : "bg-brand-50 text-brand-700")
-        }
-      >
-        {v.replaceAll("_", " ")}
-      </span>
-    );
+  if (k === "status") return <StatusBadge status={v}/>;
   return <>{String(v)}</>;
 }
 export function Table({
@@ -49,16 +35,16 @@ export function Table({
     return <p className="p-6 text-center text-muted">No records found.</p>;
   const fields = keys || Object.keys(items[0]);
   return (
-    <div className="overflow-x-auto">
-      <table className="block w-full text-left lg:table">
+    <div className="overflow-x-auto overscroll-x-contain">
+      <table className="block w-full text-left lg:table lg:text-xs xl:text-sm">
         <thead className="hidden bg-canvas text-xs uppercase tracking-wide text-muted lg:table-header-group">
           <tr>
             {fields.map((k) => (
-              <th key={k} className="px-4 py-3">
-                {k}
+              <th key={k} className="px-2 py-3 text-left [overflow-wrap:normal]">
+                {caption(k)}
               </th>
             ))}
-            {section && <th className="px-4">Action</th>}
+            {section && <th className="sticky right-0 bg-canvas px-2 whitespace-nowrap">Action</th>}
           </tr>
         </thead>
         <tbody className="block lg:table-row-group">
@@ -69,9 +55,9 @@ export function Table({
             >
               {fields.map((k) => (
                 <td
-                  key={k}
+                  key={caption(k)}
                   className={
-                    "flex justify-between gap-4 py-2 text-right lg:table-cell lg:min-w-28 lg:max-w-60 lg:px-4 lg:py-4 lg:text-left " +
+                    "flex justify-between gap-4 py-2 text-right lg:table-cell lg:min-w-20 lg:max-w-60 lg:px-2 xl:px-3 lg:py-4 lg:text-left " +
                     ([
                       "status",
                       "registered",
@@ -83,12 +69,12 @@ export function Table({
                       : "")
                   }
                 >
-                  <span className="shrink-0 capitalize text-muted md:hidden">
-                    {k}
+                  <span className="shrink-0 capitalize text-muted lg:hidden">
+                    {caption(k)}
                   </span>
-                  <span className="min-w-0" title={String(row[k] ?? "")}>
+                  <span className="min-w-0 [overflow-wrap:anywhere] max-lg:whitespace-normal" title={String(row[k] ?? "")}>
                     {["id", "target", "booking"].includes(k) ? (
-                      String(row[k]).slice(0, 10) + "…"
+                      row[k]?<CopyId value={String(row[k])}/>:"Not recorded"
                     ) : (
                       <Value k={k} v={row[k]} />
                     )}
@@ -96,9 +82,9 @@ export function Table({
                 </td>
               ))}
               {section && (
-                <td className="block py-2 lg:table-cell lg:px-4">
+                <td className="block bg-white py-2 whitespace-nowrap lg:sticky lg:right-0 lg:table-cell lg:px-2">
                   <Link
-                    className="inline-flex min-h-10 items-center rounded-xl px-3 py-2 font-semibold text-brand-700 hover:bg-brand-50"
+                    className="inline-flex min-h-10 whitespace-nowrap items-center rounded-xl px-3 py-2 font-semibold text-brand-700 hover:bg-brand-50"
                     href={
                       "/admin/" + section + "?id=" + encodeURIComponent(row.id)
                     }
@@ -121,8 +107,8 @@ export async function Directory({ section, q }: { section: string; q: Query }) {
     "?" + new URLSearchParams({ ...q, page: String(n) });
   return (
     <Card className="overflow-hidden">
-      <form className="grid items-end gap-3 border-b border-line bg-canvas/50 p-4 sm:grid-cols-2 xl:flex">
-        <label className="flex-1">
+      <form className="grid items-end gap-3 border-b border-line bg-canvas/50 p-4 sm:grid-cols-2 xl:flex xl:flex-wrap">
+        <label className="min-w-40 flex-1">
           Search
           <input
             className="field"
@@ -140,7 +126,7 @@ export async function Directory({ section, q }: { section: string; q: Query }) {
               <option value="">All statuses</option>
               {filters[section].map((s) => (
                 <option key={s} value={s}>
-                  {s.replaceAll("_", " ")}
+                  {caption(s)}
                 </option>
               ))}
             </select>
@@ -155,7 +141,7 @@ export async function Directory({ section, q }: { section: string; q: Query }) {
           >
             <option value="">Default</option>
             {columns[section].map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>{caption(k)}</option>
             ))}
           </select>
         </label>

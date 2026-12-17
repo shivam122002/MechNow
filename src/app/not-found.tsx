@@ -1,7 +1,9 @@
+import { current } from "@/server/profile";
 import Link from "next/link";
 import { SearchX, Wrench } from "lucide-react";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const mechanic=(await current().catch(()=>null))?.role==="MECHANIC";
   return (
     <main className="grid min-h-[70vh] place-items-center px-4 py-16">
       <div className="panel w-full text-center">
@@ -26,10 +28,10 @@ export default function NotFound() {
           </Link>
           <Link
             className="rounded-xl border border-line px-5 py-3 font-semibold text-ink"
-            href="/find-mechanic"
+            href={mechanic?"/mechanic/dashboard":"/find-mechanic"}
           >
             <Wrench className="mr-2 inline size-4" />
-            Find a mechanic
+            {mechanic?"Back to Mechanic Dashboard":"Find a mechanic"}
           </Link>
         </div>
       </div>

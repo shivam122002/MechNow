@@ -1,3 +1,4 @@
+import { NotificationBell } from "@/components/NotificationBell";
 import Link from "next/link";
 import { bookingLabel } from "@/lib/booking-label";
 import { BookingActions, ReviewAction } from "@/components/customer/BookingActions";
@@ -10,6 +11,7 @@ import { Shell } from "@/components/customer/Shell";
 import { Action } from "@/components/customer/Action";
 import { Discovery } from "@/components/customer/Discovery";
 import { Card } from "@/components/ui/card";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { LinkButton } from "@/components/ui/button";
 import {
   Car,
@@ -167,7 +169,7 @@ function Garage({ garage, q }: { garage: Data["garage"]; q: Query }) {
                     Edit
                   </LinkButton>
                   <Action
-                    action="remove"
+                    action="remove" vehicle={v.registration}
                     id={v.id}
                     to="vehicles"
                     label="Remove"
@@ -210,9 +212,7 @@ function Jobs({ items }: { items: Data["jobs"] }) {
                   {bookingLabel(job.business, job.created.toLocaleDateString("en-IN"))}
                 </span>
               </span>
-              <span className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700">
-                {job.status.replaceAll("_", " ")}
-              </span>
+              <StatusBadge status={job.status} />
             </summary>
             <div className="space-y-3 border-t border-line bg-canvas p-5 text-sm">
               <p>Reference {job.id}</p>
@@ -226,7 +226,7 @@ function Jobs({ items }: { items: Data["jobs"] }) {
           </details>
           <Link className="block border-t border-line px-5 py-3 font-semibold text-brand-700 hover:bg-brand-50" href={"/customer/bookings/" + job.id}>View booking details →</Link>
           {review && (
-            <p className="mt-3">
+            <p className="border-t border-line p-5">
               {review.rating}/5 · {review.comment}
             </p>
           )}
@@ -267,7 +267,7 @@ async function Content({ actor, profile, section, q }: {
   const tab = typeof q.tab === "string" && Object.hasOwn(tabs,q.tab) ? q.tab as keyof typeof tabs : "All";
   const metrics = [
     ["Registered vehicles", garage.length, Car, "vehicles"],
-    ["Active bookings", active.length, CalendarDays, "bookings"],
+    ["Active bookings", active.length, CalendarDays, "bookings?tab=Active"],
     ["Completed services", history.length, ClipboardCheck, "history"],
     ["Pending actions", pending.length, Clock, "notifications"],
   ] as const;
@@ -403,21 +403,18 @@ async function Content({ actor, profile, section, q }: {
             hint="Review paid services from My Bookings."
           />
         ))}
-      {section === "notifications" &&
-        (pending.length ? (
-          <Jobs items={pending} />
-        ) : (
-          <Empty
-            text="You’re all caught up"
-            hint="Bookings needing your attention will appear here."
-          />
-        ))}
+      {section === "notifications" && <>
+        <NotificationBell feed href="/customer/bookings"/>
+        {!!pending.length && <section><h2 className="mb-3 text-lg font-bold">Pending actions</h2><Jobs items={pending}/></section>}
+      </>}
       {section === "profile" && (
         <Card className="max-w-lg space-y-4 p-6">
           <h2 className="font-bold">{actor.name}</h2>
           <p>
-            {actor.email} · {actor.mobile}
+            {[actor.email,actor.mobile].filter(Boolean).join(" · ")}
           </p>
+          <Link href="/forgot-password" className="font-semibold text-brand-700">Reset password</Link>
+          <h3 className="pt-4 font-bold">Default service location</h3>
           <Action action="profile" to="profile" label="Save changes">
             <label>
               Default address
@@ -440,7 +437,7 @@ async function Content({ actor, profile, section, q }: {
           </Action>
         </Card>
       )}
-      {section === "help" && <FaqList items={FAQS} />}
+      {section === "help" && <><FaqList items={FAQS} /><Card className="space-y-3 p-5"><h2 className="font-bold">Need help with a booking?</h2><p>Open an accepted booking to message your mechanic.</p><LinkButton href="/customer/bookings">My bookings</LinkButton></Card></>}
     </Shell>
   );
 }

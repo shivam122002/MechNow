@@ -1,8 +1,9 @@
+import { ServiceTimeline, Timestamp } from "@/components/ServiceTimeline";
 import Link from "next/link";
 import { serviceTime } from "@/lib/booking-location";
 import { BookingChat } from "@/components/BookingChat";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Check, Circle, MapPin, Wrench } from "lucide-react";
+import { ArrowLeft, MapPin, Wrench } from "lucide-react";
 import { Shell } from "@/components/customer/Shell";
 import { BookingActions, ReviewAction } from "@/components/customer/BookingActions";
 import { Card } from "@/components/ui/card";
@@ -11,21 +12,9 @@ import { requirePage } from "@/server/access";
 import { bookingDetail, customer } from "@/server/customer";
 import { validEstimate } from "@/server/booking";
 import { LiveTracking } from "@/components/LiveTracking";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
-const stages = [
-  ["REQUESTED", "Requested"], ["ACCEPTED", "Accepted"],
-  ["ON_THE_WAY", "On the Way"], ["ARRIVED", "Arrived"],
-  ["ESTIMATE_PENDING", "Estimate Pending"], ["ESTIMATE_APPROVED", "Estimate Approved"],
-  ["SERVICE_IN_PROGRESS", "Service in Progress"], ["COMPLETED", "Completed"],
-] as const;
-
-function Timestamp({at}: {at: Date}) {
-  return <time className="block text-xs text-muted" dateTime={at.toISOString()}>
-    {at.toLocaleString("en-IN", {timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST
-  </time>;
-}
-
-export default async function BookingPage({params}:{params:Promise<{id:string}>}) {
+export default async function BookingPage({params,searchParams}:{searchParams:Promise<{saved?:string}>;params:Promise<{id:string}>}) {
   const {id} = await params;
   const destination = "bookings/" + id;
   const actor = await requirePage("/customer/" + destination, {}, "CUSTOMER");
@@ -46,6 +35,7 @@ export default async function BookingPage({params}:{params:Promise<{id:string}>}
   const rejectedAt = recorded.get("ESTIMATE_REJECTED");
 
   return <Shell section="bookings" name={actor.name} area={me.profile.data.location} photo={me.profile.files.photo}>
+    {(await searchParams).saved==="book" && <p role="status" className="feedback feedback-success">Booking request sent</p>}
     <Link href="/customer/bookings" className="inline-flex items-center gap-2 font-semibold text-brand-700">
       <ArrowLeft size={17}/> My bookings
     </Link>
@@ -55,9 +45,7 @@ export default async function BookingPage({params}:{params:Promise<{id:string}>}
         <p className="mt-1 break-all text-sm text-muted">Reference {job.id}</p>
       </div>
       <div className="space-y-2">
-        <p className={"inline-flex rounded-full px-3 py-1 text-sm font-bold " + (closed ? "bg-red-50 text-red-800" : "bg-brand-50 text-brand-700")}>
-          {status.replaceAll("_"," ")}
-        </p>
+        <StatusBadge status={status} />
         {currentTime && <Timestamp at={currentTime}/>}
       </div>
     </header>
@@ -99,22 +87,7 @@ export default async function BookingPage({params}:{params:Promise<{id:string}>}
             <p>{closed ? "Reviews are unavailable for this booking." : "Reviews open after payment is completed."}</p>}
         </Card>
       </div>
-      <Card className="min-w-0 p-5">
-        <h2 className="text-lg font-bold">Service timeline</h2>
-        <ol className="mt-4 space-y-4">
-          {stages.map(([key,label])=>{
-            const at = recorded.get(key);
-            const current = key === status;
-            return <li key={key} aria-current={current ? "step" : undefined}
-              className={"flex items-start gap-3 " + (current ? "font-bold text-brand-700" : at ? "text-ink" : "text-muted")}>
-              {at ? <Check className="text-brand-700" size={18}/> : <Circle size={16}/>}
-              <div>{label}{current && <span className="ml-2 text-xs">Current</span>}
-                {at && <Timestamp at={at}/>}</div>
-            </li>;
-          })}
-        </ol>
-        <p className="mt-4 text-xs text-muted">Times are shown only for recorded events. Repeated stages show the latest event.</p>
-      </Card>
+      <ServiceTimeline recorded={recorded} status={status}/>
     </div>
   </Shell>;
 }

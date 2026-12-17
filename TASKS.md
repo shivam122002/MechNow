@@ -1,5 +1,13 @@
 # MECHNOW Tasks
 
+- [x] Verify multi-provider sorting, card-to-map focus, filter reset and account form keyboard controls. [Follow-up evidence](competition/evidence/testing/2026-12-17-ui-followup.md)
+
+- [ ] Review Wave 3 in all three portals, including live provider behavior, keyboard focus, contrast, clipboard and PDF rendering. [Wave 3 evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave3.md)
+
+- [ ] Wave 2 user review, multi-provider sorting and filter reset checks, live tile and GPS verification, and full visual sweep before sign-off. [Evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave2.md)
+
+- [x] UI blueprint Wave 1 shared status/deep-link/responsive foundation. [Evidence](competition/evidence/testing/2026-12-17-ui-blueprint-wave1.md)
+
 - [ ] Add mechanic active-job tracking, Socket.IO location events, stale/reconnect handling and two-browser GPS verification. [Test evidence](competition/evidence/testing/2026-12-17-gps-tracking.md)
 
 - [ ] Verify live Nominatim responses, long-address rendering and GPS accuracy on mobile. [Test evidence](competition/evidence/testing/2026-12-17-human-readable-location.md)

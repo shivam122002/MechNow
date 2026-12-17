@@ -36,7 +36,7 @@ export function ServiceLocation({address,center}:{address:string;center:Pin|null
     catch { setNotice("Address search is temporarily unavailable. You can enter the address manually."); }
     finally { setBusy(false); }
   }
-  function choose(item:typeof suggestions[number]) { const value={lat:item.lat, lng:item.lon}; pending.current++; setPin(value); setText(item.formattedAddress); setLocationData(item); setSuggestions([]); setNotice(""); setShow(true); }
+  function choose(item:typeof suggestions[number]) { const value={lat:Number(item.lat), lng:Number(item.lon)}; pending.current++; setPin(value); setText(item.formattedAddress); setLocationData(item); setSuggestions([]); setNotice(""); setShow(true); }
 
   function select(value:Pin|null) {
     pending.current++;
@@ -86,8 +86,8 @@ export function ServiceLocation({address,center}:{address:string;center:Pin|null
         <p className="text-sm">Location selected <button type="button" className="p-2 font-semibold text-brand-700" onClick={()=>{select(null);setLocationData(null);}}>Change location</button></p>
         <input type="hidden" name="locationData" value={locationData ? JSON.stringify(locationData) : ""}/>
       </>}
-      <label className="block">Service address
-        <input className="field" name="address" value={text} onChange={e=>setText(e.target.value)}
+      <label className="block" htmlFor="booking-service-address">Service street / landmark address
+        <input className="field" name="address" id="booking-service-address" value={text} onChange={e=>{setText(e.target.value);setLocationData(null)}}
           ref={input=>{input?.setCustomValidity(busy ? "Wait for your location before sending." : "");}}
           required maxLength={240} placeholder="Street, landmark and city"/>
       </label>
@@ -96,15 +96,15 @@ export function ServiceLocation({address,center}:{address:string;center:Pin|null
         <p>{text.trim() || "Enter the service address above."}</p>
         <p className="mt-1">Shared with your mechanic during active service only.</p>
       </div>
-      {coordinates && <label key={coordinates+text} className="flex items-start gap-2">
-        <input type="checkbox" name="confirmPin" value="yes" required/>
-        The pin matches this service address.
+      {coordinates && <label htmlFor="booking-pin-confirm" key={coordinates+text} className="flex items-start gap-2">
+        <input type="checkbox" id="booking-pin-confirm" name="confirmPin" value="yes" required/>
+        Confirm GPS pin matches address
       </label>}
     </fieldset>
     <fieldset className="flex min-w-0 flex-wrap gap-4">
       <legend className="mb-2 font-bold">Service timing</legend>
-      <label><input type="radio" name="timing" value="now" checked={!scheduled} onChange={()=>setScheduled(false)}/> Now</label>
-      <label><input type="radio" name="timing" value="scheduled" checked={scheduled} onChange={()=>setScheduled(true)}/> Scheduled</label>
+      <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-4 py-2.5 has-checked:border-brand-600 has-checked:bg-brand-50"><input type="radio" name="timing" value="now" checked={!scheduled} onChange={()=>setScheduled(false)}/> Now</label>
+      <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-4 py-2.5 has-checked:border-brand-600 has-checked:bg-brand-50"><input type="radio" name="timing" value="scheduled" checked={scheduled} onChange={()=>setScheduled(true)}/> Scheduled</label>
       {scheduled && <label className="w-full min-w-0">Requested date and time (IST)
         <input type="datetime-local" className="field min-w-0" name="scheduledAt" required/>
         <span className="text-sm text-muted">Choose a future time. Your mechanic must accept the request.</span>

@@ -1,3 +1,4 @@
+import { Chart } from "@/components/admin/Chart";
 import Link from "next/link";
 import { Suspense } from "react";
 import Loading from "@/components/PortalLoading";
@@ -25,10 +26,11 @@ import { Table, Directory } from "@/components/admin/Table";
 import { Detail, Service } from "@/components/admin/Detail";
 import { Card } from "@/components/ui/card";
 async function Dashboard({ s }: { s: Row }) {
-  const [pending, latest, activity] = await Promise.all([
+  const [pending, latest, activity, trends] = await Promise.all([
     list("applications", { status: "PENDING_VERIFICATION" }, 4),
     list("bookings", {}, 4),
     list("audit", {}, 5),
+    analytics(),
   ]);
   const metrics = [
     ["Customers", "customers", Users, "customers"],
@@ -40,7 +42,7 @@ async function Dashboard({ s }: { s: Row }) {
       "applications?status=PENDING_VERIFICATION",
     ],
     ["Total bookings", "bookings", CalendarDays, "bookings"],
-    ["Active bookings", "active", Clock, "bookings"],
+    ["Active bookings", "active", Clock, "bookings?status=Active"],
     [
       "Completed bookings",
       "completed",
@@ -116,6 +118,8 @@ async function Dashboard({ s }: { s: Row }) {
           ))}
         </Card>
       </div>
+      <Card><h2 className="px-5 pt-5 font-bold">Bookings by month</h2>
+        {trends[1].length?<Chart items={trends[1]} title="Bookings by month"/>:<p className="p-5">No bookings yet</p>}</Card>
       <Card>
         <h2 className="p-5 text-base font-bold">Recent bookings</h2>
         <Table
@@ -136,10 +140,18 @@ async function Dashboard({ s }: { s: Row }) {
     </>
   );
 }
-async function Reports({ s }: { s: Row }) {
-  const sets = await analytics();
+async function Reports({ s,days }: { s: Row;days:number }) {
+  const sets = await analytics(days);
   return (
     <div className="grid gap-5 xl:grid-cols-2">
+      <form className="flex flex-wrap items-end gap-3 xl:col-span-2">
+        <label>Date range<select name="days" className="field" defaultValue={days}>
+          <option value="0">All time</option>
+          {[30,90,365].map(n=><option key={n} value={n}>Last {n} days</option>)}
+        </select></label>
+        <button className="rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white">Apply</button>
+        <p className="text-sm text-muted">Monthly charts show up to 12 months. Coverage reflects current approvals.</p>
+      </form>
       {["completed", "cancelled"].map((key, i) => (
         <Card className="space-y-3 p-5" key={key}>
           <h2 className="font-bold">
@@ -153,7 +165,7 @@ async function Reports({ s }: { s: Row }) {
               <progress
                 max={Number(s.bookings)}
                 value={Number(s[key])}
-                className="w-full accent-brand-600"
+                aria-label={i?"Cancellation rate":"Completion rate"} className={i?"w-full accent-red-600":"w-full accent-brand-600"}
               />
             </>
           ) : (
@@ -173,7 +185,7 @@ async function Reports({ s }: { s: Row }) {
               ][i]
             }
           </h2>
-          <Table items={items} />
+          <Chart items={items} title={["Registrations by month","Bookings by month","Popular services","Approved mechanic coverage"][i]}/><Table items={items} />
         </Card>
       ))}
     </div>
@@ -206,7 +218,8 @@ async function Content({ actor, section, q }: {
   section: string;
   q: Query;
 }) {
-  const s = await stats();
+  const days=section==="reports" && ["30","90","365"].includes(q.days)?Number(q.days):0;
+  const s = await stats(days);
   return (
     <AdminShell
       section={section}
@@ -224,7 +237,7 @@ async function Content({ actor, section, q }: {
       {section === "dashboard" ? (
         <Dashboard s={s} />
       ) : section === "reports" ? (
-        <Reports s={s} />
+        <Reports s={s} days={days}/>
       ) : section === "settings" ? (
         <Card className="space-y-3 p-6">
           <h2 className="text-lg font-bold">{actor.name}</h2>

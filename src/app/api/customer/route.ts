@@ -212,6 +212,6 @@ async function submit(request: Request) {
       title: "New booking request", message: "A customer has requested your mechanic service.",
       data: {bookingId: created.id},
     });
-    return ok();
+    return Response.json({saved:true,id:created.id});
   });
 }

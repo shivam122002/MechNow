@@ -53,11 +53,11 @@ export default function ServiceMap({center,pin,select}:{
 
   return <div className="space-y-2">
     <p className="text-sm">Tap the map to place a pin, or pan and select the map centre.</p>
-    <div ref={element} className="h-64 w-full overflow-hidden rounded-xl border border-line"/>
+    <div ref={element} className="h-60 w-full overflow-hidden rounded-xl border border-line"/>
     {error && <p role="status">Map unavailable. You can still use GPS or enter an address.</p>}
     <button type="button" className="py-2 font-semibold text-brand-700" onClick={()=>{
       const center = instance.current?.getCenter();
       if (center) select(center.wrap());
-    }}>Use map centre</button>
+    }}>Set Pin Here</button>
   </div>;
 }

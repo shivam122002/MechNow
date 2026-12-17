@@ -32,6 +32,7 @@ export const active = [
 ];
 const done = ["COMPLETED", "PAYMENT_PENDING", "PAYMENT_COMPLETED"];
 export const groups: Record<string, string[]> = {
+  Active: active,
   Pending: ["REQUESTED", "SEARCHING_MECHANIC", "MECHANIC_ASSIGNED"],
   Accepted: ["ACCEPTED"],
   "In progress": active.slice(1),
@@ -162,25 +163,26 @@ export async function related(section: string, id: string) {
     : [];
   return { history, jobs, cars, ratings };
 }
-export async function stats() {
+export async function stats(days=0) {
   const [s] = await rows(
     sql`select (select count(*) from auth_user where role='CUSTOMER') customers,(select count(*) from auth_user where role='MECHANIC') mechanics,(select count(*) from profiles where state='PENDING_VERIFICATION') pending,(select count(*) from complaints where status='OPEN') complaints,(select count(*) from reviews where moderation='REPORTED') reported,count(*) bookings,count(*) filter(where status in (${sql.join(
       active.map((s) => sql`${s}`),
       sql`,`,
-    )})) active,count(*) filter(where status in ('COMPLETED','PAYMENT_PENDING','PAYMENT_COMPLETED')) completed,count(*) filter(where status='CANCELLED') cancelled from bookings`,
+    )})) active,count(*) filter(where status in ('COMPLETED','PAYMENT_PENDING','PAYMENT_COMPLETED')) completed,count(*) filter(where status='CANCELLED') cancelled from bookings ${days?sql`where created >= now()-${days}::int*interval '1 day'`:sql``}`,
   );
   return s;
 }
-export async function analytics() {
+export async function analytics(days=0) {
+  const period=days?sql`where created >= now()-${days}::int*interval '1 day'`:sql``;
   return Promise.all([
     rows(
-      sql`select to_char(created_at,'YYYY-MM') as month,count(*) filter(where role='CUSTOMER') customers,count(*) filter(where role='MECHANIC') mechanics from auth_user where role!='ADMIN' group by 1 order by 1 desc limit 12`,
+      sql`select to_char(created_at,'YYYY-MM') as month,count(*) filter(where role='CUSTOMER') customers,count(*) filter(where role='MECHANIC') mechanics from auth_user where role!='ADMIN' ${days?sql`and created_at >= now()-${days}::int*interval '1 day'`:sql``} group by 1 order by 1 desc limit 12`,
     ),
     rows(
-      sql`select to_char(created,'YYYY-MM') as month,count(*) bookings from bookings group by 1 order by 1 desc limit 12`,
+      sql`select to_char(created,'YYYY-MM') as month,count(*) bookings from bookings ${period} group by 1 order by 1 desc limit 12`,
     ),
     rows(
-      sql`select service,count(*) bookings from bookings group by 1 order by 2 desc limit 12`,
+      sql`select service,count(*) bookings from bookings ${period} group by 1 order by 2 desc limit 12`,
     ),
     rows(
       sql`select data->>'location' area,count(*) mechanics from profiles where state='APPROVED' group by 1 order by 2 desc limit 12`,

@@ -1,14 +1,15 @@
+import { DocumentPreview } from "./DocumentPreview";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { applicationOptions, nextComplaintStatus } from "@/lib/admin-actions";
 import { Card } from "@/components/ui/card";
 import { categories } from "@/lib/catalog";
 import { record, related, type Row } from "@/server/admin";
-import { Table, Value } from "./Table";
+import { Table, Value, caption } from "./Table";
 import { Form } from "./Form";
 export function Service({ row }: { row?: Row }) {
   return (
-    <Form entity="services" action="SAVE" id={row?.id} label="Save category">
+    <Form entity="services" active={row?.status==="ACTIVE"} action="SAVE" id={row?.id} label="Save category">
       <label>
         Service name
         <input
@@ -107,7 +108,7 @@ function Controls({ section, row: r }: { section: string; row: Row }) {
             {["REPORTED", "HIDDEN", "VISIBLE"]
               .filter((s) => s !== status)
               .map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>{caption(s)}</option>
               ))}
           </select>
         </label>
@@ -127,7 +128,7 @@ function Controls({ section, row: r }: { section: string; row: Row }) {
                   ? "Request additional information"
                   : s === "APPROVED" && status === "SUSPENDED"
                     ? "Reactivate"
-                    : s.replaceAll("_", " ")}
+                    : caption(s)}
               </option>
             ))}
           </select>
@@ -159,7 +160,7 @@ export async function Detail({ section, id }: { section: string; id: string }) {
               .map(([k, v]) => (
                 <div key={k}>
                   <dt className="mb-1 capitalize text-muted">
-                    {k === "id" && section === "reviews" ? "Booking" : k}
+                    {k === "id" && section === "reviews" ? "Booking ID" : caption(k)}
                   </dt>
                   <dd className="font-semibold">
                     <Value k={k} v={v} />
@@ -172,13 +173,7 @@ export async function Detail({ section, id }: { section: string; id: string }) {
               <h3 className="font-semibold">Private documents</h3>
               {Object.entries(row).map(([k, v]) =>
                 k.endsWith("_file") && v ? (
-                  <a
-                    key={k}
-                    className="inline-flex min-h-10 items-center rounded-xl bg-white px-3 py-2 font-semibold text-brand-700 shadow-sm hover:bg-brand-50"
-                    href={"/api/admin?" + new URLSearchParams({ id, key: v })}
-                  >
-                    Download {v} document
-                  </a>
+                  <DocumentPreview key={k} name={caption(v)} url={"/api/admin?"+new URLSearchParams({id,key:v})}/>
                 ) : null,
               )}
               {!Object.entries(row).some(

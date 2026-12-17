@@ -1,4 +1,5 @@
 "use client";
+import { usePopover } from "../usePopover";
 import Link from "next/link";
 import { Fragment, useRef, type ReactNode } from "react";
 import {
@@ -47,8 +48,9 @@ export function AdminShell({
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const account=usePopover<HTMLDetailsElement>();
   const sidebar = (
-    <div className="flex min-h-full flex-col gap-2 bg-white p-4">
+    <div className="flex h-full min-h-0 flex-col gap-2 bg-white p-4">
       <Link
         href="/admin/dashboard"
         className="flex items-center gap-2 p-2 text-xl font-extrabold"
@@ -56,7 +58,7 @@ export function AdminShell({
         <Wrench className="rounded-xl bg-brand-600 p-2 text-white" size={38} />
         MechNow
       </Link>
-      <nav>
+      <nav className="min-h-0 flex-1 overflow-y-auto">
         {nav.map(([key, label, Icon, group]) => (
           <Fragment key={key}>
             {group && (
@@ -89,11 +91,15 @@ export function AdminShell({
   );
   return (
     <div className="min-h-screen lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 overflow-auto border-r border-line lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden h-dvh w-64 border-r border-line lg:flex lg:flex-col">
         {sidebar}
       </aside>
       <dialog
+        id="admin-mobile-menu"
         ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Administration navigation"
         aria-labelledby="admin-mobile-menu-title"
         aria-describedby="admin-mobile-menu-description"
         className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 backdrop:bg-ink/40"
@@ -116,6 +122,8 @@ export function AdminShell({
       <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-white px-3 py-4 sm:gap-5 sm:px-8">
         <button
           aria-label="Open menu"
+          aria-expanded={false}
+          aria-controls="admin-mobile-menu"
           className="p-2 lg:hidden"
           onClick={() => dialog.current?.showModal()}
         >
@@ -145,8 +153,8 @@ export function AdminShell({
             </span>
           )}
         </Link>
-        <details className="relative">
-          <summary className="flex items-center gap-2">
+        <details ref={account} className="relative">
+          <summary aria-label="Account menu" className="flex items-center gap-2">
             <span className="grid size-10 place-items-center rounded-full bg-brand-50 font-bold text-brand-700">
               {name[0]}
             </span>
@@ -168,7 +176,7 @@ export function AdminShell({
           </div>
         </details>
       </header>
-      <main className="mx-auto max-w-[1500px] space-y-6 p-4 text-sm [overflow-wrap:anywhere] sm:p-8">
+      <main className="mx-auto max-w-[1500px] space-y-6 p-4 pb-24 text-sm [overflow-wrap:anywhere] sm:p-8 lg:pb-8">
         {children}
       </main>
     </div>

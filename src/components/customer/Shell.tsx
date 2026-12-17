@@ -1,4 +1,5 @@
 "use client";
+import { usePopover } from "../usePopover";
 import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -33,7 +34,7 @@ const workNav = [
   ["dashboard", "Dashboard", LayoutDashboard, "Overview"],
   ["requests", "New Requests", Inbox, "Work management"],
   ["active", "Active Jobs", BriefcaseBusiness],
-  ["completed", "Completed Jobs", CheckCheck],
+  ["completed", "Completed", CheckCheck],
   ["services", "My Services", Wrench, "Business management"],
   ["area", "Service Area", MapPinned],
   ["availability", "Availability", Clock],
@@ -73,6 +74,7 @@ export function Shell({
   const nav = mechanic ? workNav : customerNav;
   const root = mechanic ? "/mechanic/" : "/customer/";
   const dialog = useRef<HTMLDialogElement>(null);
+  const account=usePopover<HTMLDetailsElement>();
   const sidebar = (
     <div className="flex h-full flex-col gap-6 overflow-auto bg-white p-4">
       <Link
@@ -119,7 +121,7 @@ export function Shell({
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-line lg:block">
         {sidebar}
       </aside>
-      <dialog
+      <dialog aria-label="Portal navigation"
         className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 backdrop:bg-ink/40"
         ref={dialog}
       >
@@ -147,7 +149,7 @@ export function Shell({
               : "Welcome, " + name.split(" ")[0]}
           </p>
           <Link
-            href={root + "profile"}
+            href={mechanic?"/mechanic/verification":"/customer/profile"}
             className="flex items-center gap-1 text-sm text-muted"
           >
             {mechanic ? <ShieldCheck size={15} /> : <MapPin size={15} />}
@@ -155,8 +157,8 @@ export function Shell({
           </Link>
         </div>
         <NotificationBell href={mechanic ? "/mechanic/bookings" : "/customer/bookings"} />
-        <details className="relative">
-          <summary className="flex items-center gap-2">
+        <details ref={account} className="relative">
+          <summary aria-label="Account menu" className="flex items-center gap-2">
             <span className="grid size-10 place-items-center overflow-hidden rounded-full bg-brand-50 font-bold text-brand-700">
               {photo ? (
                 <Image src={photo} alt="" width={40} height={40} unoptimized />
@@ -180,7 +182,7 @@ export function Shell({
           </div>
         </details>
       </header>
-      <main className="mx-auto max-w-7xl space-y-6 break-words p-4 pb-32 sm:p-8 sm:pb-32 lg:pb-10">
+      <main className="mx-auto max-w-7xl space-y-6 break-words p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8">
         {children}
       </main>
       <nav
@@ -198,7 +200,7 @@ export function Shell({
           >
             <Icon size={20} />
             {mechanic
-              ? ["Home", "Requests", "Active", "Finished"][i]
+              ? ["Home", "Requests", "Active", "Completed"][i]
               : ["Home", "Find", "Garage", "Bookings"][i]}
           </Link>
         ))}

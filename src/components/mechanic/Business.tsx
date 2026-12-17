@@ -173,14 +173,14 @@ export async function Business({
           </div>
         </Action>
       </Card>
-      <Card className="space-y-3 p-5">
+      <Card className="order-first space-y-3 p-5 md:sticky md:top-20 md:order-last">
         <h2 className="font-bold">Saved location</h2>
         <p>{coverage(d)}</p>
         <p>{d.address?.trim() || (baseAddress(d) ? "Review the base from onboarding and save to confirm." : "Base address not provided.")}</p>
         {coords ? (
           <iframe
             title="Workshop location"
-            className="h-72 w-full rounded-xl"
+            className="h-56 w-full rounded-xl md:h-72"
             referrerPolicy="no-referrer"
             src={
               (process.env.NEXT_PUBLIC_OSM_EMBED_URL ?? "https://www.openstreetmap.org/export/embed.html") + "?bbox=" +
