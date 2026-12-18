@@ -1,0 +1,114 @@
+# MECHNOW Project Progress
+
+Updated 2026-12-18 Ã‚Â· Used-Agent: Codex
+
+## Current checkpoint
+
+Documentation reconstruction is In Progress. Feature work is paused until the eight-document set is validated. The next development checkpoint is Phase 4, subject to owner review at the phase boundary. No runtime tests were run for this documentation-only task.
+
+## Phase status
+
+| Phase | Name | Status | Verified implementation and evidence | Remaining acceptance |
+|---:|---|---|---|---|
+| 0 | Requirements Analysis and Project Planning | Completed | Master prompt, reference audit, requirements, roadmap and acceptance records exist. | Maintain traceability. |
+| 1 | Project Foundation | Completed | Next.js/React/TypeScript/Tailwind, Drizzle, env, layouts and historical build/health evidence. | Repeat current release checks. |
+| 2 | Authentication and Authorization | Completed | Better Auth, roles, protected routes, ownership, reset and SMTP evidence; optional CAPTCHA/OTP are flag-controlled. | Deployment proxy/rate-limit and enabled-provider checks. |
+| 3 | Database and Core Business Modules | Partially Completed | 18 tables, 13 migrations, core services, ownership and race evidence. | Itemized estimates and reproducible migration/recovery evidence. |
+| 4 | Customer Application | In Progress | Dashboard, garage, discovery, booking details, location, chat, notifications and review UI exist. | Verify uninterrupted journey through settlement/review and responsive sign-off. |
+| 5 | Mechanic Application | Partially Completed | Onboarding, approval, availability, jobs, estimates, service area and earnings UI exist. | Live request, tracking, settlement and revision verification. |
+| 6 | Administrator Application | Partially Completed | Applications, complaints, categories, account controls, reports and audit routes exist. | Payment oversight, settings and final permission review. |
+| 7 | Maps and Mechanic Discovery | Partially Completed | MapLibre, pin selection, Nominatim proxy, public profiles and distance logic exist. | Live provider/device GPS, routing and ETA/failure verification. |
+| 8 | Booking Engine and Matching System | Partially Completed | Transition validation, cancellation, assignment checks, locks and audit history exist. | Expiry, reassignment, unanswered requests and concurrency regression. |
+| 9 | Real-Time Functionality | Partially Completed | Persistent notifications, polling chat/location and optional notification relay exist. | Booking rooms, GPS socket events, reconnect/revocation and two-browser checks. |
+| 10 | Service Management and Payment System | Partially Completed | Aggregate estimates, mock/cash settlement, earnings and Razorpay callback path exist. | Webhook, order binding, capture verification, recovery, itemization and invoice. |
+| 11 | Third-Party Integrations | Partially Completed | Email, optional OTP/Turnstile, maps, Socket.IO and Razorpay code exist. | Provider-by-provider delivery, storage, push, routing and sandbox evidence. |
+| 12 | Testing and Quality Assurance | Partially Completed | Vitest, isolated PostgreSQL scripts and dated browser/build evidence exist. | Current full journey, accessibility, load and cross-browser verification. |
+| 13 | Security Review | Partially Completed | Server roles, ownership, validation, uploads and threat model are present. | Payment/webhook, socket, upload, rate-limit and secret review. |
+| 14 | Deployment and Production Preparation | Not Started | Local production-build and migration evidence only. | Hosting, HTTPS, monitoring, backups, restore and deployed smoke tests. |
+| 15 | Post-MVP Enhancements | Not Started | Scope is defined; early GPS/chat overlap is recorded as partial work. | Advanced matching, refunds, payouts, coupons, analytics, fleets, subscriptions. |
+| 16 | Mobile Application Readiness | Not Started | Responsive web foundation. | Stable mobile APIs, push, native auth/booking and Android/iOS checks. |
+
+Completed means implementation and verification are available; historical owner acceptance is preserved separately and does not override source gaps.
+
+## Active pending register
+
+| ID | Phase | Status | Evidence-based next outcome |
+|---|---:|---|---|
+| PAY-001 | 10/13 | Not Started | Add raw-body Razorpay webhook signature verification. No webhook route exists. |
+| PAY-002 | 3/10 | Not Started | Add durable provider-event deduplication. No event table exists. |
+| PAY-003 | 10/13 | Not Started | Persist/bind provider order to booking before checkout. |
+| PAY-004 | 10/13 | Not Started | Verify provider capture state, amount and currency server-side. |
+| PAY-005 | 10 | Not Started | Recover interrupted checkout through webhook/reconciliation. |
+| EST-001 | 3/10 | Not Started | Add itemized estimate compatibility while retaining aggregate legacy fields. |
+| INV-001 | 10 | Not Started | Add printable invoice and billing/tax snapshot if requirements are approved. |
+| INV-002 | 3/10 | In Progress | Verify collision-safe invoice-number retry around the unique constraint. |
+| DB-001 | 3 | In Progress | Reconcile reproducible migration replay/recovery evidence with current journal. |
+| PAY-006 | 10 | In Progress | Verify pending cash/online provider consistency and duplicate behavior. |
+| QA-001 | 12 | In Progress | Run focused payment, webhook, recovery and full-journey tests in the current tree. |
+
+## Documentation reconstruction gate
+
+- [x] Read the complete reconstruction prompt and original Master_Prompt.txt.
+- [x] Inventory repository, branches, 32 non-shallow commits, source modules, migrations, tests and evidence.
+- [x] Preserve the exact Phase 0Ã¢â‚¬â€œ16 roadmap.
+- [x] Consolidate requirements, current/target architecture and actual schema.
+- [x] Record every reachable commit individually in AGENT-USAGE.md with Used-Agent: Codex.
+- [x] Verify source-to-destination transfer map and current references.
+- [x] Remove obsolete project-owned Markdown after the final validation.
+- [x] Validate that exactly eight maintained project Markdown files remain.
+
+## Governance
+
+Every meaningful Codex task reads the eight authoritative documents, inspects implementation, runs relevant checks, updates CHANGELOG.md and AGENT-USAGE.md, updates progress and any affected requirements/architecture/schema, and records commit details when a commit exists. Markdown cannot monitor Git automatically; no such automation is claimed.
+
+
+
+## Consolidated evidence register
+
+The following dated Markdown evidence files were read in full before cleanup. Their useful findings are represented in the phase matrix, pending register and historical agent log; screenshots, scripts, migrations and other non-Markdown assets remain preserved.
+
+- competition/evidence/testing/2026-12-16-access.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-admin-operations.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-admin-portal-ui.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-backend-reliability.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-booking-chat.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-booking-decisions.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-booking-location.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-customer-booking-details.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-customer-portal-ui.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-mechanic-portal-ui.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-mechanic.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-onboarding.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-public-discovery.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-public-profiles.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-responsive-error-polish.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-service-area.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-16-ui-improvements.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-dialogs.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-gps-tracking.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-human-readable-location.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-invoice-payment-records.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-onboarding-layout.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-payment-mock-ui.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-phase2-auth.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-phase2-smtp.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-phase3-core.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-razorpay-initial.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-realtime-notifications.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-ui-blueprint-wave1.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-ui-blueprint-wave2.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-ui-blueprint-wave3.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+- competition/evidence/testing/2026-12-17-ui-followup.md: dated verification record read during reconstruction; its claims are preserved as historical evidence and reconciled against current source in the phase matrix above.
+
+
+
+
+## Reconstruction verification result
+
+- `npm run typecheck`: passed.
+- `npm run lint`: completed without a nonzero exit code; existing informational output was reported by ESLint.
+- `npm run build`: passed; Next generated 17 routes.
+- `npm test -- --run`: blocked in this sandbox by Vitest worker `spawn EPERM`; no test result is claimed from that run.
+- `git diff --check`: no whitespace errors; Git only reported normal line-ending warnings.
+- Maintained Markdown count: exactly 8. Application source, schema, migrations, scripts, screenshots and other non-Markdown assets were not removed.
+

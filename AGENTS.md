@@ -54,3 +54,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 <!-- END:nextjs-agent-upgrade -->
 At each phase boundary, report verification and give the user a chance to test. Wait for their go-ahead before advancing.
 Use C:\Users\shiva\Downloads\mechnow-mechanic-marketplace-development\src as the primary UI reference for every screen. Inspect the corresponding local page before editing. Match its hierarchy, spacing, controls and responsive navigation using the approved navy and teal palette. Check both narrow mobile and desktop layouts at each UI checkpoint.
+
+## Documentation governance
+- The authoritative maintained documentation set is exactly AGENTS.md, REQUIREMENTS.md, CHANGELOG.md, AGENT-USAGE.md, DATABASE_DESIGN.md, SYSTEM_ARCHITECTURE.md, PROJECT_ROADMAP.md and PROJECT_PROGRESS.md. The original Master_Prompt.txt is preserved as a source artifact.
+- Before every meaningful task, read the relevant sections of all eight documents, inspect source and evidence, and distinguish implemented behavior from plans and historical claims.
+- After every meaningful Codex activity, update CHANGELOG.md and AGENT-USAGE.md. Update REQUIREMENTS.md, SYSTEM_ARCHITECTURE.md, DATABASE_DESIGN.md, PROJECT_ROADMAP.md or PROJECT_PROGRESS.md when the change affects them. Record Used-Agent: Codex and actual verification only.
+- A phase or task is complete only after implementation, server/persistence checks where applicable, relevant tests, synchronized documentation and owner review. Markdown does not automatically monitor Git commits.

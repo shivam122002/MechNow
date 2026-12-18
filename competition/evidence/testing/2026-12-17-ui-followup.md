@@ -1,7 +1,0 @@
-# UI blueprint follow-up · 17 December 2026
-
-- GLOB-05 · src/components/AuthForm.tsx now groups registration passwords, offers independent password visibility, keeps the submit control busy during login navigation, associates mismatches with confirmation and removes the recovery self-link. Edge tested /login, /register, /mechanic/register, /forgot-password and /reset-password at 320, 375, 768 and 1440px. Tab focus, Space/Enter toggling, 44px targets, input retention and field order passed. Computed contrast on the mismatch alert was 5.91:1.
-- GLOB-03 · src/components/admin/Table.tsx now uses src/components/ui/StatusBadge.tsx. Admin table checks and six-page, nine-width sweep passed.
-- CUST-02 · scripts/check-portals.mjs now verifies two approved mechanics in a temporary schema. Nearest and Highest Rated produced different expected first results. Focusing the card highlighted the marker. Clear filters reset the vehicle, location and URL.
-- npm run build, npm run typecheck, npm run lint and npm test passed. Vitest reported 56 passed and 8 skipped. Both production Edge runs using node --env-file=.env.local scripts/check-public-profile.mjs with and without --wave3 passed. Isolated schemas removed. Prior Next output preserved under ignored node_modules to avoid OneDrive cleanup errors.
-- These checks do not cover live GPS, map quality, native clipboard permissions, visual PDF fidelity or full WCAG conformance. No roadmap phase advanced.
