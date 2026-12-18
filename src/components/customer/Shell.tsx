@@ -62,6 +62,7 @@ export function Shell({
   name,
   area,
   photo,
+  homeHref = "/",
   children,
 }: {
   section: string;
@@ -69,6 +70,7 @@ export function Shell({
   name: string;
   area: string;
   photo?: string;
+  homeHref?: string;
   children: ReactNode;
 }) {
   const nav = mechanic ? workNav : customerNav;
@@ -78,7 +80,7 @@ export function Shell({
   const sidebar = (
     <div className="flex h-full flex-col gap-6 overflow-auto bg-white p-4">
       <Link
-        href="/"
+        href={homeHref}
         className="flex items-center gap-2 px-2 py-2 text-xl font-extrabold"
       >
         <Wrench className="rounded-lg bg-brand-600 p-2 text-white" size={36} />

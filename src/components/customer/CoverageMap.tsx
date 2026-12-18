@@ -4,8 +4,8 @@ import {Map as MapLibre,Marker,LngLatBounds,NavigationControl,setWorkerUrl} from
 import "maplibre-gl/dist/maplibre-gl.css";
 import type {Shop} from "./Directory";
 
-export default function CoverageMap({list,selected,choose,visible}:{
-  list:Shop[];selected:string;choose:(id:string)=>void;visible:boolean
+export default function CoverageMap({list,selected,choose,visible,customer}:{
+  list:Shop[];selected:string;choose:(id:string)=>void;visible:boolean;customer?:{lat:number;lng:number}|null
 }){
   const root=useRef<HTMLDivElement>(null);
   const map=useRef<MapLibre|null>(null);
@@ -42,6 +42,13 @@ export default function CoverageMap({list,selected,choose,visible}:{
       pins.set(shop.id,new Marker({element:el}).setLngLat(shop.coords).addTo(instance));
       bounds.extend(shop.coords);
     }
+    if (customer && Number.isFinite(customer.lat) && Number.isFinite(customer.lng)) {
+      const el=document.createElement("div");
+      el.className="grid size-11 place-items-center rounded-full border-4 border-white bg-[#12304A] text-xs font-bold text-white shadow-lg";
+      el.textContent="You"; el.title="You are here"; el.setAttribute("aria-label","You are here");
+      new Marker({element:el}).setLngLat([customer.lng,customer.lat]).addTo(instance);
+      bounds.extend([customer.lng,customer.lat]);
+    }
     const fit=()=>{
       if(container.clientWidth && !bounds.isEmpty()){
         instance.resize();
@@ -52,7 +59,7 @@ export default function CoverageMap({list,selected,choose,visible}:{
     resize.observe(container);
     fit();
     return ()=>{resize.disconnect();pins.clear();instance.remove();map.current=null};
-  },[list]);
+  },[list,customer]);
   useEffect(()=>{
     markers.current.forEach((marker,id)=>marker.getElement().setAttribute("aria-pressed",String(id===selected)));
     const pin=markers.current.get(selected);
@@ -61,7 +68,7 @@ export default function CoverageMap({list,selected,choose,visible}:{
   return <>
     <div ref={root} className="h-full w-full"/>
     <p role="status" className="absolute top-3 left-3 max-w-[70%] rounded-lg bg-white px-3 py-2 text-xs shadow">
-      {error?"Map unavailable. Use the list to book.":!list.some(m=>m.coords)?"No mapped service areas":list.some(m=>m.id===selected&&!m.coords)?"Service area unavailable":"Approximate service areas"}
+      {error?"Map unavailable. Use the list to book.":!customer?"Your location is unavailable; showing mechanic locations.":!list.some(m=>m.coords)?"No mapped service areas":list.some(m=>m.id===selected&&!m.coords)?"Service area unavailable":"You are here · Approximate service areas"}
     </p>
   </>;
 }

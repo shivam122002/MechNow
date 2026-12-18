@@ -16,7 +16,7 @@ export default async function MechanicBooking({params,searchParams}:{params:Prom
   const active=["ACCEPTED","ON_THE_WAY","ARRIVED","ESTIMATE_PENDING","ESTIMATE_APPROVED","SERVICE_IN_PROGRESS"].includes(job.status);
   const section=job.status==="REQUESTED"?"requests":active?"active":"completed";
   const pin=active && point(job.servicePoint || "");
-  return <Shell section={section} mechanic={{count:0,revisions:0}} name={actor.name} area="Mechanic workspace">
+  return <Shell section={section} mechanic={{count:0,revisions:0}} name={actor.name} area="Mechanic workspace" homeHref="/mechanic/dashboard">
     {query.saved==="cash"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Cash payment confirmation saved.</p>}
     <Link href={"/mechanic/"+section} className="font-semibold text-brand-700">← Back to jobs</Link>
     <h1 className="text-2xl font-bold">Booking details</h1>

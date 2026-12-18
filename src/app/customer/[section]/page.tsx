@@ -277,6 +277,7 @@ async function Content({ actor, profile, section, q }: {
       name={actor.name}
       area={profile.data.location}
       photo={profile.files.photo}
+      homeHref="/customer/dashboard"
     >
       {feedback[q.saved] && Object.hasOwn(feedback, q.saved) && (
         <p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">

@@ -214,3 +214,42 @@ Updated public navigation and design tokens, split customer and mechanic flows, 
 - Used-Agent: Codex.
 - Verification: TypeScript and ESLint passed.
 
+## 2026-12-18 — Customer discovery map markers
+
+- Change category: Bug fix / UX.
+- Summary: Added the customer “You are here” marker and synchronized it with the same filtered mechanic dataset used by the listing. Existing mechanic marker references remain keyed by mechanic ID, so hover and selection no longer replace the marker collection.
+- Affected modules: `src/components/customer/CoverageMap.tsx`, `src/components/customer/Directory.tsx`.
+- Used-Agent: Codex.
+- Verification: TypeScript and ESLint passed.
+
+## 2026-12-18 — Role-aware logo navigation
+
+- Change category: Navigation fix.
+- Summary: Authenticated logos now resolve to the trusted actor's customer, mechanic, or admin dashboard; public guest logos remain linked to `/`.
+- Affected modules: `src/components/customer/Shell.tsx`, `src/components/admin/Shell.tsx`, `src/components/layout/SiteHeader.tsx`, portal route headers, and portal page callers.
+- Used-Agent: Codex.
+- Verification: TypeScript and ESLint passed.
+
+## 2026-12-18 — Mechanic presence on logout and disconnect
+
+- Change category: Reliability / security.
+- Summary: Added a server-side logout presence endpoint, multi-session-aware offline handling, and Socket.IO disconnect expiry for stale mechanic availability. Discovery and booking eligibility continue to use the existing `profiles.online` source of truth.
+- Affected modules: `src/app/api/presence/logout/route.ts`, `src/components/Logout.tsx`, `scripts/realtime-server.mjs`.
+- Used-Agent: Codex.
+- Verification: TypeScript, ESLint, and realtime-server syntax checks passed.
+
+## 2026-12-18 — Presence status freshness
+
+- Change category: Reliability.
+- Summary: Forced mechanic discovery to remain dynamic and made the logout presence request explicitly include credentials and bypass browser caching. The endpoint now reports whether the mechanic was taken offline and how many active sessions remain.
+- Used-Agent: Codex.
+- Verification: Pending after this diagnostic adjustment.
+
+## 2026-12-18 — Active booking logout protection
+
+- Change category: Security / workflow reliability.
+- Summary: Added server-side logout eligibility checks and reusable dialogs for customer pending requests and accepted/ongoing services. Blocked logout preserves the session and active presence; allowed logout retains the existing mechanic offline transition.
+- Affected modules: `src/server/logout-protection.ts`, `src/app/api/presence/logout/check/route.ts`, `src/app/api/presence/logout/route.ts`, `src/components/Logout.tsx`.
+- Used-Agent: Codex.
+- Verification: TypeScript and ESLint passed.
+

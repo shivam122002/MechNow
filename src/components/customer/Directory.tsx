@@ -1,11 +1,12 @@
 "use client";
 import dynamic from "next/dynamic";
-import {useRef,useState} from "react";
+import {useMemo,useRef,useState} from "react";
 import {BadgeCheck, MapPin} from "lucide-react";
 import {categories} from "@/lib/catalog";
 import {Button,LinkButton} from "@/components/ui/button";
 import {Locate} from "./Locate";
 import {BookingDrawer} from "./BookingDrawer";
+import {point} from "@/lib/distance";
 
 const CoverageMap=dynamic(()=>import("./CoverageMap"),{ssr:false,loading:()=> <p role="status">Loading map…</p>});
 export type Shop={
@@ -19,6 +20,7 @@ export function Directory({q,list,garage,address,services}:{
   q:Record<string,string>;list:Shop[];garage?:Car[];address:string;services:string[]
 }){
   const [selected,select]=useState("");
+  const customer=useMemo(()=>point(q.location||""),[q.location]);
   const [booking,book]=useState(garage ? list.find(m=>m.id===q.mechanic):undefined);
   const [map,showMap]=useState(false);
   const [sort,setSort]=useState("Nearest");
@@ -65,7 +67,7 @@ export function Directory({q,list,garage,address,services}:{
         {results.map(m=><Result key={m.id} m={m} active={selected===m.id} highlight={()=>select(m.id)} book={garage?()=>book(m):undefined}/>)}
       </div>
       <aside className={(map?"":"hidden ")+"relative h-[60dvh] overflow-hidden rounded-2xl border border-line bg-brand-50 lg:sticky lg:top-20 lg:col-span-6 lg:block lg:h-[calc(100dvh-11rem)] lg:min-h-[420px] xl:col-span-7"}>
-        <CoverageMap list={list} selected={selected} visible={map} choose={id=>{
+        <CoverageMap list={list} customer={customer} selected={selected} visible={map} choose={id=>{
           select(id);showMap(false);
           requestAnimationFrame(()=>document.getElementById("shop-"+id)?.scrollIntoView({block:"center"}));
         }}/>

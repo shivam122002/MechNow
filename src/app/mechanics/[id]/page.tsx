@@ -6,6 +6,7 @@ import { SiteHeader, SiteFooter } from "@/components/layout/SiteHeader";
 import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { publicMechanics, bookingPath } from "@/server/public-mechanics";
+import { dashboard } from "@/server/access";
 
 export const metadata = { title: "Mechanic profile | MECHNOW" };
 
@@ -14,7 +15,7 @@ export default async function Profile({params}:{params:Promise<{id:string}>}) {
   const [[m], viewer] = await Promise.all([publicMechanics({id}), current()]);
   if (!m) notFound();
   return <>
-    <SiteHeader signedIn={!!viewer} />
+    <SiteHeader signedIn={!!viewer} homeHref={viewer ? dashboard(viewer.role) : "/"} />
     <main className="mx-auto max-w-4xl space-y-5 px-4 py-8">
       <Link href="/find-mechanic" className="inline-flex items-center gap-2 py-2 font-semibold text-brand-700">
         <ArrowLeft size={18} /> Find a mechanic

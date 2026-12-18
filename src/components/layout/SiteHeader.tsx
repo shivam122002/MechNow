@@ -1,12 +1,12 @@
 import { Wrench } from "lucide-react";
 import Link from "next/link";
 
-export function SiteHeader({ signedIn = false }: { signedIn?: boolean } = {}) {
+export function SiteHeader({ signedIn = false, homeHref = "/" }: { signedIn?: boolean; homeHref?: string } = {}) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link
-          href="/"
+          href={homeHref}
           className="flex items-center gap-2 text-base sm:text-lg font-extrabold"
         >
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white">
@@ -41,7 +41,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean } = {}) {
               <Link href="/#faq">FAQ</Link>
             </nav>
           </details>
-          {signedIn ? <Link href="/dashboard" className="text-sm font-semibold text-brand-700">Dashboard</Link> : <>
+          {signedIn ? <Link href={homeHref === "/" ? "/dashboard" : homeHref} className="text-sm font-semibold text-brand-700">Dashboard</Link> : <>
           <Link href="/login" className="text-sm">
             Log in
           </Link>

@@ -150,6 +150,7 @@ async function Content({ actor, section, p, searchParams }: {
       name={actor.name}
       photo={p.files.photo}
       area={state}
+      homeHref="/mechanic/dashboard"
     >
       {saved && (
         <p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">

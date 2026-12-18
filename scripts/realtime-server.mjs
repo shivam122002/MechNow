@@ -28,7 +28,19 @@ io.on("connection",socket=>{
     } catch { done({ok:false,error:"Booking unavailable"}); }
   });
   socket.on("booking:leave",bookingId=>{if(typeof bookingId === "string") socket.leave(`booking:${bookingId}`);});
-  socket.on("disconnect",()=>{for(const key of joined.keys()) if(key.startsWith(`${socket.id}:`)) joined.delete(key);});
+  socket.on("disconnect",()=>{
+    for(const key of joined.keys()) if(key.startsWith(`${socket.id}:`)) joined.delete(key);
+    if(user.role === "MECHANIC") {
+      setTimeout(async()=>{
+        const stillConnected=[...io.sockets.sockets.values()].some(item=>item.data.user?.id===user.id);
+        if(stillConnected) return;
+        try {
+          await pool.query("update profiles set online=false where id=$1 and online=true",[user.id]);
+          io.emit("presence:changed",{userId:user.id,online:false});
+        } catch { /* database remains authoritative */ }
+      },30000);
+    }
+  });
 });
 let watermark = new Date(0);
 let messageWatermark = 0;

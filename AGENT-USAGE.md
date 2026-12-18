@@ -1724,3 +1724,33 @@ Read AGENTS.md, relevant REQUIREMENTS.md, PROJECT_ROADMAP.md, PROJECT_PROGRESS.m
 - Work: Implemented server-side OSRM routing with authorization, ETA display, and direct-line fallback for live booking tracking.
 - Verification: `npm run typecheck` passed; `npm run lint` passed.
 
+## 2026-12-18 — Customer discovery map
+
+- Used-Agent: Codex.
+- Work: Added customer location marker support to the discovery map while preserving all eligible mechanic markers and card/map synchronization.
+- Verification: `npm run typecheck` passed; `npm run lint` passed.
+
+## 2026-12-18 — Role-aware logo navigation
+
+- Used-Agent: Codex.
+- Work: Updated shared and portal logo links to use trusted session role dashboard destinations, including nested and public authenticated pages.
+- Verification: `npm run typecheck` passed; `npm run lint` passed.
+
+## 2026-12-18 — Mechanic presence reliability
+
+- Used-Agent: Codex.
+- Work: Added authenticated server-side offline transition before logout, retained availability for other active sessions, and added Socket.IO disconnect expiry with a 30-second grace period.
+- Verification: `npm run typecheck` passed; `npm run lint` passed; `node --check scripts/realtime-server.mjs` passed.
+
+## 2026-12-18 — Presence diagnostic adjustment
+
+- Used-Agent: Codex.
+- Work: Added no-store/credentialed logout presence request and forced dynamic discovery rendering to avoid stale online results.
+- Verification: Pending after this adjustment.
+
+## 2026-12-18 — Active booking logout protection
+
+- Used-Agent: Codex.
+- Work: Added server-enforced booking lifecycle checks before logout, pending-request confirmation, and ongoing-service blocking navigation for customer and mechanic portals.
+- Verification: `npm run typecheck` passed; `npm run lint` passed.
+

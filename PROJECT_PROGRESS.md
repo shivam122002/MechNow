@@ -127,4 +127,8 @@ The following dated Markdown evidence files were read in full before cleanup. Th
 - [x] Added OSM tile-host fallback list and MapLibre resize after load for blank-container cases.
 - [x] MapLibre now owns the explicitly sized outer container; marker overlay is a sibling layer and canvas fills the container.
 - [x] Optional OSRM road route and ETA integration added through an authorized booking-scoped server proxy; direct-line fallback remains available when routing is unavailable.
+- [x] Customer discovery map now renders a distinct customer marker alongside every eligible mechanic with valid coordinates; card hover/click continues to highlight without removing other markers.
+- [x] Logo navigation is role-aware across customer, mechanic, admin, setup, and authenticated public-page headers; guests continue to use `/`.
+- [x] Mechanic logout now clears authoritative online availability before session sign-out, preserving online status only when another active session remains; realtime disconnects expire availability after a grace period.
+- [x] Logout protection now checks all user bookings server-side: customer pending requests warn, accepted/ongoing services block logout, and terminal states permit logout.
 

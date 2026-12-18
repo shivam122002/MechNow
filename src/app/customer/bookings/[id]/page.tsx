@@ -36,7 +36,7 @@ export default async function BookingPage({params,searchParams}:{searchParams:Pr
   const rejectedAt = recorded.get("ESTIMATE_REJECTED");
 
   const query=await searchParams;
-  return <Shell section="bookings" name={actor.name} area={me.profile.data.location} photo={me.profile.files.photo}>
+  return <Shell section="bookings" name={actor.name} area={me.profile.data.location} photo={me.profile.files.photo} homeHref="/customer/dashboard">
       {query.saved==="payment"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Mock payment completed successfully.</p>}
       {query.saved==="cash"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Cash payment confirmation saved.</p>}
       {query.saved==="cash-request"&&<p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-700">Cash payment requested. Your mechanic will confirm after receiving it.</p>}

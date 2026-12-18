@@ -14,6 +14,7 @@ import { Business } from "@/components/Business";
 import { categories, stages } from "@/lib/catalog";
 import Link from "next/link";
 import { baseAddress } from "@/lib/service-area";
+import { dashboard } from "@/server/access";
 
 function Progress({step,total}:{step:number;total:number}){
   return <div className="space-y-3">
@@ -54,7 +55,7 @@ export default async function Portal({
     id = actor.id;
   const header = (
     <header className="flex items-center justify-between gap-3 border-b border-line pb-4">
-      <Link href="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-xl font-extrabold text-ink">
+      <Link href={dashboard(actor.role)} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-xl font-extrabold text-ink">
         <Wrench size={34} className="rounded-xl bg-brand-600 p-2 text-white"/>MechNow
       </Link>
       <div className="shrink-0 whitespace-nowrap text-sm font-semibold text-muted hover:text-brand-700 [&_button]:min-h-11"><Logout /></div>
