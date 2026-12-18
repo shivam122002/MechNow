@@ -1754,3 +1754,9 @@ Read AGENTS.md, relevant REQUIREMENTS.md, PROJECT_ROADMAP.md, PROJECT_PROGRESS.m
 - Work: Added server-enforced booking lifecycle checks before logout, pending-request confirmation, and ongoing-service blocking navigation for customer and mechanic portals.
 - Verification: `npm run typecheck` passed; `npm run lint` passed.
 
+## 2026-12-18 — README reconstruction
+
+- Used-Agent: Codex.
+- Work: Reviewed the package scripts, requirements, roadmap, architecture, progress matrix and environment template, then authored the project README from the current source and evidence.
+- Verification: `git diff --check` passed.
+

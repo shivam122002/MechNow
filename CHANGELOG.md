@@ -253,3 +253,10 @@ Updated public navigation and design tokens, split customer and mechanic flows, 
 - Used-Agent: Codex.
 - Verification: TypeScript and ESLint passed.
 
+## 2026-12-18 — Repository README
+
+- Change category: Documentation.
+- Summary: Added `README.md` with an implementation-accurate local setup guide, role journeys, environment reference, routes, demo walkthrough, verification commands, security guidance, known limitations and project-document links.
+- Used-Agent: Codex.
+- Verification: `git diff --check` passed.
+

@@ -131,4 +131,5 @@ The following dated Markdown evidence files were read in full before cleanup. Th
 - [x] Logo navigation is role-aware across customer, mechanic, admin, setup, and authenticated public-page headers; guests continue to use `/`.
 - [x] Mechanic logout now clears authoritative online availability before session sign-out, preserving online status only when another active session remains; realtime disconnects expire availability after a grace period.
 - [x] Logout protection now checks all user bookings server-side: customer pending requests warn, accepted/ongoing services block logout, and terminal states permit logout.
+- [x] Added a professional repository README covering setup, environment configuration, demo journeys, routes, verification, security, status and documentation links.
 
