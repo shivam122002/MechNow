@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import { bookingLocations, bookings } from "@/db/schema";
+import { user } from "@/db/auth";
 import { current } from "@/server/profile";
 import { trackingPoint, trackingStatuses } from "@/lib/tracking";
 
@@ -15,7 +16,12 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
   const id=(await params).id; if(!idSchema.safeParse(id).success) return Response.json({error:"Invalid booking"},{status:400});
   const {actor,job}=await participant(id); if(!actor) return Response.json({error:"Login required"},{status:401}); if(!job) return Response.json({error:"Booking unavailable"},{status:404});
   if(!trackingStatuses.includes(job.status as typeof trackingStatuses[number])) return Response.json({enabled:false,locations:[]});
-  const locations=await getDatabase().select().from(bookingLocations).where(eq(bookingLocations.booking,id));
+  const locations=await getDatabase().select({
+    id:bookingLocations.id, booking:bookingLocations.booking, userId:bookingLocations.userId,
+    role:user.role, latitude:bookingLocations.latitude, longitude:bookingLocations.longitude,
+    accuracy:bookingLocations.accuracy, heading:bookingLocations.heading, speed:bookingLocations.speed,
+    recordedAt:bookingLocations.recordedAt,
+  }).from(bookingLocations).innerJoin(user,eq(user.id,bookingLocations.userId)).where(eq(bookingLocations.booking,id));
   return Response.json({enabled:true,locations});
 }
 export async function POST(request:Request,{params}:{params:Promise<{id:string}>}) {

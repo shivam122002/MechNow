@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card";
 import { Jobs } from "@/components/mechanic/Jobs";
 import { Business } from "@/components/mechanic/Business";
 import { mechanicFinancials } from "@/server/payments";
+import { LiveTracking } from "@/components/LiveTracking";
 const pages = [
   "dashboard",
   "requests",
@@ -285,6 +286,16 @@ async function Content({ actor, section, p, searchParams }: {
                 )}
                 online={p.online}
               />
+              {section === "active" && queue[0] && (
+                <Card className="space-y-3 p-5">
+                  <div>
+                    <h2 className="font-bold">Live job location</h2>
+                    <p className="text-sm text-muted">Tracking the selected active job. Open its details to review the full timeline.</p>
+                  </div>
+                  <LiveTracking bookingId={queue[0].job.id}/>
+                  <Link className="font-semibold text-brand-700" href={`/mechanic/bookings/${queue[0].job.id}`}>Open job details →</Link>
+                </Card>
+              )}
             </>
           )}
           {["services", "area"].includes(section) && (

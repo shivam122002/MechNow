@@ -35,6 +35,7 @@ body { background: var(--color-canvas); color: var(--color-ink); font-family: va
 .mn-marker-customer { background: #dc2626; }
 .mn-marker-pin { background: #142D46; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+.mechnow-map-container .maplibregl-canvas { width: 100% !important; height: 100% !important; }
 @keyframes mn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .mn-pulse { animation: mn-pulse 1.6s ease-in-out infinite; }
 @layer base {

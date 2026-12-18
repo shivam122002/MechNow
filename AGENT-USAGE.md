@@ -1643,12 +1643,74 @@ The historical records preserve all 32 reachable commits oldest-to-newest, their
 
 Read AGENTS.md, relevant REQUIREMENTS.md, PROJECT_ROADMAP.md, PROJECT_PROGRESS.md, relevant architecture/database sections and related commit entries before implementation. After implementation run relevant checks and update CHANGELOG.md and this log. Update progress, architecture, schema, requirements and roadmap when affected. Record each resulting commit separately with full hash, original message, author, committer, Used-Agent: Codex, complete file inventory, changes, verification and limitations. Until a commit exists label the activity uncommitted. Markdown does not automatically monitor commits.
 
-## Current activity Ã¢â‚¬â€ 2026-12-18
+## Current activity ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 2026-12-18
 
 - Used-Agent: Codex.
 - Task: Documentation reconstruction; uncommitted.
 - Completed: Captured all 32 reachable hashes, identities, dates, messages and non-merge numstat inventories.
 - Completed: Diff inventories, merge integration records, CODEX_USAGE/evidence consolidation, architecture/database/requirements reconstruction and Markdown cleanup. Final validation is recorded in PROJECT_PROGRESS.md.
+
+### Committed activity â€” booking-scoped realtime transport
+
+- Used-Agent: Codex.
+- Files modified: `scripts/realtime-server.mjs`, `src/components/BookingChat.tsx`, `src/components/LiveTracking.tsx`, `CHANGELOG.md`, `PROJECT_PROGRESS.md`.
+- Changes: Added server-authorized booking room membership, persisted message/location event polling, client Socket.IO subscriptions, reconnect/error feedback and Better Auth session revalidation.
+- Database/architecture impact: No schema change. The existing modular monolith and HTTP polling fallback remain in use.
+- Verification: Pending command results are recorded in `PROJECT_PROGRESS.md`; no commit hash exists for this activity yet.
+
+### Committed activity â€” live tracking portal completion pass
+
+- Used-Agent: Codex.
+- Files modified: `src/app/mechanic/[section]/page.tsx`, `src/app/api/bookings/[id]/location/route.ts`, `src/components/TrackingMap.tsx`, `src/components/LiveTracking.tsx`, `CHANGELOG.md`, `PROJECT_PROGRESS.md`.
+- Changes: Added mechanic active-job tracking, role-labelled markers and legend, direct participant connection line, freshness/transport indicators and role metadata in authorized location responses.
+- Database/architecture impact: No schema change; existing latest-location persistence and optional Socket.IO/polling architecture retained.
+- Verification: TypeScript, lint and realtime server syntax checks passed. Road routing/ETA and deployed two-browser verification remain pending.
+- Follow-up: MapLibre load-order race fixed; TypeScript, lint, production build (17 routes) and realtime server syntax passed.
+
+### Committed activity â€” tracking marker clarity
+
+- Used-Agent: Codex.
+- Files modified: `src/components/TrackingMap.tsx`, `src/components/LiveTracking.tsx`, `CHANGELOG.md`, `PROJECT_PROGRESS.md`.
+- Changes: Added explicit C/M pins, participant count, waiting states and permission guidance when a participant has not shared GPS.
+- Verification: TypeScript and lint passed.
+
+### Commit: ed75eaf
+
+- Full Commit: `ed75eaf` (fix realtime tracking map and booking rooms)
+- Commit Date: 2026-12-18
+- Used-Agent: Codex.
+- Change Type: Bug fix and realtime enhancement.
+- Files committed: 10 files; 286 insertions, 55 deletions.
+- Verification: TypeScript and lint passed; production build had a known OneDrive `.next` unlink EPERM during the marker-rendering retry.
+- Remaining: Production Socket.IO deployment, two-browser reconnect/revocation checks and road routing/ETA remain pending.
+
+### Committed activity â€” permanent MapLibre container lifecycle fix
+
+- Used-Agent: Codex.
+- Files modified: `src/components/TrackingMap.tsx`, `src/app/globals.css`, `CHANGELOG.md`, `PROJECT_PROGRESS.md`.
+- Changes: Initialized MapLibre on the explicit outer map container, moved the HTML marker overlay to a sibling layer, and forced canvas dimensions to fill the container.
+- Verification: TypeScript and lint passed.
+
+### Committed activity â€” tracking map tile rendering fix
+
+- Used-Agent: Codex.
+- Files modified: `src/components/TrackingMap.tsx`, `CHANGELOG.md`, `PROJECT_PROGRESS.md`.
+- Changes: Added standard OpenStreetMap tile-host fallback URLs and forced map resize after container load; GPS and marker data are unchanged.
+- Verification: TypeScript and lint passed.
+
+### Committed activity â€” tracking marker rendering fix
+
+- Used-Agent: Codex.
+- Files modified: `src/components/TrackingMap.tsx`, `CHANGELOG.md`, `PROJECT_PROGRESS.md`.
+- Changes: Added explicit inline marker styling, stable marker cleanup and visual offsets for overlapping participant coordinates without altering stored GPS values.
+- Verification: TypeScript and lint passed. Build retry was blocked by the known OneDrive `.next` unlink EPERM.
+
+### Committed activity â€” tracking marker rendering fallback
+
+- Used-Agent: Codex.
+- Files modified: `src/components/TrackingMap.tsx`, `CHANGELOG.md`, `PROJECT_PROGRESS.md`.
+- Changes: Added a synchronized map-projected HTML overlay for visible customer/mechanic pins and identical-coordinate offsets, while retaining native MapLibre markers.
+- Verification: TypeScript and lint passed.
 
 
 

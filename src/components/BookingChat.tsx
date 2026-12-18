@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { io } from "socket.io-client";
 
 type Message = {id:number; mine:boolean; created:string; body:string};
 type Page = {messages:Message[]; more:boolean; canSend:boolean};
@@ -30,6 +31,19 @@ export function BookingChat({id}:{id:string}) {
   const retry = useRef<{body:string;clientId:string} | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const newest = history.at(-1)?.id;
+
+  useEffect(()=>{
+    const endpoint=process.env.NEXT_PUBLIC_SOCKET_IO_URL;
+    if(!endpoint) return;
+    const socket=io(endpoint,{withCredentials:true,timeout:6000,reconnection:true,reconnectionAttempts:8});
+    socket.on("connect",()=>socket.emit("booking:join",id));
+    socket.on("booking:message",(message:{id:number;sender:string;body:string;created:string})=>{
+      setHistory(old=>old.some(item=>item.id===message.id)?old:old.concat({id:message.id,mine:false,body:message.body,created:message.created}));
+    });
+    socket.on("connect_error",()=>setError("Realtime connection unavailable. Polling continues."));
+    socket.on("disconnect",()=>setError("Realtime connection interrupted. Polling continues."));
+    return ()=>{socket.emit("booking:leave",id);socket.disconnect();};
+  },[id]);
 
   useEffect(()=>{
     const el = log.current;

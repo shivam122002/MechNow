@@ -1,6 +1,6 @@
 # MECHNOW Project Progress
 
-Updated 2026-12-18 Ã‚Â· Used-Agent: Codex
+Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
@@ -17,9 +17,9 @@ Documentation reconstruction is In Progress. Feature work is paused until the ei
 | 4 | Customer Application | In Progress | Dashboard, garage, discovery, booking details, location, chat, notifications and review UI exist. | Verify uninterrupted journey through settlement/review and responsive sign-off. |
 | 5 | Mechanic Application | Partially Completed | Onboarding, approval, availability, jobs, estimates, service area and earnings UI exist. | Live request, tracking, settlement and revision verification. |
 | 6 | Administrator Application | Partially Completed | Applications, complaints, categories, account controls, reports and audit routes exist. | Payment oversight, settings and final permission review. |
-| 7 | Maps and Mechanic Discovery | Partially Completed | MapLibre, pin selection, Nominatim proxy, public profiles and distance logic exist. | Live provider/device GPS, routing and ETA/failure verification. |
+| 7 | Maps and Mechanic Discovery | Partially Completed | MapLibre, pin selection, Nominatim proxy, public profiles, distance logic and tracking presentation exist. | Live provider/device GPS, road routing and ETA/failure verification. |
 | 8 | Booking Engine and Matching System | Partially Completed | Transition validation, cancellation, assignment checks, locks and audit history exist. | Expiry, reassignment, unanswered requests and concurrency regression. |
-| 9 | Real-Time Functionality | Partially Completed | Persistent notifications, polling chat/location and optional notification relay exist. | Booking rooms, GPS socket events, reconnect/revocation and two-browser checks. |
+| 9 | Real-Time Functionality | Partially Completed | Persistent notifications, authorized booking rooms, persisted chat/location event relay, polling fallback and session revalidation exist. | Two-browser reconnect/revocation and production deployment checks. |
 | 10 | Service Management and Payment System | Partially Completed | Aggregate estimates, mock/cash settlement, earnings and Razorpay callback path exist. | Webhook, order binding, capture verification, recovery, itemization and invoice. |
 | 11 | Third-Party Integrations | Partially Completed | Email, optional OTP/Turnstile, maps, Socket.IO and Razorpay code exist. | Provider-by-provider delivery, storage, push, routing and sandbox evidence. |
 | 12 | Testing and Quality Assurance | Partially Completed | Vitest, isolated PostgreSQL scripts and dated browser/build evidence exist. | Current full journey, accessibility, load and cross-browser verification. |
@@ -50,7 +50,7 @@ Completed means implementation and verification are available; historical owner 
 
 - [x] Read the complete reconstruction prompt and original Master_Prompt.txt.
 - [x] Inventory repository, branches, 32 non-shallow commits, source modules, migrations, tests and evidence.
-- [x] Preserve the exact Phase 0Ã¢â‚¬â€œ16 roadmap.
+- [x] Preserve the exact Phase 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“16 roadmap.
 - [x] Consolidate requirements, current/target architecture and actual schema.
 - [x] Record every reachable commit individually in AGENT-USAGE.md with Used-Agent: Codex.
 - [x] Verify source-to-destination transfer map and current references.
@@ -111,4 +111,20 @@ The following dated Markdown evidence files were read in full before cleanup. Th
 - `npm test -- --run`: blocked in this sandbox by Vitest worker `spawn EPERM`; no test result is claimed from that run.
 - `git diff --check`: no whitespace errors; Git only reported normal line-ending warnings.
 - Maintained Markdown count: exactly 8. Application source, schema, migrations, scripts, screenshots and other non-Markdown assets were not removed.
+
+## Realtime checkpoint â€” 2026-12-18
+
+- [x] Authorized booking room join/leave events added to the optional Socket.IO server.
+- [x] Persisted booking message and latest-location events are emitted to authorized booking rooms.
+- [x] Chat and tracking clients subscribe when `NEXT_PUBLIC_SOCKET_IO_URL` is configured and retain HTTP polling fallback.
+- [x] Socket sessions are periodically revalidated against Better Auth session expiry/revocation.
+- [ ] Two-browser reconnect, revoked-session disconnect and deployed Socket.IO verification.
+- [x] Mechanic active-job tracking panel, participant-aware markers, map legend, direct connection line and freshness/transport status.
+- [x] MapLibre initialization race fixed so initial persisted locations render after map readiness.
+- [x] Explicit customer/mechanic map pins, participant count and missing-participant guidance added.
+- [x] Pins now use inline DOM styling and overlap offsets, keeping identical GPS coordinates while visibly separating both participants.
+- [x] Added map-projected HTML overlay fallback synchronized with MapLibre movement for reliable visible pins.
+- [x] Added OSM tile-host fallback list and MapLibre resize after load for blank-container cases.
+- [x] MapLibre now owns the explicitly sized outer container; marker overlay is a sibling layer and canvas fills the container.
+- [ ] Road route and ETA integration; no routing provider is configured, so the map explicitly labels the line as a direct connection.
 
