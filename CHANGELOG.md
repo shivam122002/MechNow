@@ -206,3 +206,11 @@ Updated public navigation and design tokens, split customer and mechanic flows, 
 
 
 
+## 2026-12-18 — Optional OSRM road routing
+
+- Change category: Feature integration.
+- Summary: Added an authorized booking-scoped OSRM route endpoint and client route/ETA display. Provider failures preserve the direct-line map fallback.
+- Affected modules: `src/app/api/bookings/[id]/route/route.ts`, `src/components/LiveTracking.tsx`, `src/components/TrackingMap.tsx`, `src/lib/env.ts`.
+- Used-Agent: Codex.
+- Verification: TypeScript and ESLint passed.
+

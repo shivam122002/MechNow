@@ -126,5 +126,5 @@ The following dated Markdown evidence files were read in full before cleanup. Th
 - [x] Added map-projected HTML overlay fallback synchronized with MapLibre movement for reliable visible pins.
 - [x] Added OSM tile-host fallback list and MapLibre resize after load for blank-container cases.
 - [x] MapLibre now owns the explicitly sized outer container; marker overlay is a sibling layer and canvas fills the container.
-- [ ] Road route and ETA integration; no routing provider is configured, so the map explicitly labels the line as a direct connection.
+- [x] Optional OSRM road route and ETA integration added through an authorized booking-scoped server proxy; direct-line fallback remains available when routing is unavailable.
 

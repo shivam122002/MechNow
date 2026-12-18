@@ -4,7 +4,7 @@ import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl } from "maplib
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type TrackingLocation={userId:string;role?:string;latitude:string|number;longitude:string|number;recordedAt:string;accuracy?:string|null};
-type Props={locations:TrackingLocation[]};
+type Props={locations:TrackingLocation[]; route?: {type:"LineString";coordinates:[number,number][]}|null};
 
 const colors:Record<string,string>={CUSTOMER:"#12304A",MECHANIC:"#00B894"};
 function label(location:TrackingLocation) {
@@ -19,7 +19,7 @@ function markerElement(location:TrackingLocation) {
   el.title=label(location); el.setAttribute("aria-label",label(location));
   return el;
 }
-export function TrackingMap({locations}:Props) {
+export function TrackingMap({locations,route}:Props) {
   const element=useRef<HTMLDivElement>(null), overlay=useRef<HTMLDivElement>(null), map=useRef<MapLibre|null>(null), markers=useRef<Record<string,Marker>>({});
   const [ready,setReady]=useState(false);
   useEffect(()=>{ if(!element.current) return; setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs",import.meta.url).href);
@@ -40,10 +40,10 @@ export function TrackingMap({locations}:Props) {
     const active=new Set(valid.map(x=>x.userId));
     Object.keys(markers.current).forEach(id=>{if(!active.has(id)){markers.current[id].remove();delete markers.current[id];}});
     const source=m.getSource("participant-route") as {setData:(data:GeoJSON.GeoJSON)=>void}|undefined;
-    if(source && bounds.length>=2)source.setData({type:"Feature",geometry:{type:"LineString",coordinates:bounds},properties:{}});
+    if(source && bounds.length>=2)source.setData({type:"Feature",geometry:route??{type:"LineString",coordinates:bounds},properties:{}});
     if(bounds.length>1)m.fitBounds([bounds[0],bounds[1]],{padding:50,maxZoom:15});else if(bounds.length===1)m.jumpTo({center:bounds[0],zoom:14});
     const drawOverlay=()=>{if(!overlay.current)return;overlay.current.replaceChildren();valid.forEach(x=>{const projected=m.project([Number(x.longitude),Number(x.latitude)]);const duplicate=valid.filter(y=>y.latitude===x.latitude&&y.longitude===x.longitude).length>1;const el=document.createElement("div");Object.assign(el.style,{position:"absolute",left:`${projected.x+(duplicate&&x.role==="MECHANIC"?18:0)}px`,top:`${projected.y+(duplicate&&x.role==="CUSTOMER"?-18:0)}px`,transform:"translate(-50%,-100%)",width:"38px",height:"38px",display:"grid",placeItems:"center",borderRadius:"50%",border:"3px solid white",background:colors[x.role??""]??"#64748B",color:"white",font:"700 15px Arial",boxShadow:"0 2px 8px rgba(0,0,0,.5)",zIndex:"100",pointerEvents:"auto"});el.textContent=x.role==="MECHANIC"?"M":x.role==="CUSTOMER"?"C":"•";el.title=label(x);el.setAttribute("aria-label",label(x));overlay.current?.appendChild(el);});};
     drawOverlay();m.once("idle",drawOverlay);m.on("move",drawOverlay);return()=>{m.off("move",drawOverlay);};
-  },[locations,ready]);
-  return <div className="space-y-2"><div className="flex flex-wrap gap-3 text-xs text-muted" aria-label="Map legend"><span><i className="mr-1 inline-block size-2 rounded-full bg-[#12304A]"/>Customer</span><span><i className="mr-1 inline-block size-2 rounded-full bg-[#00B894]"/>Mechanic</span><span className="text-muted">Dashed line is a direct connection; road routing is unavailable.</span></div><div ref={element} className="mechnow-map-container relative h-72 w-full overflow-hidden rounded-xl border border-line"><div className="pointer-events-none absolute inset-0 z-10" ref={overlay}/></div></div>;
+  },[locations,ready,route]);
+  return <div className="space-y-2"><div className="flex flex-wrap gap-3 text-xs text-muted" aria-label="Map legend"><span><i className="mr-1 inline-block size-2 rounded-full bg-[#12304A]"/>Customer</span><span><i className="mr-1 inline-block size-2 rounded-full bg-[#00B894]"/>Mechanic</span><span className="text-muted">{route?"Road route from OSRM.":"Dashed line is a direct connection; road routing is unavailable."}</span></div><div ref={element} className="mechnow-map-container relative h-72 w-full overflow-hidden rounded-xl border border-line"><div className="pointer-events-none absolute inset-0 z-10" ref={overlay}/></div></div>;
 }

@@ -1718,3 +1718,9 @@ Read AGENTS.md, relevant REQUIREMENTS.md, PROJECT_ROADMAP.md, PROJECT_PROGRESS.m
 
 
 
+## 2026-12-18 — OSRM route integration
+
+- Used-Agent: Codex.
+- Work: Implemented server-side OSRM routing with authorization, ETA display, and direct-line fallback for live booking tracking.
+- Verification: `npm run typecheck` passed; `npm run lint` passed.
+

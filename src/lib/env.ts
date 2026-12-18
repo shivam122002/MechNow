@@ -20,6 +20,7 @@ const serverEnvSchema = z.object({
   NEXT_PUBLIC_SOCKET_IO_URL: optionalUrl,
   NOMINATIM_URL: z.string().url().default("https://nominatim.openstreetmap.org"),
   NOMINATIM_USER_AGENT: z.string().min(3).default("MECHNOW/1.0"),
+  OSRM_URL: optionalUrl,
 });
 
 export const serverEnv = serverEnvSchema.parse({
@@ -40,6 +41,7 @@ export const serverEnv = serverEnvSchema.parse({
   NEXT_PUBLIC_SOCKET_IO_URL: process.env.NEXT_PUBLIC_SOCKET_IO_URL,
   NOMINATIM_URL: process.env.NOMINATIM_URL,
   NOMINATIM_USER_AGENT: process.env.NOMINATIM_USER_AGENT,
+  OSRM_URL: process.env.OSRM_URL,
 });
 
 export const hasDatabase = Boolean(serverEnv.DATABASE_URL);
