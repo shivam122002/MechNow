@@ -1,3 +1,4 @@
+import { isLanguage } from "@/lib/languages";
 import { parseArea } from "@/lib/service-area";
 import { applicationOptions } from "@/lib/admin-actions";
 import { otpEnabled, mobileCheck } from "@/server/otp";
@@ -29,6 +30,14 @@ async function postRequest(req: Request) {
   if (Number(req.headers.get("content-length")) > 2200000) return invalid();
   const form = await readForm(req, ["services", "vehicles"], ["photo", "identity", "support"]);
   if (!form) return invalid();
+  if (form.get("action")==="language") {
+    if (actor.role!=="CUSTOMER" && actor.role!=="MECHANIC") return denied();
+    const preferredLanguage=form.get("language");
+    if (!isLanguage(preferredLanguage)) return invalid();
+    const saved=await getDatabase().update(profiles).set({preferredLanguage})
+      .where(eq(profiles.id,actor.id)).returning({id:profiles.id});
+    return saved.length ? done() : denied();
+  }
   if (actor.role !== "ADMIN" && (form.has("decision") || form.get("entity") === "applications")) return denied();
   const read = (key: string) => String(form.get(key) ?? "").trim();
   const db = getDatabase(),

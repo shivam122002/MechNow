@@ -1,5 +1,17 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-19 — Translation debugging
+
+Used-Agent: Codex
+
+Inspected the reported booking's language metadata read-only. Verified authenticated model access by direction, tested local CPU inference and exercised the integrated portals using disposable PostgreSQL accounts. English to Hindi and Marathi worked. Reverse inference was blocked by Hugging Face HTTP 403. The user's preferences and original messages were left intact.
+
+## 2026-12-19 — Booking and chat language support
+
+Used-Agent: Codex
+
+Inspected authentication, message delivery, booking ownership, profiles, Drizzle and official model cards. Implemented optional translation, signed Socket.IO session handling, a CPU service and deployment configuration. Used isolated PostgreSQL fixtures, Chrome and injected translation results for integration verification. Applied the additive migration to local development separately. No live deployment or real inference. Evidence in competition/evidence/testing/2026-12-19-translation.txt.
+
 ## 2026-12-19 — Loading feedback
 
 Used-Agent: Codex

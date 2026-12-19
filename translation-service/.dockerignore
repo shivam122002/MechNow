@@ -1,0 +1,7 @@
+*
+!app/
+!app/*.py
+!languages.json
+!requirements.txt
+!Dockerfile
+**/__pycache__

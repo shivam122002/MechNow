@@ -1,0 +1,31 @@
+MECHNOW translation verification | 2026-12-19 | Used-Agent: Codex
+
+Later real-model retest (supersedes fixture-only evidence below)
+Authenticated English to Indic checkpoint loaded. Reverse checkpoint config and weights returned HTTP 403 GatedRepo. Uvicorn on 18000 returned degraded.
+Please come fast. => कृपया जल्दी आ जाएँ।
+Please come quickly. => कृपया लवकर या.
+Direct native Hindi, Marathi and Romanized Hindi to English returned 503. No English output claimed.
+scripts/check-translation.mjs --real with TEST_INFERENCE_URL set to local worker and isolated test accounts passed. Real Hindi booking and chat toggles, Socket.IO delivery, profile persistence, cached reads, historical Marathi retranslation and ordered originals verified. Customer received original messages with failure states for all three reverse cases. Browser reported one resource console error during profile setup, no failed translation UI assertion.
+Python 11 passed, Vitest 69 passed and 8 skipped, lint, typecheck and production build passed. No schema changes for this fix.
+
+Initial fixture-only verification
+Windows, Python 3.11.17 CPU environment. python -m pytest -q: 9 passed, one Starlette TestClient deprecation warning.
+Python API tests use a fixture engine. Real preprocessing tested on Kannada and Tamil.
+Local Uvicorn GET /health returned 503, model_loaded false, RSS 288 MiB unloaded.
+Both pinned model repositories returned 401 GatedRepo for unauthenticated config access.
+No real translation or inference memory result.
+Drizzle migration replay on disposable PostgreSQL 19 succeeded. Local dev 0013 applied and columns verified.
+npm test with disposable TRANSLATION_TEST_DATABASE_URL: 14 files passed, 69 passed, 8 skipped.
+Focused translation suite: 3 passed including concurrency, preference change, recipient checks and retry persistence.
+Initial parallel test run hit default 5s DB timeout. Isolated DB test now permits 20s. Final rerun passed.
+npm run lint, npm run typecheck, npm run build passed. Production build generated 18/18 pages.
+scripts/check-translation.mjs against production build, isolated accounts, real Better Auth and Socket.IO, fixture HTTP inference:
+CUSTOMER preference persisted and selector fits
+MECHANIC preference persisted and selector fits
+booking delivered during outage
+original chat delivered via Socket.IO during outage
+mechanic problem translation toggle passed
+reconnect, reverse reply, original toggle passed with fixture translations
+Selector widths 375, 768 and 1440 px. Test opens a new login after clearing cookies.
+To repeat, migrate an empty disposable loopback PostgreSQL database on port 55487, set TRANSLATION_TEST_DATABASE_URL to its URL and run node scripts/check-translation.mjs after npm run build. Requires Chrome and free ports 3457-3459. The test writes synthetic records. Discard the test database afterward.
+Docker daemon unavailable. No cloud deployment or hosting charges.

@@ -1,5 +1,9 @@
 # MECHNOW Database Design
 
+## 2026-12-19 · Translation persistence · Used-Agent: Codex
+
+Migration 0013_brown_madame_hydra adds profiles.preferred_language (English by default), nullable bookings.problem_language and booking_messages.body_language for sender hints. No original text is replaced or backfilled. content_translations references exactly one booking or message with cascading deletion. Each subject, target and model version is unique. Processing, completed and failed rows record source language, attempt UUID and timestamps. Only completed rows carry output. The attempt guards late responses after claim expiry. Apply with `npm run db:migrate` before deploying app code. Disable translation to roll back behavior while retaining data.
+
 Updated: 2026-12-18. Used-Agent: Codex.
 
 ## Implemented database

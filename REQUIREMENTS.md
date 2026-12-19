@@ -1,5 +1,9 @@
 # MECHNOW Requirements
 
+## Recipient translation · 2026-12-19 · Used-Agent: Codex
+
+Customers and mechanics can choose English, Hindi, Marathi, Kannada or Tamil. Translate customer problem descriptions for assigned mechanics and incoming booking messages in either direction. Preserve original text, authorization, ordering and delivery during failure. Clearly identify machine output, allow toggling and retry, and keep provider credentials server-only. Model verification and language review are release requirements.
+
 ## Authority and scope
 This document consolidates `Master_Prompt.txt`, planning records, the reference audit and implemented behavior. The master prompt remains the immutable source artifact. Requirements describe the intended product; status is tracked in `PROJECT_PROGRESS.md`.
 

@@ -1,3 +1,6 @@
+import { after } from "next/server";
+import { warmTranslation } from "@/server/translations";
+import { enabled } from "@/server/translation-provider";
 import { catalog } from "@/server/work";
 import { serviceLocation } from "@/lib/booking-location";
 import { point, within } from "@/lib/distance";
@@ -198,6 +201,7 @@ async function submit(request: Request) {
     const [created] = await tx.insert(bookings).values({
       ...details.data,
       ...location.data,
+      problemLanguage:me.profile.preferredLanguage,
       owner,
       vehicle: id,
       registration: car.registration,
@@ -212,6 +216,7 @@ async function submit(request: Request) {
       title: "New booking request", message: "A customer has requested your mechanic service.",
       data: {bookingId: created.id},
     });
+    if(enabled()) after(()=>warmTranslation({booking:created.id},actor));
     return Response.json({saved:true,id:created.id});
   });
 }

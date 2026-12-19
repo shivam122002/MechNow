@@ -1,6 +1,10 @@
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import pg from "pg";
+import nextEnv from "@next/env";
+import { constantTimeEqual, makeSignature } from "better-auth/crypto";
+
+nextEnv.loadEnvConfig(process.cwd());
 
 const pool = new pg.Pool({connectionString:process.env.DATABASE_URL});
 const http = createServer();
@@ -8,11 +12,17 @@ const io = new Server(http,{cors:{origin:process.env.BETTER_AUTH_URL ?? "http://
 const joined = new Map();
 io.use(async (socket,next)=>{
   try {
-    const raw=socket.handshake.headers.cookie?.match(/better-auth\.session_token=([^;]+)/)?.[1];
-    if(!raw) return next(new Error("Unauthorized"));
-    const {rows}=await pool.query("select u.id,u.role from auth_session s join auth_user u on u.id=s.user_id where s.token=$1 and s.expires_at>now() limit 1",[decodeURIComponent(raw)]);
+    const raw=socket.handshake.headers.cookie?.match(/(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=([^;]+)/)?.[1];
+    const secret=process.env.BETTER_AUTH_SECRET;
+    if(!raw || !secret) return next(new Error("Unauthorized"));
+    const signed=decodeURIComponent(raw);
+    const split=signed.lastIndexOf(".");
+    const token=signed.slice(0,split);
+    if(split<1 || !constantTimeEqual(await makeSignature(token,secret),signed.slice(split+1)))
+      return next(new Error("Unauthorized"));
+    const {rows}=await pool.query("select u.id,u.role from auth_session s join auth_user u on u.id=s.user_id where s.token=$1 and s.expires_at>now() limit 1",[token]);
     if(!rows[0]) return next(new Error("Unauthorized"));
-    socket.data.user=rows[0]; socket.data.sessionToken=decodeURIComponent(raw); next();
+    socket.data.user=rows[0]; socket.data.sessionToken=token; next();
   } catch { next(new Error("Unauthorized")); }
 });
 io.on("connection",socket=>{

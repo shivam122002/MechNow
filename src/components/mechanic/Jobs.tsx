@@ -1,3 +1,5 @@
+import { enabled } from "@/server/translation-provider";
+import { TranslatedText } from "@/components/TranslatedText";
 import { CashConfirmation } from "./CashConfirmation";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -100,7 +102,7 @@ export function Jobs({
               {j.servicePoint && <p className="text-muted">Map location saved for service navigation</p>}
               {request && <p className="text-muted">The service address is shared after acceptance.</p>}
               <p>
-                <span className="font-semibold">Problem</span> · {j.problem}
+                <span className="font-semibold">Problem</span> · {enabled()?<TranslatedText booking={j.id} text={j.problem}/>:j.problem}
               </p>
               <p className="text-muted">
                 Requested {date(j.created)} IST · Reference {j.id}
@@ -138,7 +140,7 @@ export function Jobs({
                       : "Unconfirmed"}
                 </p>
               )}
-              {!request && <JobChat id={j.id}/>}
+              {!request && <JobChat id={j.id} translate={enabled()}/>}
               {next && (
                 <div className={(detail && j.status!=="ARRIVED" ? "sticky bottom-20 z-10 rounded-xl bg-white p-2 md:static " : "")+(request?"grid gap-3 sm:grid-cols-2":"")}>
                   <Action

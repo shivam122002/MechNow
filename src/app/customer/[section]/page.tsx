@@ -1,3 +1,5 @@
+import { enabled } from "@/server/translation-provider";
+import { LanguageSetting } from "@/components/LanguageSetting";
 import { NotificationBell } from "@/components/NotificationBell";
 import Link from "next/link";
 import { bookingLabel } from "@/lib/booking-label";
@@ -415,6 +417,7 @@ async function Content({ actor, profile, section, q }: {
             {[actor.email,actor.mobile].filter(Boolean).join(" · ")}
           </p>
           <Link href="/forgot-password" className="font-semibold text-brand-700">Reset password</Link>
+          <LanguageSetting initial={profile.preferredLanguage} enabled={enabled()}/>
           <h3 className="pt-4 font-bold">Default service location</h3>
           <Action action="profile" to="profile" label="Save changes">
             <label>

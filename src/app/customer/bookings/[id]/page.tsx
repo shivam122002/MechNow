@@ -1,3 +1,4 @@
+import { enabled } from "@/server/translation-provider";
 import { ServiceTimeline, Timestamp } from "@/components/ServiceTimeline";
 import Link from "next/link";
 import { serviceTime } from "@/lib/booking-location";
@@ -75,7 +76,7 @@ export default async function BookingPage({params,searchParams}:{searchParams:Pr
         </Card>
         <Card className="space-y-2 p-5">
           <h2 className="text-lg font-bold">Communication</h2>
-          <BookingChat key={job.id} id={job.id}/>
+          <BookingChat translate={enabled()} key={job.id} id={job.id}/>
           <Link className="inline-block py-2 font-semibold text-brand-700" href="/customer/help">Help &amp; support</Link>
         </Card>
         { ["ACCEPTED","ON_THE_WAY","ARRIVED","ESTIMATE_PENDING","ESTIMATE_APPROVED","SERVICE_IN_PROGRESS"].includes(status) && <Card className="p-5"><LiveTracking bookingId={job.id}/></Card> }

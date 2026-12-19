@@ -1,3 +1,5 @@
+import { enabled } from "@/server/translation-provider";
+import { LanguageSetting } from "@/components/LanguageSetting";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { coverage } from "@/lib/service-area";
@@ -363,6 +365,7 @@ async function Content({ actor, section, p, searchParams }: {
           )}
           {section === "profile" && (
             <Card className="max-w-2xl space-y-4 p-6">
+              <LanguageSetting initial={p.preferredLanguage} enabled={enabled()}/>
               {p.files.photo && (
                 <Image
                   unoptimized

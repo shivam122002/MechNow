@@ -1,0 +1,11 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+pydantic>=2.10,<3
+python-dotenv>=1,<2
+psutil>=6,<8
+transformers==4.51.3
+sentencepiece>=0.2,<1
+sacremoses>=0.1,<1
+indic-nlp-library==0.92
+protobuf>=5,<8
+torch>=2.6,<3

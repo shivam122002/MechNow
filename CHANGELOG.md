@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-19 — Translation runtime fixes
+
+Used-Agent: Codex
+
+Isolated model loading by direction, added health and translation diagnostics, recognized common Romanized Hindi travel phrases, and improved Hindi and Marathi identification. Chat shows the saved target language and refreshes visible history after language changes. Added lazy recovery of failed translations, source-aware cache updates and a real-model browser check.
+
+## 2026-12-19 — Optional booking and chat translation
+
+Used-Agent: Codex
+
+Added profile language preferences, versioned PostgreSQL translation records, a private CPU inference service, original/translation controls and failed-translation retry. Booking and chat delivery continue independently. The relay loads the app environment and verifies signed Better Auth cookies. Socket events refresh the authenticated message cursor to avoid duplicate or misattributed messages. Keep inference disabled pending access to both AI4Bharat models.
+
 ## 2026-12-19 — Mechanical loading indicators
 
 Used-Agent: Codex

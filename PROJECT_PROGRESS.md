@@ -4,6 +4,10 @@ Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
+2026-12-19 · Used-Agent: Codex · Translation runtime retest supersedes the initial fixture-only checkpoint below. Real CPU English to Hindi and Marathi passed directly and in Chrome on an isolated database. The authenticated Indic to English checkpoint returned 403 GatedRepo. Reverse translation remains pending, including normalized Romanized Hindi. Original delivery and retry UI work during the outage. Restart the local service after updating access and check each participant's saved preference.
+
+2026-12-19 · Used-Agent: Codex · Phases 4, 5, 9 and 11 — Recipient translation implemented behind TRANSLATION_ENABLED. Migration 0013 replayed on isolated PostgreSQL 19 and applied to the local development database. Customer and mechanic preferences, booking and chat fallback, recipient UI and socket reconnect passed Chrome tests with synthetic records and a fixture provider. Both real AI4Bharat repositories returned HTTP 401 GatedRepo. Pending access, model loading, all 20 real language directions, native-speaker review, latency and loaded-memory measurement, Docker/Render/Vercel verification and owner acceptance. See SYSTEM_ARCHITECTURE.md for setup.
+
 2026-12-19 · Used-Agent: Codex · Shared loader integrated. Chrome checks covered public routes and three authenticated portals. The captured full-screen component centered without horizontal overflow at 360, 375, 390, 430, 768, 1024, 1366, 1440 and 1920 px. Reduced motion stopped all three animations. Exhaustive mutation, network interruption and cross-browser checks remain pending.
 
 2026-12-19 admin follow-up (Codex). Four dashboard loads and two 30-day report loads passed in Chrome at 360x800 and 1440x900 without section errors or page overflow. Simulated report failure isolated in Vitest. Long-running database reliability and owner review remain pending.

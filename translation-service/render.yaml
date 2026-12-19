@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: mechnow-translation
+    runtime: docker
+    rootDir: translation-service
+    dockerfilePath: ./Dockerfile
+    plan: pro
+    autoDeployTrigger: off
+    healthCheckPath: /health
+    envVars:
+      - key: TRANSLATION_SERVICE_API_KEY
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: TRANSLATION_MODEL_VERSION
+        value: it2-200m-v1

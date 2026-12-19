@@ -29,6 +29,7 @@ export type Offer = {
   types: string[];
 };
 export const profiles = pgTable("profiles", {
+  preferredLanguage: text("preferred_language").notNull().default("eng_Latn"),
   id: text("id")
     .primaryKey()
     .references(() => user.id),
@@ -83,6 +84,7 @@ export const bookingStatus = pgEnum("booking_status", [
   "DISPUTED",
 ]);
 export const bookings = pgTable("bookings", {
+  problemLanguage: text("problem_language"),
   id: uuid("id").defaultRandom().primaryKey(),
   owner: text("owner")
     .notNull()
@@ -161,6 +163,7 @@ export const bookingLocations = pgTable("booking_locations", {
   recordedAt: timestamp("recorded_at", {withTimezone:true}).notNull().defaultNow(),
 }, table => [uniqueIndex("booking_locations_participant").on(table.booking,table.userId), index("booking_locations_recent").on(table.booking,table.recordedAt)]);
 export const messages = pgTable("booking_messages", {
+  bodyLanguage: text("body_language"),
   id: serial("id").primaryKey(),
   booking: uuid("booking").notNull().references(() => bookings.id),
   sender: text("sender").notNull().references(() => user.id),
@@ -171,6 +174,27 @@ export const messages = pgTable("booking_messages", {
   uniqueIndex("booking_message_retry").on(table.booking, table.sender, table.clientId),
   index("booking_message_history").on(table.booking, table.id),
   index("booking_message_rate").on(table.sender, table.created),
+]);
+
+import { check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+export const translations = pgTable("content_translations", {
+  id: serial("id").primaryKey(),
+  booking: uuid("booking").references(() => bookings.id, {onDelete:"cascade"}),
+  message: integer("message").references(() => messages.id, {onDelete:"cascade"}),
+  source: text("source").notNull(),
+  target: text("target").notNull(),
+  version: text("version").notNull(),
+  status: text("status").notNull(),
+  result: text("result"),
+  attempt: uuid("attempt").notNull(),
+  created: timestamp("created",{withTimezone:true}).defaultNow().notNull(),
+  updated: timestamp("updated",{withTimezone:true}).defaultNow().notNull(),
+}, t => [
+  check("translation_subject",sql`num_nonnulls(${t.booking}, ${t.message}) = 1`),
+  check("translation_state",sql`${t.status} in ('processing','completed','failed') and (${t.status}='completed') = (${t.result} is not null)`),
+  uniqueIndex("translated_message").on(t.message,t.target,t.version),
+  uniqueIndex("translated_problem").on(t.booking,t.target,t.version),
 ]);
 
 export const reviews = pgTable("reviews", {

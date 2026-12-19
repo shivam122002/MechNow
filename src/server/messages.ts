@@ -1,3 +1,6 @@
+import { after as afterResponse } from "next/server";
+import { warmTranslation } from "@/server/translations";
+import { enabled } from "@/server/translation-provider";
 import { and, asc, desc, eq, gt, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
@@ -38,7 +41,8 @@ export function conversation(request:Request, booking:string) {
 
     return getDatabase().transaction(async tx=>{
       // Keep assignment and booking status stable until the read or insert finishes.
-      const [job] = await tx.select({status:bookings.status, state:profiles.state})
+      const [job] = await tx.select({status:bookings.status, state:profiles.state,
+        language:sql<string>`(select preferred_language from profiles where id=${actor.id})`})
         .from(bookings).innerJoin(profiles,eq(profiles.id,bookings.mechanic))
         .where(and(eq(bookings.id,booking),eq(participant,actor.id)))
         .for(writing ? "update" : "share");
@@ -53,7 +57,7 @@ export function conversation(request:Request, booking:string) {
           after === undefined ? undefined : gt(messages.id,after),
         )).orderBy(after === undefined ? desc(messages.id) : asc(messages.id)).limit(51);
         const page = rows.slice(0,50);
-        return Response.json({canSend,more:rows.length>50,messages:after === undefined ? page.reverse() : page},
+        return Response.json({canSend,language:job.language,more:rows.length>50,messages:after === undefined ? page.reverse() : page},
           {headers:{"Cache-Control":"private, no-store"}});
       }
       const {clientId,body} = message.data;
@@ -67,8 +71,9 @@ export function conversation(request:Request, booking:string) {
         eq(messages.sender,actor.id),gt(messages.created,sql`now() - interval '1 minute'`))).limit(15);
       if (recent.length >= 15) return fail(429,"Too many messages. Wait a minute before retrying.");
       const [sent] = await tx.insert(messages).values({
-        booking,sender:actor.id,clientId,body,created:sql`clock_timestamp()`,
+        booking,sender:actor.id,clientId,body,bodyLanguage:job.language,created:sql`clock_timestamp()`,
       }).returning(fields);
+      if(enabled()) afterResponse(()=>warmTranslation({booking,message:sent.id},actor));
       return Response.json(sent,{status:201});
     });
   });

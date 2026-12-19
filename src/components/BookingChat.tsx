@@ -1,4 +1,6 @@
 "use client";
+import { isLanguage, languages, type Language } from "@/lib/languages";
+import { TranslatedText } from "./TranslatedText";
 import { InlineLoader } from "@/components/ui/Loader";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
@@ -6,19 +8,20 @@ import { Button } from "@/components/ui/button";
 import { io } from "socket.io-client";
 
 type Message = {id:number; mine:boolean; created:string; body:string};
-type Page = {messages:Message[]; more:boolean; canSend:boolean};
+type Page = {language?:Language;messages:Message[]; more:boolean; canSend:boolean};
 
-export function JobChat({id}:{id:string}) {
+export function JobChat({id,translate=false}:{id:string;translate?:boolean}) {
   const [open,setOpen] = useState(false);
   return <div>
     <button type="button" aria-expanded={open} className="flex min-h-11 items-center gap-2 font-semibold text-brand-700"
       onClick={()=>setOpen(!open)}><MessageCircle size={18}/>{open ? "Close messages" : "Customer messages"}</button>
-    {open && <BookingChat key={id} id={id}/>}
+    {open && <BookingChat translate={translate} key={id} id={id}/>}
   </div>;
 }
 
-export function BookingChat({id}:{id:string}) {
+export function BookingChat({id,translate=false}:{id:string;translate?:boolean}) {
   const url = "/api/bookings/"+id+"/messages";
+  const [language,setLanguage]=useState<Language>();
   const [history,setHistory] = useState<Message[]>([]);
   const [canSend,setCanSend] = useState<boolean>();
   const [more,setMore] = useState(false);
@@ -38,9 +41,8 @@ export function BookingChat({id}:{id:string}) {
     if(!endpoint) return;
     const socket=io(endpoint,{withCredentials:true,timeout:6000,reconnection:true,reconnectionAttempts:8});
     socket.on("connect",()=>socket.emit("booking:join",id));
-    socket.on("booking:message",(message:{id:number;sender:string;body:string;created:string})=>{
-      setHistory(old=>old.some(item=>item.id===message.id)?old:old.concat({id:message.id,mine:false,body:message.body,created:message.created}));
-    });
+    // Use the authenticated cursor for sender identity and ordering, including reconnects.
+    socket.on("booking:message",()=>setRefresh(n=>n+1));
     socket.on("connect_error",()=>setError("Realtime connection unavailable. Polling continues."));
     socket.on("disconnect",()=>setError("Realtime connection interrupted. Polling continues."));
     return ()=>{socket.emit("booking:leave",id);socket.disconnect();};
@@ -75,6 +77,7 @@ export function BookingChat({id}:{id:string}) {
         else if (data.more) delay = 0;
         last.current = data.messages.at(-1)?.id ?? after ?? 0;
         setHistory(old=>after === undefined ? data.messages : old.concat(data.messages));
+        if(isLanguage(data.language)) setLanguage(data.language);
         setCanSend(data.canSend);
         setError("");
       } catch {
@@ -120,6 +123,7 @@ export function BookingChat({id}:{id:string}) {
   }
 
   return <div className="min-w-0 space-y-3 py-2 text-sm">
+    {translate && language && <p className="text-xs text-muted">Incoming messages in {languages[language]} · Change in Profile Settings</p>}
     {more && history.length>0 && <Button variant="ghost" loading={loadingOlder} onClick={older}>Earlier messages</Button>}
     <div ref={log} role="log" aria-label="Booking messages" aria-live="polite"
       className="max-h-72 space-y-2 overflow-auto rounded-xl bg-canvas p-3">
@@ -127,7 +131,7 @@ export function BookingChat({id}:{id:string}) {
       {canSend !== undefined && !history.length && <p className="py-4 text-center text-muted">No messages yet.</p>}
       {history.map(m=><div key={m.id} className={"w-fit max-w-[85%] rounded-2xl px-3 py-2 "+
         (m.mine ? "ml-auto bg-brand-700 text-white" : "bg-white text-ink shadow-sm")}>
-        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.body}</p>
+        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{translate && !m.mine ? <TranslatedText key={language} booking={id} message={m.id} text={m.body}/> : m.body}</p>
         <time className="text-xs" dateTime={m.created}>{m.mine ? "You · " : ""}{new Date(m.created).toLocaleString("en-IN",{dateStyle:"short",timeStyle:"short"})}</time>
       </div>)}
     </div>
