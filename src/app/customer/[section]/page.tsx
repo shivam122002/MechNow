@@ -305,7 +305,7 @@ async function Content({ actor, profile, section, q }: {
               Find a Mechanic
             </LinkButton>
           </section>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="dashboard-metrics grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             {metrics.map(([title, value, I, key]) => (
               <Link key={key} href={"/customer/" + key}>
                 <Card className="flex min-h-28 items-center gap-4 p-5 transition-colors hover:border-brand-500">

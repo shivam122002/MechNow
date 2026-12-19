@@ -24,6 +24,34 @@
 }
 
 html { scroll-behavior: smooth; }
+@media (max-width: 63.99rem) {
+  html:has(nav[aria-label="Quick navigation"]) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  .field { min-width: 0; font-size: 1rem; }
+}
+@media (max-width: 39.99rem) {
+  .dashboard-metrics > a > div {
+    position: relative;
+    min-height: 6rem;
+    height: 100%;
+    padding: .875rem;
+    gap: .5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-metrics > a > div > svg:first-child {
+    width: 2rem;
+    height: 2rem;
+    padding: .375rem;
+  }
+  .dashboard-metrics > a > div > svg:last-child {
+    position: absolute;
+    top: .875rem;
+    right: .75rem;
+  }
+}
 body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

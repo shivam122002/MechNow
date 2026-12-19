@@ -47,14 +47,14 @@ export function Directory({q,list,garage,address,services}:{
           <div className="grid gap-4">{fields}<Button type="submit">Apply filters</Button>
             <Button type="button" variant="outline" onClick={()=>sheet.current?.close()}>Close</Button></div>
         </dialog>
-        <Button type="submit">Search</Button>{clear}
+        <div className="col-span-2 flex gap-2"><Button className="flex-1" type="submit">Search</Button>{clear}</div>
       </form>
     </div>
     {q.range && !q.location?.match(/^-?[\d.]+,-?[\d.]+$/) && <p role="status">Use current location to filter by distance.</p>}
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
       <strong role="status">{list.length} online {list.length===1?"mechanic":"mechanics"}</strong>
       <select aria-label="Sort by" className="field !w-auto" value={sort} onChange={e=>setSort(e.target.value)}>
-        <option>Nearest</option><option>Highest Rated</option><option disabled>Fastest ETA (unavailable)</option><option>Online First</option>
+        <option value="Nearest">{point(q.location||"")?"Nearest":"Default order"}</option><option>Highest Rated</option>
       </select>
       <div className="flex w-full rounded-xl bg-slate-100 p-1 lg:hidden">
         {["List","Map"].map((label,i)=><button key={label} aria-pressed={map===!!i} className="min-h-11 flex-1 rounded-lg aria-pressed:bg-white aria-pressed:font-bold aria-pressed:text-brand-700" onClick={()=>showMap(!!i)}>{label}</button>)}
@@ -88,7 +88,7 @@ function Result({m,active,highlight,book}:{m:Shop;active:boolean;highlight:()=>v
         {m.average ? m.average.toFixed(1)+" / 5 · "+m.reviewCount+(m.reviewCount===1?" review":" reviews"):"No ratings yet"}</div>
       <span className="ml-auto rounded-full bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">Online</span>
     </div>
-    <p className="text-muted">{m.km===null?"Location pending":m.km.toFixed(1)+" km away"} · ETA unavailable{m.radius?" · "+m.radius+" km coverage":""}</p>
+    <p className="text-muted">{m.km===null?(m.coords?"Use current location for distance":"Service location unavailable"):m.km.toFixed(1)+" km away"}{m.radius?" · "+m.radius+" km coverage":""}</p>
     <div className="flex flex-wrap gap-2">{m.options.slice(0,expanded?undefined:4).map(o=><span key={o.name} className="rounded-lg bg-brand-50 px-2 py-1 text-brand-700">{o.name}</span>)}
       {m.options.length>4 && <button aria-expanded={expanded} onClick={()=>expand(!expanded)} className="font-semibold text-brand-700">{expanded?"Show less":"+"+(m.options.length-4)+" more"}</button>}</div>
     {!!prices.length && <p className="font-bold">From ₹{Math.min(...prices)}</p>}

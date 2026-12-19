@@ -17,6 +17,8 @@ import {
   list,
   stats,
   analytics,
+  monthlyBookings,
+  panel,
   columns,
   type Query,
   type Row,
@@ -25,12 +27,17 @@ import { AdminShell } from "@/components/admin/Shell";
 import { Table, Directory } from "@/components/admin/Table";
 import { Detail, Service } from "@/components/admin/Detail";
 import { Card } from "@/components/ui/card";
-async function Dashboard({ s }: { s: Row }) {
-  const [pending, latest, activity, trends] = await Promise.all([
-    list("applications", { status: "PENDING_VERIFICATION" }, 4),
-    list("bookings", {}, 4),
-    list("audit", {}, 5),
-    analytics(),
+function Unavailable(){
+  return <p role="status" className="feedback feedback-warning m-4">Unable to load this section. Refresh to retry.</p>;
+}
+async function Dashboard({ s }: { s: Row|null }) {
+  const [pending, latest] = await Promise.all([
+    panel("applications",()=>list("applications", { status: "PENDING_VERIFICATION" }, 4)),
+    panel("recent bookings",()=>list("bookings", {}, 4)),
+  ]);
+  const [activity, trends] = await Promise.all([
+    panel("activity",()=>list("audit", {}, 5)),
+    monthlyBookings(),
   ]);
   const metrics = [
     ["Customers", "customers", Users, "customers"],
@@ -60,7 +67,8 @@ async function Dashboard({ s }: { s: Row }) {
           Monitor service activity and review outstanding cases.
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {!s && <Unavailable/>}
+      <div className="dashboard-metrics grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
         {metrics.map(([label, key, Icon, url]) => (
           <Link key={key} href={"/admin/" + url}>
             <Card className="flex min-h-28 h-full items-center gap-4 p-5 transition-colors hover:border-brand-500">
@@ -70,7 +78,7 @@ async function Dashboard({ s }: { s: Row }) {
               />
               <div>
                 <p className="text-muted">{label}</p>
-                <p className="text-2xl font-bold">{s[key]}</p>
+                <p className="text-2xl font-bold">{s?.[key] ?? "—"}</p>
               </div>
               <ArrowUpRight className="ml-auto text-muted" size={16} />
             </Card>
@@ -88,11 +96,11 @@ async function Dashboard({ s }: { s: Row }) {
               View applications
             </Link>
           </div>
-          <Table
+          {pending ? <Table
             items={pending.slice(0, 4)}
             section="applications"
             keys={["name", "business", "submitted"]}
-          />
+          /> : <Unavailable/>}
         </Card>
         <Card className="scroll-mt-24 overflow-hidden" id="alerts">
           <h2 className="bg-brand-50 p-5 text-base font-bold text-brand-700">
@@ -113,34 +121,34 @@ async function Dashboard({ s }: { s: Row }) {
               href={"/admin/" + href}
             >
               {label}
-              <b className="text-brand-700">{s[key]}</b>
+              <b className="text-brand-700">{s?.[key] ?? "Unavailable"}</b>
             </Link>
           ))}
         </Card>
       </div>
       <Card><h2 className="px-5 pt-5 font-bold">Bookings by month</h2>
-        {trends[1].length?<Chart items={trends[1]} title="Bookings by month"/>:<p className="p-5">No bookings yet</p>}</Card>
+        {!trends?<Unavailable/>:trends.length?<Chart items={trends} title="Bookings by month"/>:<p className="p-5">No bookings yet</p>}</Card>
       <Card>
         <h2 className="p-5 text-base font-bold">Recent bookings</h2>
-        <Table
+        {latest ? <Table
           items={latest.slice(0, 4)}
           section="bookings"
           keys={["customer", "mechanic", "service", "created", "status"]}
-        />
+        /> : <Unavailable/>}
       </Card>
       <Card>
         <h2 className="border-b border-line bg-canvas p-5 text-base font-bold">
           Recent platform activity
         </h2>
-        <Table
+        {activity ? <Table
           items={activity.slice(0, 5)}
           keys={["actor", "action", "entity", "created"]}
-        />
+        /> : <Unavailable/>}
       </Card>
     </>
   );
 }
-async function Reports({ s,days }: { s: Row;days:number }) {
+async function Reports({ s,days }: { s: Row|null;days:number }) {
   const sets = await analytics(days);
   return (
     <div className="grid gap-5 xl:grid-cols-2">
@@ -157,7 +165,7 @@ async function Reports({ s,days }: { s: Row;days:number }) {
           <h2 className="font-bold">
             {i ? "Cancellation" : "Completion"} rate
           </h2>
-          {Number(s.bookings) ? (
+          {!s ? <Unavailable/> : Number(s.bookings) ? (
             <>
               <p className="text-2xl font-bold">
                 {((100 * Number(s[key])) / Number(s.bookings)).toFixed(1)}%
@@ -185,7 +193,7 @@ async function Reports({ s,days }: { s: Row;days:number }) {
               ][i]
             }
           </h2>
-          <Chart items={items} title={["Registrations by month","Bookings by month","Popular services","Approved mechanic coverage"][i]}/><Table items={items} />
+          {items ? <><Chart items={items} title={["Registrations by month","Bookings by month","Popular services","Approved mechanic coverage"][i]}/><Table items={items} /></> : <Unavailable/>}
         </Card>
       ))}
     </div>
@@ -219,12 +227,12 @@ async function Content({ actor, section, q }: {
   q: Query;
 }) {
   const days=section==="reports" && ["30","90","365"].includes(q.days)?Number(q.days):0;
-  const s = await stats(days);
+  const s = await panel("summary",()=>stats(days));
   return (
     <AdminShell
       section={section}
       name={actor.name}
-      count={Number(s.pending) + Number(s.complaints) + Number(s.reported)}
+      count={s ? Number(s.pending) + Number(s.complaints) + Number(s.reported) : null}
     >
       {q.saved === "1" && (
         <p

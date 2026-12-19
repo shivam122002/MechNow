@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-19 — Admin record loading
+
+Used-Agent: Codex. Removed three unused dashboard queries, paired report reads, isolated failed panels and reused the PostgreSQL pool across hot reloads. Typecheck, lint, build and two focused tests passed.
+
+## 2026-12-19 — Responsive portal and directory pass
+
+- Used-Agent: Codex. Compact dashboard metrics, safe-area spacing, labeled navigation, mechanic request count, mobile search sizing and location-aware distance guidance. Typecheck, lint and production build passed. Browser verification remains partial due to record-loading errors.
+
+## 2026-12-19 — Autonomous UX audit discovery checkpoint
+
+- Change category: Product/design audit.
+- Summary: Read the complete autonomous product-design prompt and authoritative project documents, inspected the current design tokens, shared controls, customer/mechanic/admin shells, route structure and local UI reference availability.
+- Finding: The application is not reachable at `http://localhost:3000` from this environment, so mandatory authenticated browser exploration and responsive visual verification remain untested.
+- Used-Agent: Codex.
+- Verification: `npm run typecheck` passed; `npm run lint` passed.
+- No application source was changed in this discovery checkpoint.
+
+### Browser evidence update
+
+- Used the running `http://localhost:3000` site with installed Chrome through Playwright.
+- Verified public homepage, mechanic discovery and login at 360x800 and 1440x900; no horizontal overflow was detected.
+- Verified mechanic dashboard at 360x800, 768x1024 and 1440x900; no horizontal overflow was detected.
+- Customer supplied credentials did not complete login; admin login was not reproducible in the final smoke run. No authenticated customer/admin claims are made.
+
 ## 2026-12-18 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Documentation reconstruction in progress
 
 - Change category: Documentation audit and status correction.

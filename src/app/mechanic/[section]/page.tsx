@@ -196,7 +196,7 @@ async function Content({ actor, section, p, searchParams }: {
                 </p>
               </div>
               {availability}
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="dashboard-metrics grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 {stats.map(([label, value, Icon, key]) => (
                   <Link key={key} href={"/mechanic/" + key}>
                     <Card className="flex min-h-28 h-full items-center gap-3 p-4 transition-colors hover:border-brand-500">

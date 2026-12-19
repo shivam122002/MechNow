@@ -86,7 +86,7 @@ export function Shell({
         <Wrench className="rounded-lg bg-brand-600 p-2 text-white" size={36} />
         MechNow
       </Link>
-      <nav className="grid gap-1">
+      <nav aria-label={mechanic?"Mechanic navigation":"Customer navigation"} className="grid gap-1">
         {nav.map(([key, title, Icon], i) => (
           <Fragment key={key}>
             {mechanic && workNav[i]?.[3] && (
@@ -136,7 +136,7 @@ export function Shell({
         </button>
         {sidebar}
       </dialog>
-      <header className="sticky top-0 z-20 flex h-20 items-center gap-2 border-b border-line bg-white px-3 sm:gap-5 sm:px-8">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-white px-3 sm:h-20 sm:gap-5 sm:px-8">
         <button
           className="p-2 lg:hidden"
           aria-label="Open menu"
@@ -184,23 +184,27 @@ export function Shell({
           </div>
         </details>
       </header>
-      <main className="mx-auto max-w-7xl space-y-6 break-words p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8">
+      <main className="mx-auto max-w-7xl space-y-4 break-words p-4 sm:space-y-6 sm:p-8 max-lg:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8">
         {children}
       </main>
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-line bg-white lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {nav.slice(0, 4).map(([key, , Icon], i) => (
           <Link
             key={key}
+            aria-current={section === key ? "page" : undefined}
             href={root + key}
             className={
-              "flex flex-col items-center gap-1 py-3 text-xs " +
+              "flex flex-col items-center gap-1 py-3 text-xs aria-current:bg-brand-50 aria-current:font-bold " +
               (section === key ? "text-brand-700" : "text-muted")
             }
           >
             <Icon size={20} />
+            {mechanic && key==="requests" && mechanic.count>mechanic.revisions && (
+              <span className="absolute ml-7 -mt-2 rounded-full bg-brand-700 px-1.5 text-xs text-white">{mechanic.count-mechanic.revisions}</span>
+            )}
             {mechanic
               ? ["Home", "Requests", "Active", "Completed"][i]
               : ["Home", "Find", "Garage", "Bookings"][i]}

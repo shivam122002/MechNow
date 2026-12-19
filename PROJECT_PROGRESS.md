@@ -4,7 +4,20 @@ Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
+2026-12-19 admin follow-up (Codex). Four dashboard loads and two 30-day report loads passed in Chrome at 360x800 and 1440x900 without section errors or page overflow. Simulated report failure isolated in Vitest. Long-running database reliability and owner review remain pending.
+
 Documentation reconstruction is In Progress. Feature work is paused until the eight-document set is validated. The next development checkpoint is Phase 4, subject to owner review at the phase boundary. No runtime tests were run for this documentation-only task.
+
+## Autonomous UX audit checkpoint — 2026-12-19
+
+Latest partial review (Codex) supersedes the initial login limitation. Chrome authenticated all three roles. At 360px single-column metrics pushed requests and customer shortcuts down. Two-column summaries now show all four customer and mechanic metrics. Admin record queries failed during repeat testing, so admin layout acceptance remains open. Directory filtering and map smoke checks exercised. Width checks at 360, 375, 390, 430, 640, 768, 1023, 1024, 1280, 1366, 1440 and 1920 do not establish full interaction coverage. Pending: intermittent customer/API 500s, admin records, drawer operation, nested bookings, sandbox journey, accessibility and owner review.
+
+- Source audit started against the complete autonomous product-design prompt and the current eight-document set.
+- The local UI reference repository is present at `C:\Users\shiva\Downloads\mechnow-mechanic-marketplace-development\src` and was confirmed available for comparison.
+- The configured running site at `http://localhost:3000` was not reachable from this environment, so authenticated browser exploration, screenshots and viewport claims are not made.
+- Current static checks: `npm run typecheck` passed; `npm run lint` passed.
+- No production UI redesign is marked complete until browser access and owner review are available.
+- Browser smoke audit is now available: public homepage, `/find-mechanic`, and `/login` loaded at 360x800 and 1440x900 with no horizontal overflow; mechanic dashboard loaded at 360x800, 768x1024 and 1440x900 with no horizontal overflow. Customer login did not complete with the supplied account, and admin login was not reproducible in the final smoke run; those authenticated workflows remain unverified.
 
 ## Phase status
 

@@ -44,7 +44,7 @@ export function AdminShell({
 }: {
   section: string;
   name: string;
-  count: number;
+  count: number|null;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -58,7 +58,7 @@ export function AdminShell({
         <Wrench className="rounded-xl bg-brand-600 p-2 text-white" size={38} />
         MechNow
       </Link>
-      <nav className="min-h-0 flex-1 overflow-y-auto">
+      <nav aria-label="Administration" className="min-h-0 flex-1 overflow-y-auto">
         {nav.map(([key, label, Icon, group]) => (
           <Fragment key={key}>
             {group && (
@@ -142,12 +142,12 @@ export function AdminShell({
         </div>
         <Link
           href="/admin/dashboard#alerts"
-          aria-label={count + " operational alerts"}
-          title={count + " operational alerts"}
+          aria-label={count===null?"Operational alert count unavailable":count + " operational alerts"}
+          title={count===null?"Operational alert count unavailable":count + " operational alerts"}
           className="relative p-3"
         >
           <Bell size={20} />
-          {count > 0 && (
+          {count !== null && count > 0 && (
             <span className="absolute right-0 top-0 rounded-full bg-brand-600 px-1 text-xs text-white">
               {count}
             </span>

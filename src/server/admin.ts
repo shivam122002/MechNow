@@ -172,20 +172,40 @@ export async function stats(days=0) {
   );
   return s;
 }
+export async function panel<T>(name:string, read:()=>Promise<T>):Promise<T|null> {
+  try {
+    return await read();
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause ?? error : error;
+    const code = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
+    const timeout = cause instanceof Error && /timeout|timed out/i.test(cause.message);
+    console.error("Admin read failed", {panel:name, code:/^[A-Z0-9_]{3,25}$/.test(code)?code:timeout?"TIMEOUT":"UNKNOWN"});
+    return null;
+  }
+}
+
+export function monthlyBookings(days=0) {
+  const period=days?sql`where created >= now()-${days}::int*interval '1 day'`:sql``;
+  return panel("monthly bookings",()=>rows(
+    sql`select to_char(created,'YYYY-MM') as month,count(*) bookings from bookings ${period} group by 1 order by 1 desc limit 12`,
+  ));
+}
+
 export async function analytics(days=0) {
   const period=days?sql`where created >= now()-${days}::int*interval '1 day'`:sql``;
-  return Promise.all([
-    rows(
+  const monthly = await Promise.all([
+    panel("registrations",()=>rows(
       sql`select to_char(created_at,'YYYY-MM') as month,count(*) filter(where role='CUSTOMER') customers,count(*) filter(where role='MECHANIC') mechanics from auth_user where role!='ADMIN' ${days?sql`and created_at >= now()-${days}::int*interval '1 day'`:sql``} group by 1 order by 1 desc limit 12`,
-    ),
-    rows(
-      sql`select to_char(created,'YYYY-MM') as month,count(*) bookings from bookings ${period} group by 1 order by 1 desc limit 12`,
-    ),
-    rows(
-      sql`select service,count(*) bookings from bookings ${period} group by 1 order by 2 desc limit 12`,
-    ),
-    rows(
-      sql`select data->>'location' area,count(*) mechanics from profiles where state='APPROVED' group by 1 order by 2 desc limit 12`,
-    ),
+    )),
+    monthlyBookings(days),
   ]);
+  const distribution = await Promise.all([
+    panel("services",()=>rows(
+      sql`select service,count(*) bookings from bookings ${period} group by 1 order by 2 desc limit 12`,
+    )),
+    panel("coverage",()=>rows(
+      sql`select data->>'location' area,count(*) mechanics from profiles where state='APPROVED' group by 1 order by 2 desc limit 12`,
+    )),
+  ]);
+  return [...monthly,...distribution];
 }

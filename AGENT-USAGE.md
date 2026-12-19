@@ -1,5 +1,27 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-19 — Admin reliability
+
+Used-Agent: Codex. Updated database pool management, admin reads, dashboard, reports and alert counts. Vitest passed two tests after worker permission retry. Authenticated Chrome verified six loads across 360px and 1440px. Original database failure cause remains unconfirmed.
+
+## 2026-12-19 — Responsive implementation
+
+- Used-Agent: Codex. Compared the full brief and reference layouts, inspected Chrome screenshots and changed the three dashboards, shared shells, directory and global styles. All three test logins succeeded. Typecheck, ESLint and production build passed. Admin records failed on retry. No payment or booking mutation performed.
+
+## 2026-12-19 — Autonomous product-design audit checkpoint
+
+- Used-Agent: Codex.
+- Work: Read the complete autonomous UI/UX prompt and the authoritative documentation set; inspected the existing route structure, shared shells, design tokens, controls, package scripts, project status and local reference repository.
+- Limitation: `http://localhost:3000` was unreachable from the execution environment, so no browser/authenticated workflow or viewport result is claimed.
+- Verification: `npm run typecheck` passed; `npm run lint` passed.
+
+### Browser verification
+
+- Used-Agent: Codex.
+- Browser: installed Chrome via Playwright against `http://localhost:3000`.
+- Verified: public `/`, `/find-mechanic`, `/login` at 360x800 and 1440x900; mechanic dashboard at 360x800, 768x1024 and 1440x900; no horizontal overflow detected.
+- Not verified: customer authenticated portal because supplied login did not complete; admin authenticated portal because the final login attempt was not reproducible.
+
 Used-Agent: Codex.
 
 ## Audit scope and provenance
