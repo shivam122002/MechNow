@@ -72,7 +72,10 @@ it.runIf(process.env.MECHNOW_RACE_TEST==="1")("serializes duplicate requests and
     actor.mockResolvedValue({id:"owner",role:"CUSTOMER"});
     expect((await customer(request({action:"add",type:"Car",model:"Test",make:"Test",registration:"----"}))).status).toBe(400);
     expect((await book("19,75")).status).toBe(400);
+    await pool.query("alter table notifications add constraint simulate_notification_failure check(false)");
     expect((await Promise.all([book(),book()])).map(r=>r.status).sort()).toEqual([200,409]);
+    expect(await db.select().from(schema.notifications)).toHaveLength(0);
+    await pool.query("alter table notifications drop constraint simulate_notification_failure");
     expect((await workload("assigned")).requests[0].job).toMatchObject({address:null,servicePoint:null});
     const jobs = await db.select().from(schema.bookings);
     expect(jobs).toMatchObject([{owner:"owner",mechanic:"assigned",status:"REQUESTED",estimate:null}]);

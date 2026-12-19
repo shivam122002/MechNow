@@ -1,3 +1,4 @@
+import { api } from "@/server/errors";
 import { isLanguage } from "@/lib/languages";
 import { parseArea } from "@/lib/service-area";
 import { applicationOptions } from "@/lib/admin-actions";
@@ -5,7 +6,7 @@ import { otpEnabled, mobileCheck } from "@/server/otp";
 import { getDatabase } from "@/db";
 import { profiles, decisions, vehicles, audit, user } from "@/db/schema";
 import { current } from "@/server/profile";
-import { readForm, runOperation } from "@/server/operation";
+import { readForm } from "@/server/operation";
 import { eq } from "drizzle-orm";
 import { names } from "@/server/categories";
 import { categories, types } from "@/lib/catalog";
@@ -19,15 +20,15 @@ const invalid = () =>
 const denied = () =>
   Response.json({ error: "This action is unavailable." }, { status: 403 });
 const done = () => Response.json({ saved: true });
-export function POST(req: Request) {
-  return runOperation(() => postRequest(req));
+function handlePOST(req: Request) {
+  return postRequest(req);
 }
 async function postRequest(req: Request) {
   const actor = await current();
   if (!actor) return Response.json({ error: "Login required" }, { status: 401 });
   if (!actor || req.headers.get("origin") !== new URL(req.url).origin)
     return denied();
-  if (Number(req.headers.get("content-length")) > 2200000) return invalid();
+  if (Number(req.headers.get("content-length")) > 2200000) return Response.json({error:"Upload smaller files, up to 1 MB each."},{status:413});
   const form = await readForm(req, ["services", "vehicles"], ["photo", "identity", "support"]);
   if (!form) return invalid();
   if (form.get("action")==="language") {
@@ -216,7 +217,7 @@ async function postRequest(req: Request) {
         if (!customer && key !== "photo" && !files[key]) return invalid();
         continue;
       }
-      if (file.size > 1000000) return invalid();
+      if (file.size > 1000000) return Response.json({error:"Choose a file up to 1 MB."},{status:413});
       const bytes = Buffer.from(await file.arrayBuffer());
       const mime =
         bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
@@ -250,3 +251,5 @@ async function postRequest(req: Request) {
     return done();
   });
 }
+
+export const POST = api("profile","POST",handlePOST);

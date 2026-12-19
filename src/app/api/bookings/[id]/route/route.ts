@@ -1,3 +1,4 @@
+import { api } from "@/server/errors";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { bookingLocations, bookings } from "@/db/schema";
@@ -8,7 +9,7 @@ import { serverEnv } from "@/lib/env";
 const ACTIVE = new Set(["ACCEPTED", "ON_THE_WAY", "ARRIVED", "ESTIMATE_PENDING", "ESTIMATE_APPROVED", "SERVICE_IN_PROGRESS"]);
 const number = (value: string) => Number.isFinite(Number(value)) && Math.abs(Number(value)) <= 180;
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const actor = await current();
   if (!actor) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   const { id } = await params;
@@ -35,3 +36,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ available: false, reason: "Routing provider unavailable" });
   }
 }
+
+export const GET = api("bookings/route","GET",handleGET);

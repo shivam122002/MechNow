@@ -76,6 +76,29 @@ async def secure(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def trace(request: Request, call_next):
+    from datetime import datetime, timezone
+    import json
+    import uuid
+    try:
+        identifier = str(uuid.UUID(request.headers.get("x-request-id", "")))
+    except ValueError:
+        identifier = str(uuid.uuid4())
+    try:
+        response = await call_next(request)
+    except Exception:
+        response = JSONResponse({"detail": "Translation unavailable"}, 500)
+    response.headers["X-Request-ID"] = identifier
+    if response.status_code >= 400:
+        print(json.dumps(dict(timestamp=datetime.now(timezone.utc).isoformat(),
+                              module="translation", operation=request.method,
+                              code="TRANSLATION_ERROR", status=response.status_code,
+                              severity="ERROR" if response.status_code >= 500 else "WARN",
+                              correlationId=identifier, requestId=identifier)), flush=True)
+    return response
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
     return JSONResponse({"detail": "Check text size and supported language codes"}, 422)
@@ -103,6 +126,8 @@ async def infer(pair, texts):
     try:
         values = await asyncio.to_thread(app.state.engine.translate, texts,
                                          pair.source_language, pair.target_language)
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError("Empty translation")
         return [dict(original_text=t, translated_text=v, source_language=pair.source_language,
                      target_language=pair.target_language, model=VERSION, status="success")
                 for t, v in zip(texts, values, strict=True)]

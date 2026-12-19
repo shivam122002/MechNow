@@ -1,5 +1,9 @@
 # MECHNOW System Architecture
 
+## Error boundaries · 2026-12-19 · Used-Agent: Codex
+
+All application API handlers use src/server/errors.ts. Next request instrumentation correlates server failures with safe render digests. Trusted session lookup determines return navigation. Booking notifications use nested savepoints. The relay requires acknowledged room joins and disconnects on failed session verification. The inference service shares request UUIDs with Next. See [error handling](docs/ERROR_HANDLING.md) for wire format, retry limits, payment checks and recovery tests.
+
 ## Current MVP architecture
 
 ### Booking and chat translation

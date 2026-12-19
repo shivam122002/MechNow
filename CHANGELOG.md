@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-19 — Error management and branded recovery
+
+Verification: TypeScript, lint, production build, 108 Vitest tests, 11 Python tests, isolated PostgreSQL, Edge layout and local Socket.IO checks passed. Hosted and live provider verification remains pending.
+
+Used-Agent: Codex
+
+- Standardized failures across 16 API routes while retaining the string error field. Added classified DB failures and correlation IDs.
+- Added six automotive recovery designs, trusted return navigation, local widget boundaries, field feedback and safer logout.
+- Isolated optional notification inserts, added relay acknowledgement handling and translation tracing, bounded provider calls and checked Razorpay capture before settlement.
+- Added recovery tests and [developer guidance](docs/ERROR_HANDLING.md). Next authInterrupts is enabled for explicit 403 responses.
+
 ## 2026-12-19 — Production deployment manual
 
 Used-Agent: Codex

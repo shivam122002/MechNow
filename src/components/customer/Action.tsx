@@ -38,6 +38,7 @@ export function Action({
         const body = new FormData(e.currentTarget);
         body.set("action", action);
         if (id) body.set("id", id);
+        formRef.current?.querySelectorAll("[data-server-invalid]").forEach(field=>{field.removeAttribute("aria-invalid");field.removeAttribute("data-server-invalid");});
         setError("");
         setBusy(true);
         try {
@@ -56,7 +57,17 @@ export function Action({
             setBusy(false);
             return;
           }
-          setError((await res.json()).error);
+          const feedback=await res.json();
+          const fields=Object.keys(feedback.fields??{});
+          for(const name of fields){
+            const field=formRef.current?.elements.namedItem(name);
+            if(field instanceof HTMLElement){
+              field.setAttribute("aria-invalid","true");
+              field.setAttribute("data-server-invalid","true");
+              if(name===fields[0]) field.focus();
+            }
+          }
+          setError(fields.includes("registration")?"Use 4 to 18 letters, numbers or hyphens for registration.":feedback.error);
           if (res.status === 409) router.refresh();
         } catch {
           setError("Could not save. Please try again.");

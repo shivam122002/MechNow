@@ -1,4 +1,6 @@
 "use client";
+import { WidgetBoundary } from "./errors/Recovery";
+import {readWithRetry} from "@/lib/read-retry";
 import { InlineLoader } from "@/components/ui/Loader";
 import { usePopover } from "./usePopover";
 import { useCallback, useEffect, useState } from "react";
@@ -6,11 +8,14 @@ import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
 import { io } from "socket.io-client";
 type Notice={id:string;title:string;message:string;created:string;isRead:boolean;relatedBookingId?:string|null};
-export function NotificationBell({href,feed=false}: {href:string;feed?:boolean}) {
+export function NotificationBell(props:Parameters<typeof NotificationBellContent>[0]){
+  return <WidgetBoundary label="Notifications"><NotificationBellContent {...props}/></WidgetBoundary>;
+}
+function NotificationBellContent({href,feed=false}: {href:string;feed?:boolean}) {
   const [items,setItems]=useState<Notice[]>([]), [open,setOpen]=useState(false), [error,setError]=useState(false);
   const popover=usePopover<HTMLDivElement>(useCallback(()=>setOpen(false),[]));
   const [loading,setLoading]=useState(true);
-  async function refresh() { try { const r=await fetch("/api/notifications",{cache:"no-store",signal:AbortSignal.timeout(12000)}); if(!r.ok) throw new Error(); const data=await r.json(); setItems(data.rows); setError(false); } catch { setError(true); } finally {setLoading(false)} }
+  async function refresh() { try { const r=await readWithRetry("/api/notifications",AbortSignal.timeout(12000)); if(!r.ok) throw new Error(); const data=await r.json(); setItems(data.rows); setError(false); } catch { setError(true); } finally {setLoading(false)} }
   useEffect(()=>{ const first=window.setTimeout(refresh,0); const id=window.setInterval(refresh,15000); window.addEventListener("notifications-read",refresh); const endpoint=process.env.NEXT_PUBLIC_SOCKET_IO_URL; const socket=endpoint ? io(endpoint,{withCredentials:true,reconnection:true}) : null; socket?.on("notification:new",()=>void refresh()); return()=>{window.removeEventListener("notifications-read",refresh);window.clearTimeout(first);window.clearInterval(id); socket?.close();}; },[]);
   const unread=items.filter(x=>!x.isRead).length;
   async function mark(id?:string) { try { const response=await fetch("/api/notifications",{method:"PATCH",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify(id?{id}:{all:true})}); if(!response.ok) throw new Error(); window.dispatchEvent(new Event("notifications-read"));setItems(xs=>xs.map(x=>id&&x.id!==id?x:{...x,isRead:true})); } catch {setError(true)} }

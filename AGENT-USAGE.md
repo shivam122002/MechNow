@@ -1,5 +1,13 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-19 — Application error recovery
+
+Verification: TypeScript, lint, build, 108 Vitest and 11 Python tests passed. Confirmed role redirects, room access and reconnects, browser layout and database failure isolation with synthetic fixtures.
+
+Used-Agent: Codex
+
+Audited route handlers, transaction boundaries, authentication, providers, relay and inference. Added shared API errors, branded recovery, server logging, widget fallbacks and isolated database/Edge checks. No production database, live charges or secret file changes. See docs/ERROR_HANDLING.md for verification and open risks.
+
 ## 2026-12-19 — Deployment readiness review
 
 Used-Agent: Codex

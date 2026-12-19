@@ -1,10 +1,11 @@
+import { api } from "@/server/errors";
 import { after } from "next/server";
 import { warmTranslation } from "@/server/translations";
 import { enabled } from "@/server/translation-provider";
 import { catalog } from "@/server/work";
 import { serviceLocation } from "@/lib/booking-location";
 import { point, within } from "@/lib/distance";
-import { readForm, runOperation } from "@/server/operation";
+import { readForm } from "@/server/operation";
 import { changeBooking } from "@/server/booking";
 import { customer } from "@/server/customer";
 import { current, eligible } from "@/server/profile";
@@ -36,8 +37,8 @@ const vehicle = z.object({
 const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
 const ok = () => Response.json({ saved: true });
-export function POST(request: Request) {
-  return runOperation(() => submit(request));
+function handlePOST(request: Request) {
+  return submit(request);
 }
 async function submit(request: Request) {
   const actor = await current();
@@ -66,8 +67,7 @@ async function submit(request: Request) {
   }
   if (action === "add") {
     const data = vehicle.safeParse(form);
-    if (!data.success)
-      return fail("Check all fields and use 4–18 characters for registration.");
+    if (!data.success) throw data.error;
     const rows = await db
       .insert(vehicles)
       .values({ ...data.data, owner })
@@ -80,7 +80,7 @@ async function submit(request: Request) {
   const owned = and(eq(vehicles.id, id), eq(vehicles.owner, owner));
   if (action === "edit") {
     const data = vehicle.safeParse(form);
-    if (!data.success) return fail("Check vehicle fields and registration.");
+    if (!data.success) throw data.error;
     try {
       const rows = await db
         .update(vehicles)
@@ -220,3 +220,5 @@ async function submit(request: Request) {
     return Response.json({saved:true,id:created.id});
   });
 }
+
+export const POST = api("customer","POST",handlePOST);

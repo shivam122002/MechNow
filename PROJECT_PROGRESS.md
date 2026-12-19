@@ -4,6 +4,8 @@ Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
+2026-12-19 · Used-Agent: Codex · [Error recovery implementation](docs/ERROR_HANDLING.md) under owner review. Isolated PostgreSQL, role redirects, Edge and Socket.IO checks run locally. Pending hosted verification, real payment recovery, model access and end-to-end monitoring. No roadmap phase advanced.
+
 2026-12-19 · Used-Agent: Codex · [Deployment guide](DEPLOYMENT.md) drafted and checked against repository configuration. Pending owner review, secret rotation, hosted database restore rehearsal, reverse-model permission, authenticated cross-host realtime transport and payment settlement safeguards. Production remains blocked. No phase advanced.
 
 2026-12-19 · Used-Agent: Codex · Translation runtime retest supersedes the initial fixture-only checkpoint below. Real CPU English to Hindi and Marathi passed directly and in Chrome on an isolated database. The authenticated Indic to English checkpoint returned 403 GatedRepo. Reverse translation remains pending, including normalized Romanized Hindi. Original delivery and retry UI work during the outage. Restart the local service after updating access and check each participant's saved preference.

@@ -1,3 +1,4 @@
+import {AppError,report} from "./errors";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { getDatabase } from "@/db";
 import { notifications } from "@/db/schema";
@@ -8,11 +9,18 @@ export type NotificationInput = {
   relatedBookingId?:string; data?:Record<string,string>;
 };
 export async function createNotification(tx:Tx, input:NotificationInput) {
-  const [row] = await tx.insert(notifications).values({
-    userId:input.userId,type:input.type,title:input.title,message:input.message,
-    relatedBookingId:input.relatedBookingId,data:input.data ?? {},
-  }).onConflictDoNothing().returning();
-  return row ?? null;
+  try {
+    return await tx.transaction(async savepoint=>{
+      const [row] = await savepoint.insert(notifications).values({
+        userId:input.userId,type:input.type,title:input.title,message:input.message,
+        relatedBookingId:input.relatedBookingId,data:input.data ?? {},
+      }).onConflictDoNothing().returning();
+      return row ?? null;
+    });
+  } catch(error) {
+    report(new AppError("EXTERNAL_SERVICE_ERROR",503,"NOTIFICATION_WRITE_FAILED",undefined,error));
+    return null;
+  }
 }
 export async function listNotifications(userId:string, cursor?:string) {
   const db=getDatabase();

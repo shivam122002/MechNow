@@ -1,5 +1,6 @@
+import { api } from "@/server/errors";
 import { current } from "@/server/profile";
-import { readForm, runOperation } from "@/server/operation";
+import { readForm } from "@/server/operation";
 import { getDatabase } from "@/db";
 import {
   audit,
@@ -20,8 +21,8 @@ const invalid = (
   error = "Check the details or refresh the page.",
   status = 400,
 ) => Response.json({ error }, { status });
-export function POST(req: Request) {
-  return runOperation(() => postRequest(req));
+function handlePOST(req: Request) {
+  return postRequest(req);
 }
 async function postRequest(req: Request) {
   const actor = await current();
@@ -203,8 +204,8 @@ async function postRequest(req: Request) {
       throw e;
     });
 }
-export function GET(req: Request) {
-  return runOperation(() => getRequest(req));
+function handleGET(req: Request) {
+  return getRequest(req);
 }
 async function getRequest(req: Request) {
   const actor = await current();
@@ -247,3 +248,6 @@ async function getRequest(req: Request) {
     },
   });
 }
+
+export const POST = api("admin","POST",handlePOST);
+export const GET = api("admin","GET",handleGET);

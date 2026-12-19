@@ -106,7 +106,7 @@ export function AuthForm({
                   token: token ?? "",
                 });
       if (result.error) {
-        setMessage(result.error.message ?? "Please try again.");
+        setMessage(result.error.status>=500 ? "Account services are temporarily unavailable. Try again later." : result.error.message ?? "Please try again.");
         return;
       }
       if (mode === "login") {

@@ -1,4 +1,5 @@
 "use client";
+import { WidgetBoundary } from "./errors/Recovery";
 import { isLanguage, languages, type Language } from "@/lib/languages";
 import { TranslatedText } from "./TranslatedText";
 import { InlineLoader } from "@/components/ui/Loader";
@@ -19,7 +20,10 @@ export function JobChat({id,translate=false}:{id:string;translate?:boolean}) {
   </div>;
 }
 
-export function BookingChat({id,translate=false}:{id:string;translate?:boolean}) {
+export function BookingChat(props:Parameters<typeof BookingChatContent>[0]){
+  return <WidgetBoundary label="Messages"><BookingChatContent {...props}/></WidgetBoundary>;
+}
+function BookingChatContent({id,translate=false}:{id:string;translate?:boolean}) {
   const url = "/api/bookings/"+id+"/messages";
   const [language,setLanguage]=useState<Language>();
   const [history,setHistory] = useState<Message[]>([]);
@@ -40,7 +44,10 @@ export function BookingChat({id,translate=false}:{id:string;translate?:boolean})
     const endpoint=process.env.NEXT_PUBLIC_SOCKET_IO_URL;
     if(!endpoint) return;
     const socket=io(endpoint,{withCredentials:true,timeout:6000,reconnection:true,reconnectionAttempts:8});
-    socket.on("connect",()=>socket.emit("booking:join",id));
+    socket.on("connect",()=>socket.timeout(5000).emit("booking:join",id,(err:unknown,ack?:{ok:boolean})=>{
+      if(err||!ack?.ok)setError("Live messages unavailable. Polling continues.");
+      else setRefresh(n=>n+1);
+    }));
     // Use the authenticated cursor for sender identity and ordering, including reconnects.
     socket.on("booking:message",()=>setRefresh(n=>n+1));
     socket.on("connect_error",()=>setError("Realtime connection unavailable. Polling continues."));

@@ -1,3 +1,4 @@
+import { api } from "@/server/errors";
 import { NextResponse } from "next/server";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { getDatabase } from "@/db";
@@ -7,7 +8,7 @@ import { current } from "@/server/profile";
 import { logoutState } from "@/server/logout-protection";
 
 /** Marks a mechanic unavailable before Better Auth revokes the browser session. */
-export async function POST() {
+async function handlePOST() {
   const actor = await current();
   if (!actor) return NextResponse.json({ ok: true, offline: false });
   const state = await logoutState(actor);
@@ -25,3 +26,5 @@ export async function POST() {
   }
   return NextResponse.json({ ok: true, offline: activeSessions <= 1, activeSessions }, { headers: { "cache-control": "no-store" } });
 }
+
+export const POST = api("presence/logout","POST",handlePOST);

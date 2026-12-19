@@ -1,3 +1,4 @@
+import {requestId as correlationId} from "./errors";
 import {and, eq, sql} from "drizzle-orm";
 import {getDatabase} from "@/db";
 import {bookings, messages, profiles, translations as t} from "@/db/schema";
@@ -10,8 +11,8 @@ type Actor = {id:string; role:string};
 export async function resolveTranslation(subject:Subject, actor:Actor, mode:"read"|"retry"|"warm",
   engine:TranslationService=provider) {
   if(!enabled()) return {status:"original"};
-  const start=Date.now(),requestId=crypto.randomUUID();
-  const trace={requestId,messageId:subject.message??null,modelVersion:engine.version,mode};
+  const start=Date.now(),requestId=correlationId();
+  const trace={requestId,timestamp:new Date().toISOString(),correlationId:requestId,module:"translation",environment:process.env.NODE_ENV,modelVersion:engine.version,mode};
   const log=(status:string,source?:string,target?:string,errorCategory?:string)=>{
     const entry={...trace,source,target,status,durationMs:Date.now()-start,errorCategory:errorCategory??null};
     if(errorCategory) console.warn("translation",entry);

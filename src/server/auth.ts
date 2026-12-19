@@ -16,7 +16,7 @@ async function deliver(email: string, url: string, subject: string) {
       process.env.MECHNOW_EMAIL_PROVIDER !== "resend")
   ) {
     if (process.env.NODE_ENV === "development") {
-      console.info(subject, url);
+      console.info("Development mail skipped. Configure a mail provider to receive links.");
       return;
     }
     throw new Error("Email delivery is not configured");

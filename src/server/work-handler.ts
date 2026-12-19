@@ -1,8 +1,8 @@
 import { current } from "@/server/profile";
-import { readForm, runOperation } from "@/server/operation";
+import { readForm } from "@/server/operation";
 import { updateWork } from "@/server/work";
 export function handle(request: Request, accept = false) {
-  return runOperation(() => submit(request, accept));
+  return submit(request, accept);
 }
 async function submit(request: Request, accept: boolean) {
   const actor = await current();

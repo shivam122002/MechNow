@@ -1,3 +1,7 @@
+import { api } from "@/server/errors";
 import { auth } from "@/server/auth";
-export const GET = (request:Request) => auth().handler(request);
-export const POST = GET;
+const handleGET = (request:Request) => auth().handler(request);
+const handlePOST = handleGET;
+
+export const GET = api("auth","GET",handleGET);
+export const POST = api("auth","POST",handlePOST);
