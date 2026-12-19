@@ -1,4 +1,5 @@
 "use client";
+import { SectionLoader } from "@/components/ui/Loader";
 import dynamic from "next/dynamic";
 import {useMemo,useRef,useState} from "react";
 import {BadgeCheck, MapPin} from "lucide-react";
@@ -8,7 +9,7 @@ import {Locate} from "./Locate";
 import {BookingDrawer} from "./BookingDrawer";
 import {point} from "@/lib/distance";
 
-const CoverageMap=dynamic(()=>import("./CoverageMap"),{ssr:false,loading:()=> <p role="status">Loading map…</p>});
+const CoverageMap=dynamic(()=>import("./CoverageMap"),{ssr:false,loading:()=> <SectionLoader label="Loading map…"/>});
 export type Shop={
   id:string;name:string;average:number|null;reviewCount:number;radius:number|null;
   coords:{lat:number;lng:number}|null;km:number|null;

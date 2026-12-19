@@ -1,4 +1,5 @@
 "use client";
+import { ButtonLoader } from "@/components/ui/Loader";
 import { point } from "@/lib/distance";
 import { LocateFixed } from "lucide-react";
 import { useState } from "react";
@@ -51,7 +52,7 @@ export function Locate({ area }: { area: string }) {
         disabled={locating}
         aria-busy={locating}
       >
-        <LocateFixed size={18}/>
+        {locating?<ButtonLoader/>:<LocateFixed size={18}/>}
       </button>
       <p role="status" aria-live="polite">
         {message}

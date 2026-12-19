@@ -1,4 +1,5 @@
 "use client";
+import { SectionLoader, InlineLoader } from "@/components/ui/Loader";
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { LocateFixed, MapPin } from "lucide-react";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { LocationDetails } from "@/lib/booking-location";
 
 const PinMap = dynamic(()=>import("./ServiceMap"), {
-  ssr:false, loading:()=> <p role="status">Loading map…</p>,
+  ssr:false, loading:()=> <SectionLoader label="Loading map…"/>,
 });
 type Pin = {lat:number;lng:number};
 
@@ -72,7 +73,7 @@ export function ServiceLocation({address,center}:{address:string;center:Pin|null
           <MapPin size={16}/>{show ? "Hide map" : "Choose on map"}
         </Button>
       </div>
-      {notice && <p role="status">{notice}</p>}
+      {busy ? <InlineLoader label={notice}/> : notice && <p role="status">{notice}</p>}
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <label className="block">Search area, landmark, street, city or postal code
           <input className="field" value={search} onChange={e=>setSearch(e.target.value)} placeholder="e.g. Railway Station, Mandsaur" maxLength={120}/>

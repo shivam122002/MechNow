@@ -1,4 +1,5 @@
 "use client";
+import { SectionLoader } from "@/components/ui/Loader";
 import {useEffect,useRef,useState} from "react";
 import Image from "next/image";
 import {Button} from "@/components/ui/button";
@@ -39,7 +40,7 @@ export function DocumentPreview({name,url}:{name:string;url:string}){
         <Button onClick={()=>modal.current?.close()}>Close</Button>
       </div>
       {error?<p role="alert">Preview unavailable. Close this window to download the document.</p>:
-        !file?<p role="status">Loading document…</p>:file.pdf?
+        !file?<SectionLoader label="Loading document…"/>:file.pdf?
         <iframe title={name+" PDF"} src={file.src} className="h-[68vh] w-full"/>:
         <div className="max-h-[68vh] overflow-auto"><Image unoptimized src={file.src} alt={name+" document"} width={1200} height={900}
           onError={()=>setError(true)} className={zoom?"h-auto w-[180%] max-w-none":"max-h-[65vh] w-full object-contain"}/></div>}

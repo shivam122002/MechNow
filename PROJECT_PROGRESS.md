@@ -4,6 +4,8 @@ Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
+2026-12-19 · Used-Agent: Codex · Shared loader integrated. Chrome checks covered public routes and three authenticated portals. The captured full-screen component centered without horizontal overflow at 360, 375, 390, 430, 768, 1024, 1366, 1440 and 1920 px. Reduced motion stopped all three animations. Exhaustive mutation, network interruption and cross-browser checks remain pending.
+
 2026-12-19 admin follow-up (Codex). Four dashboard loads and two 30-day report loads passed in Chrome at 360x800 and 1440x900 without section errors or page overflow. Simulated report failure isolated in Vitest. Long-running database reliability and owner review remain pending.
 
 Documentation reconstruction is In Progress. Feature work is paused until the eight-document set is validated. The next development checkpoint is Phase 4, subject to owner review at the phase boundary. No runtime tests were run for this documentation-only task.

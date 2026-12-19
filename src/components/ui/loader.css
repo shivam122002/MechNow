@@ -1,0 +1,33 @@
+.mn-drive { display:block; width:1em; height:1em; flex:none; }
+.mn-gear { transform-origin:0 0; animation:mn-turn 7s linear infinite; }
+.mn-tool { transform-origin:-12px 12px; animation:mn-tighten 2.4s ease-in-out infinite; }
+.mn-signature,.mn-inline { color:var(--color-ink); }
+.mn-inline,.mn-button { display:inline-flex; align-items:center; gap:.5rem; vertical-align:middle; }
+.mn-inline .mn-drive { font-size:1.65rem; }
+.mn-button .mn-drive { font-size:1.2rem; }
+.mn-signature { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:65svh; gap:.875rem; padding:2rem 1rem; background:var(--color-canvas); }
+.mn-full { min-height:100svh; background:var(--color-surface); }
+.mn-signature .mn-drive { font-size:clamp(4rem,7vw,5rem); }
+.mn-full .mn-drive { font-size:clamp(5.5rem,12vw,7.5rem); }
+.mn-signature .mn-gear,.mn-inline .mn-gear { color:var(--color-brand-600); }
+.mn-signature strong { font-size:1.5rem; font-weight:800; letter-spacing:-.04em; line-height:1.1; }
+.mn-full strong { font-size:clamp(1.7rem,5vw,2.1rem); }
+.mn-rail { width:min(11rem,65%); height:3px; overflow:hidden; background:var(--color-brand-100); border-radius:1rem; }
+.mn-rail::before { content:""; display:block; width:40%; height:100%; background:var(--color-brand-600); border-radius:inherit; animation:mn-travel 1.8s ease-in-out infinite alternate; }
+.mn-skeleton { width:min(100%,32rem); display:grid; gap:.75rem; margin-top:.75rem; }
+.mn-skeleton div { display:grid; grid-template-columns:2.5rem 1fr; align-items:center; gap:.5rem 1rem; padding:1rem; border-radius:var(--radius-card); background:white; border:1px solid var(--color-line); }
+.mn-skeleton :is(i,span) { background:var(--color-brand-50); height:.625rem; border-radius:1rem; width:65%; }
+.mn-skeleton i { grid-row:span 2; height:2.5rem; width:100%; }
+.mn-skeleton span:last-child { width:42%; background:var(--color-line); }
+@keyframes mn-turn { to { transform:rotate(360deg) } }
+@keyframes mn-tighten { 0%,65%,100% { transform:rotate(0) } 35% { transform:rotate(-12deg) } }
+@keyframes mn-travel { to { transform:translateX(150%) } }
+@media (prefers-reduced-motion:reduce) {
+  .mn-gear,.mn-tool,.mn-rail::before { animation:none; }
+  .mn-rail::before { transform:translateX(75%); }
+}
+@media (prefers-color-scheme:dark) {
+  .mn-full { background:#12304A; color:white; }
+  .mn-full .mn-gear,.mn-full .mn-rail::before { color:#00B894; }
+  .mn-full .mn-rail::before { background:currentColor; }
+}

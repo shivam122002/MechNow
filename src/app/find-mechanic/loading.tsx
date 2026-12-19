@@ -1,1 +1,2 @@
-export default function Loading(){return <p className="panel" role="status">Finding mechanics…</p>}
+import { PageLoader } from "@/components/ui/Loader";
+export default function Loading(){return <PageLoader label="Finding mechanics…"/>}

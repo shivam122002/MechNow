@@ -1,4 +1,5 @@
 "use client";
+import { ButtonLoader } from "@/components/ui/Loader";
 import { useState, type FormEvent } from "react";
 import { BotCheck, botCheckEnabled } from "./BotCheck";
 import { useRouter } from "next/navigation";
@@ -203,10 +204,10 @@ export function AuthForm({
               {mode === "register" && <PasswordField confirm invalid={mismatch}/>}
               {botCheckEnabled && !redirecting && <BotCheck key={attempt} onToken={setChallenge}/>}
               <button
-                disabled={busy||redirecting}
-                className="rounded-xl bg-brand-600 p-3 text-white"
+                disabled={busy||redirecting} aria-busy={busy||redirecting}
+                className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 p-3 text-white"
               >
-                {redirecting?"Opening your dashboard…":busy?"Please wait…":title}
+                {(busy||redirecting)&&<ButtonLoader/>}{redirecting?"Opening your dashboard…":busy?"Please wait…":title}
               </button>
             </form>
             {message && <p id="auth-feedback" role={success?"status":"alert"} className="my-3">{message}</p>}

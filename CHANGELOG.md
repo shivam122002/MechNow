@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19 — Mechanical loading indicators
+
+Used-Agent: Codex
+
+Shared gear and wrench indicators now accompany route fallbacks, pending buttons, authentication, discovery, maps, chat, notifications and admin previews. Added reduced-motion and dark styles without adding dependencies.
+
 ## 2026-12-19 — Admin record loading
 
 Used-Agent: Codex. Removed three unused dashboard queries, paired report reads, isolated failed panels and reused the PostgreSQL pool across hot reloads. Typecheck, lint, build and two focused tests passed.

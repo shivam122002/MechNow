@@ -1,7 +1,1 @@
-export default function PortalLoading() {
-  return (
-    <p className="panel" role="status">
-      Loading your account…
-    </p>
-  );
-}
+export { PageLoader as default } from "./ui/Loader";

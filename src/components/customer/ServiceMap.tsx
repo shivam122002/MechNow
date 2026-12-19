@@ -1,4 +1,5 @@
 "use client";
+import { useMapLoading } from "@/components/ui/MapLoading";
 import { useEffect, useRef, useState } from "react";
 import { Map, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -9,7 +10,8 @@ type Pin = {lat:number;lng:number};
 export default function ServiceMap({center,pin,select}:{
   center:Pin|null;pin:Pin|null;select:(pin:Pin)=>void;
 }) {
-  const element = useRef<HTMLDivElement>(null);
+  const {observe,indicator}=useMapLoading();
+  const element=useRef<HTMLDivElement>(null);
   const instance = useRef<Map|null>(null);
   const initial = useRef(pin ?? center);
   const pick = useRef(select);
@@ -36,12 +38,13 @@ export default function ServiceMap({center,pin,select}:{
       return;
     }
     instance.current = map;
+    observe(map);
     map.addControl(new NavigationControl({showCompass:false}));
     map.on("click",event=>pick.current(event.lngLat.wrap()));
     map.on("error",()=>setError(true));
     map.on("idle",()=>{if(map.areTilesLoaded()) setError(false);});
     return ()=>{instance.current=null;map.remove();};
-  },[]);
+  },[observe]);
 
   useEffect(()=>{
     const map = instance.current;
@@ -53,7 +56,7 @@ export default function ServiceMap({center,pin,select}:{
 
   return <div className="space-y-2">
     <p className="text-sm">Tap the map to place a pin, or pan and select the map centre.</p>
-    <div ref={element} className="h-60 w-full overflow-hidden rounded-xl border border-line"/>
+    <div className="relative"><div ref={element} className="h-60 w-full overflow-hidden rounded-xl border border-line"/>{!error&&indicator}</div>
     {error && <p role="status">Map unavailable. You can still use GPS or enter an address.</p>}
     <button type="button" className="py-2 font-semibold text-brand-700" onClick={()=>{
       const center = instance.current?.getCenter();

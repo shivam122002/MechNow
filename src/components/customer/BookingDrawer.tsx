@@ -74,7 +74,7 @@ export function BookingDrawer({shop,garage,address,close}:{
       {error && <p role="alert" className="my-3 text-red-700">{error}</p>}
       <footer className="sticky bottom-0 mt-4 flex flex-wrap gap-2 border-t border-line bg-white pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {review?<><Button type="button" variant="outline" disabled={busy} onClick={()=>{setReview(null);setError("")}}>Back</Button>
-          <Button type="button" className="flex-1" disabled={busy} onClick={send}>{busy?"Sending…":"Send Booking Request"}</Button></>:
+          <Button type="button" className="flex-1" loading={busy} onClick={send}>{busy?"Sending…":"Send Booking Request"}</Button></>:
           <Button type="submit" className="w-full">Review Request</Button>}
       </footer>
     </form>}

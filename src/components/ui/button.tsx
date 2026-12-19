@@ -1,5 +1,6 @@
+import { ButtonLoader } from "@/components/ui/Loader";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps } from "react";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof butto
 export function Button({ className, variant, size, loading, children, disabled, type = "button", ...rest }: Props) {
   return (
     <button type={type} className={cn(buttonStyles({ variant, size }), className)} disabled={disabled || loading} aria-busy={loading} {...rest}>
-      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+      {loading && <ButtonLoader/>}
       {children}
     </button>
   );

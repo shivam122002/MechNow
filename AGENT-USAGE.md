@@ -1,5 +1,11 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-19 — Loading feedback
+
+Used-Agent: Codex
+
+Integrated shared indicators and checked TypeScript, ESLint and production build successfully. Initial Chrome login waits timed out. Retrying after hydration reached all three dashboards and 13 additional portal pages. A delayed, aborted sign-in cleared its busy indicator and surfaced alerts. Captured competition/evidence/screenshots/2026-12-19-loader.png.
+
 ## 2026-12-19 — Admin reliability
 
 Used-Agent: Codex. Updated database pool management, admin reads, dashboard, reports and alert counts. Vitest passed two tests after worker permission retry. Authenticated Chrome verified six loads across 360px and 1440px. Original database failure cause remains unconfirmed.

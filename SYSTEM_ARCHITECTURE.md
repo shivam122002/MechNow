@@ -2,6 +2,8 @@
 
 ## Current MVP architecture
 
+Loading feedback (2026-12-19, Used-Agent: Codex) uses App Router loading boundaries and shared components in src/components/ui/Loader.tsx. Route fallbacks use the full signature or a page skeleton. Local operations own their pending state and render section, inline or button indicators. MapLoading.tsx observes MapLibre readiness separately from tracking and routing.
+
 Drizzle reuses a process-local PostgreSQL pool across development reloads (10 connections, 8-second acquisition timeout). Admin dashboard and report reads run in pairs. Failed panels show unavailable data and log the panel name and error code without SQL or parameters.
 
 MECHNOW is a Next.js 16 App Router modular monolith. React/TypeScript pages and reusable components call route handlers and server services. Better Auth owns sessions; Drizzle uses PostgreSQL; boundary validation and service checks enforce rules. An optional Node Socket.IO process polls persisted notifications; HTTP polling is the fallback. No microservice split is implemented.

@@ -1,4 +1,5 @@
 "use client";
+import { ButtonLoader } from "@/components/ui/Loader";
 import { useState } from "react";
 import { MapPin, Search, LocateFixed } from "lucide-react";
 
@@ -67,7 +68,7 @@ export function HeroSearch({
           disabled={locating}
           onClick={locate}
         >
-          <LocateFixed size={20} />
+          {locating?<ButtonLoader/>:<LocateFixed size={20}/>}
         </button>
       </label>
       <select

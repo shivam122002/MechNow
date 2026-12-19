@@ -1,4 +1,5 @@
 "use client";
+import { InlineLoader } from "@/components/ui/Loader";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -122,7 +123,7 @@ export function BookingChat({id}:{id:string}) {
     {more && history.length>0 && <Button variant="ghost" loading={loadingOlder} onClick={older}>Earlier messages</Button>}
     <div ref={log} role="log" aria-label="Booking messages" aria-live="polite"
       className="max-h-72 space-y-2 overflow-auto rounded-xl bg-canvas p-3">
-      {canSend === undefined && !error && <p role="status">Loading messages…</p>}
+      {canSend === undefined && !error && <InlineLoader label="Loading messages…"/>}
       {canSend !== undefined && !history.length && <p className="py-4 text-center text-muted">No messages yet.</p>}
       {history.map(m=><div key={m.id} className={"w-fit max-w-[85%] rounded-2xl px-3 py-2 "+
         (m.mine ? "ml-auto bg-brand-700 text-white" : "bg-white text-ink shadow-sm")}>
