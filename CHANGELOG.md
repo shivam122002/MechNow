@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19 — Production deployment manual
+
+Used-Agent: Codex
+
+Added `DEPLOYMENT.md` with staged setup, provider checks, launch blockers, operating costs, acceptance and rollback procedures. Updated both environment examples and removed duplicate payment entries. The examples and manual cover the same 54 configuration names. No runtime changes.
+
 ## 2026-12-19 — Translation runtime fixes
 
 Used-Agent: Codex

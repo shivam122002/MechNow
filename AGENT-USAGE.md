@@ -1,5 +1,11 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-19 — Deployment readiness review
+
+Used-Agent: Codex
+
+Reviewed application, relay, database and inference sources against deployment requirements and provider documentation. Created the root deployment manual and synchronized the two example files. Checked 54 distinct names, referenced scripts, paths and ignored secret files. A redacted scan found no selected local secret in the manual. Historical database URI patterns still require private review. No hosted release or production migration.
+
 ## 2026-12-19 — Translation debugging
 
 Used-Agent: Codex
