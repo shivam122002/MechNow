@@ -4,6 +4,10 @@ Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
+2026-12-22 · Used-Agent: Codex · Confirmed isolated Neon QA seed verified. 50 customers, 50 mechanics across 25 cities and 3 admins. Discovery returned the 35 online approved fixtures. Ten other approved mechanics were offline and five applications remained pending. Repeated execution created no duplicates. Three original users unchanged. Keep QA credentials and database isolated from public deployments.
+
+2026-12-22 · Used-Agent: Codex · Branded verification email implemented for both transports. Browser layout checks passed. Inbox rendering and delivery of the new template await owner testing.
+
 2026-12-19 · Used-Agent: Codex · [Error recovery implementation](docs/ERROR_HANDLING.md) under owner review. Isolated PostgreSQL, role redirects, Edge and Socket.IO checks run locally. Pending hosted verification, real payment recovery, model access and end-to-end monitoring. No roadmap phase advanced.
 
 2026-12-19 · Used-Agent: Codex · [Deployment guide](DEPLOYMENT.md) drafted and checked against repository configuration. Pending owner review, secret rotation, hosted database restore rehearsal, reverse-model permission, authenticated cross-host realtime transport and payment settlement safeguards. Production remains blocked. No phase advanced.

@@ -1,5 +1,31 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-22 — Demo access
+
+Used-Agent: Codex
+
+Checked the three README account roles and emails against the local seed export. The shared admin password stays outside Git. Sign-in was not tested.
+
+## 2026-12-22 — Site icons
+
+Used-Agent: Codex
+
+Matched the header wrench. Headless Edge found both icon links on /login at 375px and 1440px. Both assets returned HTTP 200 at each width.
+
+## 2026-12-22 — Isolated test account fixtures
+
+Used-Agent: Codex
+
+The owner confirmed the configured Neon target was isolated and test-only. Created 103 synthetic identities in a transaction. A repeat skipped all 103. Before and after checksums of the three pre-existing users, accounts and profiles matched. Local Edge sign-in, session role, return route and protected views passed for one customer, one mechanic and all three admins. Verified all 103 credential hashes. No verification emails sent. Both inventory files are ignored.
+
+## 2026-12-22 — Verification email
+
+Used-Agent: Codex
+
+TypeScript, lint and production build passed. Vitest passed 101 tests with 9 skipped, including passing mocked SMTP and Resend delivery checks.
+
+Updated the Better Auth verification callback and email transports. Headless Edge confirmed both link destinations and no horizontal overflow at 320, 375, 768 and 1440 px with a synthetic long token. No real mail sent.
+
 ## 2026-12-19 — Application error recovery
 
 Verification: TypeScript, lint, build, 108 Vitest and 11 Python tests passed. Confirmed role redirects, room access and reconnects, browser layout and database failure isolation with synthetic fixtures.

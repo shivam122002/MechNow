@@ -14,11 +14,11 @@ export function smtpTransport(){
   });
 }
 
-export async function sendAccountMail(to:string,url:string,subject:string){
+export async function sendAccountMail(to:string,mail:{subject:string;text:string;html?:string}){
   const from=process.env.SMTP_FROM?.trim()||process.env.SMTP_USER?.trim();
   const transport=smtpTransport();
   try{
-    const result=await transport.sendMail({from,to,subject,text:subject+"\n\n"+url+"\n\nIf you did not request this, ignore this email."});
+    const result=await transport.sendMail({from,to,...mail});
     if(!result.accepted.length)throw new Error();
   }catch{
     throw new Error("SMTP account email delivery failed");

@@ -1,5 +1,24 @@
 # MECHNOW System Architecture
 
+## Test-only account fixtures · 2026-12-22 · Used-Agent: Codex
+
+Run locally from the repository root only against the owner-confirmed isolated Neon QA endpoint. The seed script checks a host/database fingerprint, requires explicit target confirmation and refuses production. Never reuse this database for production. The fingerprint identifies the target and cannot guarantee continuing isolation if deployment settings change.
+
+Supply the agreed fixture password privately. In Windows PowerShell use:
+
+```powershell
+$value = Read-Host 'Shared QA password' -AsSecureString
+try {
+  $env:MECHNOW_SEED_PASSWORD = [System.Net.NetworkCredential]::new('', $value).Password
+  npm run db:seed:test-users -- --confirm-test=0ef34f7d6b7c
+} finally {
+  Remove-Item Env:MECHNOW_SEED_PASSWORD -ErrorAction SilentlyContinue
+  $value.Dispose()
+}
+```
+
+Use the same password on repeat runs. Better Auth hashes and verifies each credential. Drizzle inserts new verified test users and scoped synthetic approvals only. A conflicting non-fixture email aborts the batch. Existing accounts are never reset. The private reports in docs/TEST_ACCOUNTS.md and test-accounts.csv must stay outside source control, shared drives and deployment bundles. No live providers or inboxes are needed. Test mobile numbers and document placeholders must never be used for real outreach or verification.
+
 ## Error boundaries · 2026-12-19 · Used-Agent: Codex
 
 All application API handlers use src/server/errors.ts. Next request instrumentation correlates server failures with safe render digests. Trusted session lookup determines return navigation. Booking notifications use nested savepoints. The relay requires acknowledged room joins and disconnects on failed session verification. The inference service shares request UUIDs with Next. See [error handling](docs/ERROR_HANDLING.md) for wire format, retry limits, payment checks and recovery tests.

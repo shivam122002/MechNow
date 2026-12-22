@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-22 — Demo access
+
+Used-Agent: Codex
+
+Documented three seeded logins and private password lookup in README.md.
+
+## 2026-12-22 — Site icons
+
+Used-Agent: Codex
+
+Added the emerald MechNow wrench as a site-wide SVG favicon and 180px Apple touch icon.
+
+## 2026-12-22 — Test account seeder
+
+Used-Agent: Codex
+
+Added the target-confirmed db:seed:test-users command, private Markdown and CSV exports, synthetic avatars, test approval records and discovery checks. No schema changes. TypeScript and ESLint passed. Vitest passed 101 tests with 9 skipped. Production and missing-confirmation guards rejected execution.
+
+## 2026-12-22 — Verification email
+
+Used-Agent: Codex
+
+SMTP and Resend now share a responsive HTML verification email with an escaped greeting, verification button, copyable link and plain-text alternative. Password resets remain text only.
+
 ## 2026-12-19 — Error management and branded recovery
 
 Verification: TypeScript, lint, production build, 108 Vitest tests, 11 Python tests, isolated PostgreSQL, Edge layout and local Socket.IO checks passed. Hosted and live provider verification remains pending.

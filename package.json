@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "realtime": "node scripts/realtime-server.mjs",
     "db:generate": "drizzle-kit generate",
+    "db:seed:test-users": "tsx scripts/seed-test-accounts.ts",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push"
   },

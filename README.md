@@ -140,6 +140,26 @@ Only variables explicitly prefixed `NEXT_PUBLIC_` are intended for browser expos
 
 All private routes use trusted server-side session, role and ownership checks.
 
+## Test accounts
+
+Use these accounts on the isolated, seeded test environment. Open [Sign in](http://localhost:3000/login) in separate browser profiles for each role.
+
+| Role | Email | What to try |
+| --- | --- | --- |
+| Customer | `mnqa.customer01@yopmail.com` | Find a mechanic in Mumbai and request a service |
+| Mechanic | `mnqa.mechanic01@yopmail.com` | Go online, accept the request and send an estimate |
+| Admin | `mnqa.admin01@yopmail.com` | Review mechanic applications and booking activity |
+
+**Password:** All three roles share the seed password, including Admin. If you have the private `test-accounts.csv` export, run this in PowerShell from the project root to display the login details locally.
+
+```powershell
+Import-Csv .\test-accounts.csv |
+  Where-Object { $_.Email -in @('mnqa.customer01@yopmail.com', 'mnqa.mechanic01@yopmail.com', 'mnqa.admin01@yopmail.com') } |
+  Select-Object Role, Email, Password
+```
+
+The export is excluded from Git. If you don't have it, ask the demo owner for access privately. Keep the password and terminal output out of screenshots and recordings.
+
 ## Demo walkthrough
 
 1. Register and verify a customer account.

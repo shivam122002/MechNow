@@ -1,4 +1,5 @@
 import { sendAccountMail } from "./smtp";
+import { verificationEmail } from "./verification-email";
 import { authProtection } from "./auth-protection";
 import { restrictions } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -8,8 +9,8 @@ import { getDatabase } from "@/db";
 import * as schema from "@/db/auth";
 import { serverEnv } from "@/lib/env";
 
-async function deliver(email: string, url: string, subject: string) {
-  if(process.env.MECHNOW_EMAIL_PROVIDER==="smtp") return sendAccountMail(email,url,subject);
+async function deliver(email: string, mail: {subject:string; text:string; html?:string}) {
+  if(process.env.MECHNOW_EMAIL_PROVIDER==="smtp") return sendAccountMail(email,mail);
   if (
     !serverEnv.RESEND_API_KEY ||
     (process.env.NODE_ENV === "development" &&
@@ -32,8 +33,7 @@ async function deliver(email: string, url: string, subject: string) {
     body: JSON.stringify({
       from: process.env.EMAIL_FROM,
       to: email,
-      subject,
-      text: url,
+      ...mail,
     }),
   });
   if (!result.ok) throw new Error("Email delivery failed");
@@ -101,14 +101,17 @@ function configure() {
       minPasswordLength: 10,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) =>
-        deliver(user.email, url, "Reset your MECHNOW password"),
+        deliver(user.email, {
+          subject:"Reset your MECHNOW password",
+          text:"Reset your MECHNOW password\n\n"+url+"\n\nIf you did not request this, ignore this email.",
+        }),
     },
     emailVerification: {
       autoSignInAfterVerification: true,
       sendOnSignUp: true,
       sendOnSignIn: true,
       sendVerificationEmail: async ({ user, url }) =>
-        deliver(user.email, url, "Verify your MECHNOW account"),
+        deliver(user.email, verificationEmail(url, user.name)),
     },
   });
 }
