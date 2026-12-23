@@ -1,5 +1,11 @@
 # MECHNOW System Architecture
 
+## Discovery origin · 2026-12-23 · Used-Agent: Codex
+
+HeroSearch and Directory share Locate. Search addresses or Enter explicitly requests Nominatim results. Selection sends location=lat,lng with source=manual and the encoded public label. GPS retains three decimal places without the reverse address in the URL. Plain area searches still use area text. Clear filters resets the full search. Clear location removes only the origin on the next submit.
+
+Discovery validates the query before reading the directory. The existing server-side Haversine calculation uses kilometres, approved online providers, their coverage radii and the requested range. The public projection rounds provider coordinates. DEBUG_DISCOVERY=true in development logs coarse positions and counts without addresses or account IDs.
+
 ## Search visibility · 2026-12-23 · Used-Agent: Codex
 
 Root robots metadata defaults to noindex. Public pages opt in through src/lib/seo.ts. The sitemap and public HTML share catalogue and city eligibility in src/server/seo.ts. Request-scoped category caching avoids duplicate reads. See docs/SEO_STRATEGY.md for release settings and exclusions.

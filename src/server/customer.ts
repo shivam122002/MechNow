@@ -60,7 +60,7 @@ export async function overview(owner: string) {
 export type Query = Record<string, string>;
 export async function discover(query: Query) {
   const parsed = searchFilters.safeParse(query);
-  if (!parsed.success) return [];
+  if (!parsed.success) throw parsed.error;
   const q = parsed.data;
   const db = getDatabase();
   const available = await listings();
@@ -89,7 +89,7 @@ export async function discover(query: Query) {
   const byMechanic = new Map(feedback.map(row => [row.id, row]));
   const area = String(q.location || "").trim(),
     origin = point(area);
-  return providers
+  const results = providers
     .flatMap(({ id, data, offers }) => {
       const options = catalog({ data, offers })
         .map((o) => ({
@@ -147,4 +147,13 @@ export async function discover(query: Query) {
       ];
     })
     .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity));
+  if (process.env.NODE_ENV === "development" && process.env.DEBUG_DISCOVERY === "true") {
+    console.info("discovery", {
+      source: q.source || (origin ? "coordinates" : area ? "area" : "all"),
+      approximate: origin && [origin.lat.toFixed(1), origin.lng.toFixed(1)],
+      rangeKm: q.range, vehicle: q.type, rating: q.rating, serviceFilter: !!q.service,
+      eligible: providers.length, matched: results.length
+    });
+  }
+  return results;
 }

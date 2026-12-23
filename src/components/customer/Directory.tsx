@@ -1,4 +1,5 @@
 "use client";
+import Form from "next/form";
 import { SectionLoader } from "@/components/ui/Loader";
 import dynamic from "next/dynamic";
 import {useSyncExternalStore,useMemo,useRef,useState} from "react";
@@ -25,6 +26,8 @@ function watchDesktop(update: () => void) {
 export function Directory({q,list,garage,address,services}:{
   q:Record<string,string>;list:Shop[];garage?:Car[];address:string;services:string[]
 }){
+  const queryKey = JSON.stringify(q);
+  const [previous,setPrevious]=useState(queryKey);
   const [selected,select]=useState("");
   const customer=useMemo(()=>point(q.location||""),[q.location]);
   const [booking,book]=useState(garage ? list.find(m=>m.id===q.mechanic):undefined);
@@ -34,7 +37,13 @@ export function Directory({q,list,garage,address,services}:{
   const sheet=useRef<HTMLDialogElement>(null);
   const filters=[["service","Service",services],["type","Vehicle",categories],["range","Max km",["5","10","20","50"]],["rating","Min rating",["3","4","4.5","5"]]] as const;
   const count=filters.filter(([key])=>q[key]).length;
-  const clear=(count || q.location || q.mechanic) ? <LinkButton variant="ghost" href={garage?"/customer/find":"/find-mechanic"}>Clear filters</LinkButton>:null;
+  const path = garage ? "/customer/find" : "/find-mechanic";
+  if (previous !== queryKey) {
+    setPrevious(queryKey);
+    select("");
+    book(garage ? list.find(m=>m.id===q.mechanic):undefined);
+  }
+  const clear=(count || q.location || q.mechanic) ? <LinkButton variant="ghost" href={path}>Clear filters</LinkButton>:null;
   const fields=filters.map(([key,label,values])=><label key={key}>{label}
     <select className="field" name={key} defaultValue={q[key]||""}><option value="">Any</option>
       {values.map(v=><option key={v}>{v}</option>)}
@@ -43,21 +52,21 @@ export function Directory({q,list,garage,address,services}:{
   const results=sort==="Highest Rated"?[...list].sort((a,b)=>(b.average??0)-(a.average??0)):list;
   return <div className="min-w-0 space-y-4">
     <div className="rounded-2xl border border-line bg-white p-4 text-sm shadow-card">
-      <form className="hidden items-start gap-3 lg:grid lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))_auto]">
-        <Locate area={q.location||""}/>{fields}
+      <Form action={path} key={"desktop"+queryKey} className="hidden items-start gap-3 lg:grid lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))_auto]">
+        <Locate query={q}/>{fields}
         <div className="pt-6"><Button type="submit">Apply</Button>{clear}</div>
-      </form>
-      <form className="grid grid-cols-[1fr_auto] items-start gap-2 lg:hidden">
-        <Locate area={q.location||""}/>
+      </Form>
+      <Form action={path} key={"mobile"+queryKey} className="grid grid-cols-[1fr_auto] items-start gap-2 lg:hidden">
+        <Locate query={q}/>
         <Button type="button" variant="outline" className="mt-6" onClick={()=>sheet.current?.showModal()}>Filters ({count})</Button>
         <dialog ref={sheet} aria-label="Search filters" className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-2xl p-5 backdrop:bg-slate-950/40">
           <div className="grid gap-4">{fields}<Button type="submit">Apply filters</Button>
             <Button type="button" variant="outline" onClick={()=>sheet.current?.close()}>Close</Button></div>
         </dialog>
         <div className="col-span-2 flex gap-2"><Button className="flex-1" type="submit">Search</Button>{clear}</div>
-      </form>
+      </Form>
     </div>
-    {q.range && !q.location?.match(/^-?[\d.]+,-?[\d.]+$/) && <p role="status">Use current location to filter by distance.</p>}
+    {q.range && !q.location?.match(/^-?[\d.]+,-?[\d.]+$/) && <p role="status">Select an address or use current location to filter by distance.</p>}
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
       <strong role="status">{list.length} online {list.length===1?"mechanic":"mechanics"}</strong>
       <select aria-label="Sort by" className="field !w-auto" value={sort} onChange={e=>setSort(e.target.value)}>
@@ -68,13 +77,13 @@ export function Directory({q,list,garage,address,services}:{
       </div>
     </div>
     {!list.length ? <div className="rounded-2xl border border-line bg-white p-6 text-center"><MapPin className="mx-auto text-brand-700"/>
-      <h2 className="font-bold">{q.mechanic?"This mechanic is currently unavailable":"No matching mechanics"}</h2>Try another area or broaden your filters. {clear}</div>:
+      <h2 className="font-bold">{q.mechanic?"This mechanic is currently unavailable":"No mechanics are currently available in this area."}</h2>Try another area or broaden your filters. {clear}</div>:
     <div className="grid items-start gap-6 lg:grid-cols-12">
       <div className={(map?"hidden ":"")+"space-y-4 lg:col-span-6 lg:block xl:col-span-5"}>
         {results.map(m=><Result key={m.id} m={m} active={selected===m.id} highlight={()=>select(m.id)} book={garage?()=>book(m):undefined}/>)}
       </div>
       <aside className={(map?"":"hidden ")+"relative h-[60dvh] overflow-hidden rounded-2xl border border-line bg-brand-50 lg:sticky lg:top-20 lg:col-span-6 lg:block lg:h-[calc(100dvh-11rem)] lg:min-h-[420px] xl:col-span-7"}>
-        {(desktop || map) && <CoverageMap list={list} customer={customer} selected={selected} visible={map} choose={id=>{
+        {(desktop || map) && <CoverageMap list={list} customer={customer} manual={q.source==="manual"} selected={selected} visible={map} choose={id=>{
           select(id);showMap(false);
           requestAnimationFrame(()=>document.getElementById("shop-"+id)?.scrollIntoView({block:"center"}));
         }}/>}

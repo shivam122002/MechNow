@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Guest discovery
+
+Used-Agent: Codex
+
+Preserved selected search origins across homepage navigation, filtering and refresh. Added explicit address suggestions, invalid selection feedback and map marker updates without rebuilding the map on each dataset change.
+
 ## 2026-12-23 — Technical SEO
 
 Used-Agent: Codex

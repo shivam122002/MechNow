@@ -5,8 +5,8 @@ import {Map as MapLibre,Marker,LngLatBounds,NavigationControl,setWorkerUrl} from
 import "maplibre-gl/dist/maplibre-gl.css";
 import type {Shop} from "./Directory";
 
-export default function CoverageMap({list,selected,choose,visible,customer}:{
-  list:Shop[];selected:string;choose:(id:string)=>void;visible:boolean;customer?:{lat:number;lng:number}|null
+export default function CoverageMap({list,selected,choose,visible,customer,manual}:{
+  manual?:boolean;list:Shop[];selected:string;choose:(id:string)=>void;visible:boolean;customer?:{lat:number;lng:number}|null
 }){
   const {observe,indicator}=useMapLoading();
   const root=useRef<HTMLDivElement>(null);
@@ -17,8 +17,7 @@ export default function CoverageMap({list,selected,choose,visible,customer}:{
   useEffect(()=>{click.current=choose},[choose]);
   useEffect(()=>{
     const container=root.current!;
-    const pins=markers.current;
-    const bounds=new LngLatBounds();
+
     let instance:MapLibre;
     try {
       setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs",import.meta.url).href);
@@ -33,6 +32,15 @@ export default function CoverageMap({list,selected,choose,visible,customer}:{
     observe(instance);
     instance.addControl(new NavigationControl({showCompass:false}));
     instance.on("error",()=>fail(true));
+    return ()=>{instance.remove();map.current=null};
+  },[observe]);
+  useEffect(()=>{
+    const instance=map.current;
+    const container=root.current;
+    if (!instance || !container) return;
+    const pins=markers.current;
+    const bounds=new LngLatBounds();
+    let origin: Marker | undefined;
     for(const shop of list){
       if(!shop.coords) continue;
       const el=document.createElement("button");
@@ -48,8 +56,8 @@ export default function CoverageMap({list,selected,choose,visible,customer}:{
     if (customer && Number.isFinite(customer.lat) && Number.isFinite(customer.lng)) {
       const el=document.createElement("div");
       el.className="grid size-11 place-items-center rounded-full border-4 border-white bg-[#12304A] text-xs font-bold text-white shadow-lg";
-      el.textContent="You"; el.title="You are here"; el.setAttribute("aria-label","You are here");
-      new Marker({element:el}).setLngLat([customer.lng,customer.lat]).addTo(instance);
+      el.textContent=manual?"Pin":"You"; el.title=manual?"Search location":manual?"Search location and approximate service areas":"You are here"; el.setAttribute("aria-label",el.title);
+      origin=new Marker({element:el}).setLngLat([customer.lng,customer.lat]).addTo(instance);
       bounds.extend([customer.lng,customer.lat]);
     }
     const fit=()=>{
@@ -61,17 +69,17 @@ export default function CoverageMap({list,selected,choose,visible,customer}:{
     const resize=new ResizeObserver(fit);
     resize.observe(container);
     fit();
-    return ()=>{resize.disconnect();pins.clear();instance.remove();map.current=null};
-  },[list,customer,observe]);
+    return ()=>{resize.disconnect();origin?.remove();pins.forEach(pin=>pin.remove());pins.clear()};
+  },[list,customer,manual]);
   useEffect(()=>{
     markers.current.forEach((marker,id)=>marker.getElement().setAttribute("aria-pressed",String(id===selected)));
     const pin=markers.current.get(selected);
     if(pin) map.current?.jumpTo({center:pin.getLngLat()});
-  },[selected,visible]);
+  },[selected,visible,list]);
   return <>
     {!error&&indicator}<div ref={root} className="h-full w-full"/>
     <p role="status" className="absolute top-3 left-3 max-w-[70%] rounded-lg bg-white px-3 py-2 text-xs shadow">
-      {error?"Map unavailable. Use the list to book.":!customer?"Your location is unavailable; showing mechanic locations.":!list.some(m=>m.coords)?"No mapped service areas":list.some(m=>m.id===selected&&!m.coords)?"Service area unavailable":"You are here · Approximate service areas"}
+      {error?"Map unavailable. Use the list to book.":!customer?"Your location is unavailable; showing mechanic locations.":!list.some(m=>m.coords)?"No mapped service areas":list.some(m=>m.id===selected&&!m.coords)?"Service area unavailable":manual?"Search location and approximate service areas":"You are here · Approximate service areas"}
     </p>
   </>;
 }

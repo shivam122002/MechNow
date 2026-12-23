@@ -1,5 +1,11 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-23 — Discovery origin
+
+Used-Agent: Codex
+
+Reproduced zero text matches, two coordinate matches and 35 unfiltered. Verified the production build with scripts/check-discovery.mjs in Edge, including simulated GPS, manual selection, live Pune and Tigrariya suggestions, refresh, filter clearing and mobile map pins. A separate signed-in QA customer check returned two cards and booking actions. Vitest passed 107 with nine skipped. No production data changes.
+
 ## 2026-12-23 — Search visibility
 
 Used-Agent: Codex

@@ -1,3 +1,4 @@
+import { point } from "@/lib/distance";
 import { z } from "zod";
 import { categories } from "@/lib/catalog";
 
@@ -7,11 +8,18 @@ export function pageNumber(value: unknown) {
 
 export const searchFilters = z.object({
   mechanic: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/).optional(),
+  label: z.string().trim().min(1).max(512).optional(),
+  source: z.enum(["manual","gps"]).optional(),
   location: z.string().trim().max(180).optional(),
   service: z.string().trim().max(80).optional(),
   type: z.enum(["", ...categories]).optional(),
   rating: z.enum(["", "3", "4", "4.5", "5"]).optional(),
   range: z.enum(["", "5", "10", "20", "50"]).optional(),
+}).superRefine((q, ctx) => {
+  const area = q.location || "";
+  if (!point(area) && (q.source || q.label || area.includes(",") || /^[-+]?\d+(?:\.\d+)?$/.test(area))) {
+    ctx.addIssue({ code:"custom", path:["location"], message:"Select a valid location from the suggestions." });
+  }
 });
 
 // Existing portal totals require complete collections. Use stable keyset

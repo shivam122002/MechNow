@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { chromium, expect } from "@playwright/test";
+
+const base = process.env.DISCOVERY_TEST_ORIGIN || "http://localhost:3000";
+const browser = await chromium.launch({channel:process.env.DISCOVERY_BROWSER || undefined, args:["--enable-unsafe-swiftshader"]});
+try {
+  const p = await browser.newPage({viewport:{width:1440,height:900}, permissions:["geolocation"], geolocation:{latitude:24.08,longitude:75.078}});
+  const area = p.locator('input[aria-label="Area or city"]:visible');
+  const cards = p.locator('article[id^="shop-"]');
+  const timeout = 20000;
+  const button = name => p.getByRole("button",{name,exact:true});
+  const choose = async (query, suggestion) => {
+    await area.fill(query);
+    await button("Search addresses").click();
+    await p.getByRole("button",{name:suggestion}).first().click({timeout});
+  };
+  const results = async () => {
+    await expect(cards.first()).toBeAttached({timeout});
+    const ids = await cards.evaluateAll(nodes => nodes.map(n=>n.id).sort());
+    await expect(p.locator("strong[role=status]")).toContainText(ids.length+" online");
+    return ids;
+  };
+  const pins = async n => {
+    await expect(p.locator('button.maplibregl-marker')).toHaveCount(n,{timeout});
+    await expect(p.locator('div.maplibregl-marker')).toHaveCount(1,{timeout});
+  };
+  const label="Tigariya, Mandsaur Nagar Tahsil, Mandsaur, Madhya Pradesh, India";
+  await p.route("**/api/geocoding?mode=search**",route=>{
+    if(new URL(route.request().url()).searchParams.get("q")!=="Tigariya, Mandsaur") return route.continue();
+    return route.fulfill({json:{results:[{formattedAddress:label,lat:24.08,lon:75.078}]}});
+  });
+  await p.goto(base);
+  await choose("Tigariya, Mandsaur",label);
+  await button("Find a Mechanic").click();
+  await p.waitForURL("**/find-mechanic?**");
+  const params = new URL(p.url()).searchParams;
+  assert.equal(params.get("location"),"24.08,75.078");
+  assert.equal(params.get("label"),label);
+  const ids=await results();
+  console.log("Guest manual fixture",ids.length);
+  await pins(ids.length);
+  await p.reload();
+  await expect(area).toHaveValue(label,{timeout});
+  assert.deepEqual(await results(),ids);
+  const form=p.locator("main form:visible");
+  const service=await cards.first().locator("span.rounded-lg").first().innerText();
+  await form.locator('[name=service]').selectOption(service);
+  await form.locator('[name=type]').selectOption("Car");
+  await form.locator('[name=range]').selectOption("5");
+  await button("Apply").click();
+  await p.waitForURL(/range=5/);
+  await expect(form.locator('[name=range]')).toHaveValue("5",{timeout});
+  await p.reload();
+  const filtered=await results();
+  assert(filtered.every(id=>ids.includes(id)));
+  await pins(filtered.length);
+  console.log("Service, car, range, reload and markers",filtered.length);
+  await p.getByRole("link",{name:"Clear filters"}).first().click();
+  await expect(area).toHaveValue("",{timeout});
+  assert((await results()).length>ids.length);
+  await button("Use current location").click();
+  await expect(form.locator('[name=source]')).toHaveValue("gps",{timeout});
+  await button("Apply").click();
+  await p.waitForURL(/source=gps/);
+  await expect(p.locator('[aria-label="You are here"]')).toBeAttached({timeout});
+  assert.deepEqual(await results(),ids);
+  console.log("GPS and clear passed");
+  await choose("Pune",/^Pune, Pune City/);
+  await button("Apply").click();
+  await p.waitForURL(/label=Pune/);
+  await expect(area).toHaveValue(/^Pune/,{timeout});
+  await p.reload();
+  assert((await results()).every(id=>!ids.includes(id)));
+  console.log("Live Pune passed");
+  await p.setViewportSize({width:375,height:812});
+  await p.goto(base);
+  await choose("Tigrariya",/^Tigrariya, Mandsaur Nagar Tahsil/);
+  await button("Find a Mechanic").click();
+  await p.waitForURL(/label=Tigrariya/);
+  const live=await results();
+  assert(live.some(id=>ids.includes(id)));
+  await button("Map").click();
+  await pins(live.length);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log("Live Mandsaur and mobile map",live.length);
+} finally { await browser.close(); }
