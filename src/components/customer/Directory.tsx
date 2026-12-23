@@ -1,7 +1,7 @@
 "use client";
 import { SectionLoader } from "@/components/ui/Loader";
 import dynamic from "next/dynamic";
-import {useMemo,useRef,useState} from "react";
+import {useSyncExternalStore,useMemo,useRef,useState} from "react";
 import {BadgeCheck, MapPin} from "lucide-react";
 import {categories} from "@/lib/catalog";
 import {Button,LinkButton} from "@/components/ui/button";
@@ -17,12 +17,18 @@ export type Shop={
 };
 export type Car={id:string;registration:string;type:string|null};
 
+function watchDesktop(update: () => void) {
+  const media = window.matchMedia("(min-width: 64rem)");
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
 export function Directory({q,list,garage,address,services}:{
   q:Record<string,string>;list:Shop[];garage?:Car[];address:string;services:string[]
 }){
   const [selected,select]=useState("");
   const customer=useMemo(()=>point(q.location||""),[q.location]);
   const [booking,book]=useState(garage ? list.find(m=>m.id===q.mechanic):undefined);
+  const desktop = useSyncExternalStore(watchDesktop, () => window.matchMedia("(min-width: 64rem)").matches, () => false);
   const [map,showMap]=useState(false);
   const [sort,setSort]=useState("Nearest");
   const sheet=useRef<HTMLDialogElement>(null);
@@ -68,10 +74,10 @@ export function Directory({q,list,garage,address,services}:{
         {results.map(m=><Result key={m.id} m={m} active={selected===m.id} highlight={()=>select(m.id)} book={garage?()=>book(m):undefined}/>)}
       </div>
       <aside className={(map?"":"hidden ")+"relative h-[60dvh] overflow-hidden rounded-2xl border border-line bg-brand-50 lg:sticky lg:top-20 lg:col-span-6 lg:block lg:h-[calc(100dvh-11rem)] lg:min-h-[420px] xl:col-span-7"}>
-        <CoverageMap list={list} customer={customer} selected={selected} visible={map} choose={id=>{
+        {(desktop || map) && <CoverageMap list={list} customer={customer} selected={selected} visible={map} choose={id=>{
           select(id);showMap(false);
           requestAnimationFrame(()=>document.getElementById("shop-"+id)?.scrollIntoView({block:"center"}));
-        }}/>
+        }}/>}
       </aside>
     </div>}
     {booking && garage && <BookingDrawer shop={booking} garage={garage} address={address} close={()=>book(undefined)}/>}

@@ -1,5 +1,11 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-23 — Search visibility
+
+Used-Agent: Codex
+
+Audited before implementation. Reproduced streamed HTTP 200 responses for missing records and verified 404 after narrowing loading boundaries. Local production run covered 10 canonical pages, 97 links and three Edge widths. Existing Vitest suite 101 passed, 9 skipped. Three additional SEO tests passed separately. Build, typecheck and lint passed.
+
 ## 2026-12-22 — Demo access
 
 Used-Agent: Codex

@@ -4,6 +4,8 @@ Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
+2026-12-23 · Used-Agent: Codex · Local production SEO checks passed for 10 URLs. Owner review, production origin, verified city coverage, public contact, Search Console and field performance remain pending. See docs/SEO_STRATEGY.md. No roadmap phase closed.
+
 2026-12-22 · Used-Agent: Codex · Confirmed isolated Neon QA seed verified. 50 customers, 50 mechanics across 25 cities and 3 admins. Discovery returned the 35 online approved fixtures. Ten other approved mechanics were offline and five applications remained pending. Repeated execution created no duplicates. Three original users unchanged. Keep QA credentials and database isolated from public deployments.
 
 2026-12-22 · Used-Agent: Codex · Branded verification email implemented for both transports. Browser layout checks passed. Inbox rendering and delivery of the new template await owner testing.

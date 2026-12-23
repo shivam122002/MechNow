@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { FullScreenLoader } from "@/components/ui/Loader";
 import {
   BadgeCheck,
   CheckCircle2,
@@ -23,7 +25,7 @@ const STEPS = [
     "Describe the problem",
     "Pick your vehicle and the issue. Add photos if useful.",
   ],
-  ["Get matched", "The best nearby verified mechanic accepts your request."],
+  ["Get matched", "Choose an available mechanic and wait for acceptance."],
   ["Track & approve", "Watch them arrive, approve the estimate, pay securely."],
 ];
 const WHY: [typeof ShieldCheck, string, string][] = [
@@ -34,13 +36,13 @@ const WHY: [typeof ShieldCheck, string, string][] = [
   ],
   [
     Clock,
-    "Fast arrival",
-    "Smart matching considers distance, ETA, rating and expertise.",
+    "Compare options",
+    "Filter by service, vehicle type, distance and rating.",
   ],
   [
     MapPinned,
     "Live tracking",
-    "See your mechanic's position, route and arrival time.",
+    "Follow location updates during an active booking when GPS is available.",
   ],
   [
     CreditCard,
@@ -58,23 +60,21 @@ const WHY: [typeof ShieldCheck, string, string][] = [
     "Only paid, completed bookings can be reviewed.",
   ],
 ];
-const TESTIMONIALS = [
-  [
-    "Aarav S.",
-    "My bike died on the ring road at night. A mechanic was there in 15 minutes.",
-  ],
-  [
-    "Meera I.",
-    "The estimate was clear and I approved it from my phone. No haggling.",
-  ],
-  ["Rohan G.", "Tracking the mechanic on the map took away all the anxiety."],
-];
+import { StructuredData } from "@/components/public/StructuredData";
+import { homeTitle, pageMeta } from "@/lib/seo";
 
-import { names } from "@/server/categories";
+import { activeGuides, localPages } from "@/server/seo";
+import { listings } from "@/server/categories";
 import { services } from "@/lib/catalog";
+export const metadata = pageMeta("/", homeTitle, "Find roadside help for cars, bikes and scooters. Compare verified mechanics, review repair estimates and follow your booking with MechNow.");
 export const dynamic = "force-dynamic";
-export default async function Home() {
-  const cats = (await names()).map((name) => ({
+export default function Home() {
+  return <Suspense fallback={<FullScreenLoader />}><HomeContent /></Suspense>;
+}
+async function HomeContent() {
+  const [categories, cities, active] = await Promise.all([listings(), localPages(), activeGuides()]);
+
+  const cats = categories.map(({name}) => ({
     name,
     id: name,
     icon:
@@ -97,6 +97,7 @@ export default async function Home() {
     <>
       <SiteHeader />
       <main id="main">
+        <StructuredData />
         <section className="bg-linear-to-b from-brand-50 to-canvas border-b border-line">
           <div className="mx-auto max-w-6xl px-4 pb-12 pt-12 text-center sm:pt-20">
             <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm">
@@ -155,7 +156,7 @@ export default async function Home() {
               {cats.slice(0, 12).map((c) => (
                 <a
                   key={c.id}
-                  href={`/find-mechanic?service=${c.id}`}
+                  href={"/find-mechanic?" + new URLSearchParams({ service: c.id })}
                   className="flex items-center gap-3 rounded-2xl border border-line p-4 transition-colors hover:border-brand-500 hover:bg-brand-50"
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
@@ -201,24 +202,17 @@ export default async function Home() {
           </ul>
         </section>
 
-        <section className="bg-white py-14" aria-labelledby="testi">
+        {active.length > 0 && <section className="bg-white py-12">
           <div className="mx-auto max-w-6xl px-4">
-            <h2 id="testi" className="text-center text-2xl font-bold">
-              What riders say
-            </h2>
-            <p className="mt-1 text-center text-xs text-muted">
-              Illustrative customer stories
-            </p>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {TESTIMONIALS.map(([n, t]) => (
-                <Card key={n} className="p-5">
-                  <p className="text-sm">“{t}”</p>
-                  <p className="mt-3 text-sm font-semibold">{n}</p>
-                </Card>
-              ))}
-            </div>
+            <h2 className="text-2xl font-bold">Plan your repair</h2>
+            <p className="mt-2 text-muted">See what to tell a mechanic and what to check in your estimate.</p>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {active.map(g => <li key={g.slug}><a className="block rounded-xl border border-line p-4 font-semibold text-brand-700 hover:bg-brand-50" href={"/services/" + g.slug}>{g.label}</a></li>)}
+            </ul>
+            {cities.length > 0 && <><h2 className="mt-6 text-xl font-bold">Explore by city</h2>
+              {cities.map(c => <a className="inline-block py-3 pr-5 text-brand-700 underline" key={c.slug} href={"/locations/" + c.slug}>{c.city}</a>)}</>}
           </div>
-        </section>
+        </section>}
 
         <section className="mx-auto max-w-6xl px-4 py-14">
           <div
@@ -229,8 +223,7 @@ export default async function Home() {
               Are you a mechanic? Earn on your schedule.
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-slate-300">
-              Get nearby jobs, transparent commission and weekly earnings
-              visibility.
+              List your services, manage requests and track earnings.
             </p>
             <LinkButton className="mt-6" href="/mechanic/register">
               Start your application

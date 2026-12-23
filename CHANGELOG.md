@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Technical SEO
+
+Used-Agent: Codex
+
+Added public metadata, social preview, sitemap, robots controls, structured data, catalogue guides and reviewed location gates. Replaced illustrative testimonials with guide links. Deferred hidden maps and scoped the global loader to the homepage to preserve public HTTP errors.
+
 ## 2026-12-22 — Demo access
 
 Used-Agent: Codex

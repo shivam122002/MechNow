@@ -1,7 +1,11 @@
+import { hidden, site } from "@/lib/seo";
 import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: site,
+  robots: hidden,
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   title: "MECHNOW | Roadside help, made simple",
   description: "Find a trusted mechanic nearby. Get a clear estimate and follow every step from your phone.",
 };

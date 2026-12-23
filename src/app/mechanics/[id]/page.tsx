@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { current } from "@/server/profile";
@@ -8,11 +9,16 @@ import { LinkButton } from "@/components/ui/button";
 import { publicMechanics, bookingPath } from "@/server/public-mechanics";
 import { dashboard } from "@/server/access";
 
-export const metadata = { title: "Mechanic profile | MECHNOW" };
+const profile = cache(async (id: string) => (await publicMechanics({id}))[0]);
+export async function generateMetadata({params}:{params:Promise<{id:string}>}) {
+  const m = await profile((await params).id);
+  return { title: m ? m.name + " | MechNow" : "Mechanic unavailable | MechNow",
+    description: m ? "Vehicle services offered by " + m.name + ": " + m.offers.map(o => o.name).join(", ") : undefined };
+}
 
 export default async function Profile({params}:{params:Promise<{id:string}>}) {
   const {id} = await params;
-  const [[m], viewer] = await Promise.all([publicMechanics({id}), current()]);
+  const [m, viewer] = await Promise.all([profile(id), current()]);
   if (!m) notFound();
   return <>
     <SiteHeader signedIn={!!viewer} homeHref={viewer ? dashboard(viewer.role) : "/"} />

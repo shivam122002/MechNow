@@ -1,5 +1,9 @@
 # MECHNOW System Architecture
 
+## Search visibility · 2026-12-23 · Used-Agent: Codex
+
+Root robots metadata defaults to noindex. Public pages opt in through src/lib/seo.ts. The sitemap and public HTML share catalogue and city eligibility in src/server/seo.ts. Request-scoped category caching avoids duplicate reads. See docs/SEO_STRATEGY.md for release settings and exclusions.
+
 ## Test-only account fixtures · 2026-12-22 · Used-Agent: Codex
 
 Run locally from the repository root only against the owner-confirmed isolated Neon QA endpoint. The seed script checks a host/database fingerprint, requires explicit target confirmation and refuses production. Never reuse this database for production. The fingerprint identifies the target and cannot guarantee continuing isolation if deployment settings change.
