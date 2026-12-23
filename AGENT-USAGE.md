@@ -1,5 +1,11 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-23 — Local Codex evidence snapshot
+
+Used-Agent: Codex
+
+Exported primary conversation records and separate reviewer metadata for this checkout at 71c35b2. Verified 671 message references, token arithmetic, both ZIP archives and their SHA-256 manifests. Six primary turns lacked usage records. The private export requires manual review before disclosure.
+
 ## 2026-12-23 ? Runtime SEO validation
 
 Used-Agent: Codex

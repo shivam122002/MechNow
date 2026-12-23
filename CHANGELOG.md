@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Evidence archive exclusions
+
+Used-Agent: Codex
+
+Excluded local codex-evidence exports from Git and Vercel. The private transcript and reviewer archive are local snapshots.
+
 ## 2026-12-23 ? Runtime SEO and service discovery
 
 Used-Agent: Codex
