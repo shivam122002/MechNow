@@ -21,13 +21,13 @@ export function SiteHeader({ signedIn = false, homeHref = "/" }: { signedIn?: bo
           <Link href="/find-mechanic" className="hover:text-ink">
             Find a mechanic
           </Link>
-          <Link href="/#svc" className="hover:text-ink">
+          <Link href="/services" className="hover:text-ink">
             Services
           </Link>
           <Link href="/#why" className="hover:text-ink">
             Why MechNow
           </Link>
-          <Link href="/#faq" className="hover:text-ink">
+          <Link href="/faq" className="hover:text-ink">
             FAQ
           </Link>
         </nav>
@@ -36,9 +36,9 @@ export function SiteHeader({ signedIn = false, homeHref = "/" }: { signedIn?: bo
             <summary className="p-2 text-sm">Menu</summary>
             <nav className="absolute right-0 top-[calc(100%+0.5rem)] z-50 grid w-52 gap-1 rounded-2xl border border-line bg-white p-3 shadow-pop">
               <Link href="/find-mechanic">Find a mechanic</Link>
-              <Link href="/#svc">Services</Link>
+              <Link href="/services">Services</Link>
               <Link href="/mechanic/register">Become a mechanic</Link>
-              <Link href="/#faq">FAQ</Link>
+              <Link href="/faq">FAQ</Link>
             </nav>
           </details>
           {signedIn ? <Link href={homeHref === "/" ? "/dashboard" : homeHref} className="text-sm font-semibold text-brand-700">Dashboard</Link> : <>
@@ -77,7 +77,7 @@ export function SiteFooter() {
           >
             Find a mechanic
           </Link>
-          <Link className="block text-muted hover:text-ink" href="/#svc">
+          <Link className="block text-muted hover:text-ink" href="/services">
             Services
           </Link>
           <Link
@@ -92,7 +92,7 @@ export function SiteFooter() {
           <Link className="block text-muted hover:text-ink" href="/#why">
             About
           </Link>
-          <Link className="block text-muted hover:text-ink" href="/#faq">
+          <Link className="block text-muted hover:text-ink" href="/faq">
             FAQ
           </Link>
         </div>

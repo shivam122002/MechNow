@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 
-const origin = new URL(process.env.SEO_SITE_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000");
-if (!["http:", "https:"].includes(origin.protocol) || origin.username || origin.password) {
-  throw new Error("Configure a public HTTP(S) origin for SEO_SITE_URL");
+export function site() {
+  const origin = new URL(process.env.SEO_SITE_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000");
+  if (!["http:", "https:"].includes(origin.protocol) || origin.username || origin.password) {
+    throw new Error("Configure a public HTTP(S) origin for SEO_SITE_URL");
+  }
+  return new URL(origin.origin);
 }
-export const site = new URL(origin.origin);
-export const absolute = (path: string) => new URL(path, site).href;
-export const publish = process.env.VERCEL_ENV !== "preview" && process.env.SEO_NOINDEX !== "true";
+export const absolute = (path: string) => new URL(path, site()).href;
+export const publish = () => process.env.VERCEL_ENV !== "preview" && process.env.SEO_NOINDEX !== "true";
 export const hidden = { index: false, follow: false };
 export function pageMeta(path: string, title: string, description: string, index = true): Metadata {
   const url = absolute(path);
   const images = [{ url: absolute("/share.png"), width: 1200, height: 630, alt: "MechNow roadside assistance" }];
   return {
     title, description, alternates: { canonical: url },
-    robots: { index: publish && index, follow: true },
+    robots: { index: publish() && index, follow: true },
     openGraph: { type: "website", locale: "en_IN", siteName: "MechNow", title, description, url, images },
     twitter: { card: "summary_large_image", title, description, images },
   };

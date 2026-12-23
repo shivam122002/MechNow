@@ -4,6 +4,8 @@ Updated 2026-12-18 Ãƒâ€šÃ‚Â· Used-Agent: Codex
 
 ## Current checkpoint
 
+2026-12-23 ? Used-Agent: Codex ? SEO hub verification passed locally for 17 public URLs. Runtime robots, noindex, FAQ and canonical checks passed. Positive city publication with real supply and live deployment review remain pending.
+
 2026-12-23 · Used-Agent: Codex · Local production Edge checks returned two nearby providers for the Mandsaur selection as guest and customer. Live Nominatim lists Tigrariya. The Tigariya spelling was tested with a controlled geocoder response. Deployment and owner review pending.
 
 2026-12-23 · Used-Agent: Codex · Local production SEO checks passed for 10 URLs. Owner review, production origin, verified city coverage, public contact, Search Console and field performance remain pending. See docs/SEO_STRATEGY.md. No roadmap phase closed.

@@ -1,5 +1,9 @@
 # MECHNOW System Architecture
 
+## Runtime SEO and public navigation ? 2026-12-23 ? Used-Agent: Codex
+
+Server metadata, structured data, robots and sitemap resolve the same runtime origin. The home page waits for catalogue reads before sending the hero. React request caching shares reads without retaining availability across requests. The city query joins approved online profiles to active categories, filters out QA IDs and returns distinct city and service pairs. It supports explicit offers and legacy profile fields. Only supplied, reviewed cities appear in the hub, links and sitemap.
+
 ## Discovery origin · 2026-12-23 · Used-Agent: Codex
 
 HeroSearch and Directory share Locate. Search addresses or Enter explicitly requests Nominatim results. Selection sends location=lat,lng with source=manual and the encoded public label. GPS retains three decimal places without the reverse address in the URL. Plain area searches still use area text. Clear filters resets the full search. Clear location removes only the origin on the next submit.

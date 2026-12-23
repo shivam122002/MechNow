@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 ? Runtime SEO and service discovery
+
+Used-Agent: Codex
+
+Fixed the build-time robots sitemap URL. Added FAQ, service and conditional city hubs, five guides, linked breadcrumbs, server-rendered answers and private route titles. Replaced general discovery reads for city pages with a limited SQL projection. Updated deployment and regression checks.
+
 ## 2026-12-23 — Guest discovery
 
 Used-Agent: Codex

@@ -542,3 +542,16 @@ Use **V** for Vercel Deployments → Build Logs or Project → Logs for runtime,
 4. **Source** — from a clean branch run `git switch -c recovery/mechnow` then `git revert <reviewed-commit-sha>` with the actual ordinary commit hash. Review changes, run §3, submit a PR and coordinate all three deployments. Do not remove applied migration history or force-push. Handle merges and migrations with explicit review.
 5. **Database** — code rollback does not undo DDL or data writes. Prefer a compatible forward repair. For corruption restore a snapshot or point-in-time backup into a new isolated target. Reconcile later valid writes and payments, validate §4, then switch web and relay together during controlled downtime. Preserve the old database for investigation. Never use destructive schema synchronization as recovery.
 6. **Operate** — check health, error rates, latency, socket churn, queue pressure, disk use, database pool and backups after each release. Review Vercel Usage, Render Billing/Metrics, DB consumption and provider quotas weekly. Set budget alerts before launch. Investigate unexpected traffic, persistent polling and repeated model downloads. Practice restores and rotate credentials under §3 on a regular schedule and immediately after exposure. Record release decisions and retest after dependency, model, domain or pricing changes.
+
+## Search visibility at runtime
+
+Set these variables on the Next.js server and restart or redeploy after changes. Keep the QA database isolated. Do not publish seeded accounts.
+
+| Variable | Configuration |
+| --- | --- |
+| SEO_SITE_URL | Canonical public HTTPS origin, e.g. https://mehcnow.online with no path, credentials or query. Defaults to BETTER_AUTH_URL then localhost. Check the exact domain before release. |
+| SEO_NOINDEX | Set true on test and staging. Set false only on the intended public site. Preview deployments on Vercel also disable indexing. |
+| SEO_REVIEWED_CITIES | Leave empty until editorial and supply review. Comma-separated approved city names enable eligible location pages. |
+| GOOGLE_SITE_VERIFICATION | Optional public HTML verification token from Search Console. Supply only the content attribute value. DNS verification does not need this variable. |
+
+After npm run build, start with npm start. With the same SEO_SITE_URL set in the test shell run node scripts/check-seo.mjs on a local instance in indexable mode. Check that /robots.txt references the canonical /sitemap.xml and that /faq and /services appear. When no approved supply matches, /locations should return 404. On staging verify noindex and an empty sitemap instead. Never point SEO_TEST_ORIGIN at a live customer deployment for a bulk smoke run.

@@ -51,5 +51,35 @@ export const guides: Guide[] = [
     summary: "Find available roadside mechanics for a breakdown. Share the vehicle type, symptoms and a clear meeting point to request help.",
     details: "Include the road name, direction of travel, nearest exit or landmark and any access restrictions. MechNow connects you with mechanics and does not dispatch emergency responders.",
     estimate: "Confirm the visit fee and whether towing would be quoted separately. A booking request still needs acceptance by a mechanic."
+  },
+  {
+    slug: "scooter-repair", label: "Scooter repair", category: "General Repair", vehicle: "Scooter",
+    summary: "Find help for a scooter that stalls, struggles to start or loses power. Check whether the mechanic works on your model.",
+    details: "Share the model, fuel or electric drive type and any warning displayed. Explain whether the issue occurs at startup or during acceleration.",
+    estimate: "Ask which checks are included and whether the scooter needs workshop equipment. Confirm parts compatibility before authorising a replacement."
+  },
+  {
+    slug: "towing", label: "Vehicle towing", category: "Towing",
+    summary: "Plan a tow for a vehicle that cannot continue its journey. Confirm pickup access, destination and the basis of the quote.",
+    details: "Give the vehicle model, whether the wheels roll, parking clearance and the receiving workshop. Ask which recovery method is suitable for the vehicle.",
+    estimate: "Check the included distance, extra kilometre rate, loading charges, tolls and waiting fees before confirming."
+  },
+  {
+    slug: "vehicle-maintenance", label: "Vehicle maintenance", category: "Vehicle Maintenance",
+    summary: "Prepare for routine maintenance using your service history, current mileage and the maintenance schedule for your vehicle.",
+    details: "Share the last service date, work already completed and any recurring issues. Ask which checks are due by time or mileage.",
+    estimate: "Separate scheduled work from optional recommendations. Confirm consumables, labour and whether a service record will be provided."
+  },
+  {
+    slug: "electrical-issues", label: "Vehicle electrical issues", category: "Electrical Issues",
+    summary: "Request an inspection for intermittent lights, failing accessories or other electrical faults. Describe when the problem occurs.",
+    details: "List which accessories fail together, recent wiring changes and any warning messages. Mention if the symptom only occurs after rain or overnight parking.",
+    estimate: "Ask what diagnostic time is covered and whether the quote includes wiring repairs or replacement components."
+  },
+  {
+    slug: "ac-repair", label: "Vehicle AC repair", category: "AC Repair",
+    summary: "Describe weak cooling, unusual air flow or noise from your vehicle air conditioner and compare repair options.",
+    details: "Mention which vents are affected, whether the fan works at all speeds and when the AC was last serviced.",
+    estimate: "Ask whether the inspection includes leak testing. Check what the quote covers for refrigerant, filters and any component replacement."
   }
 ];

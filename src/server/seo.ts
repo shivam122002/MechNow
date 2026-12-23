@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { guides } from "@/lib/service-guides";
 import { listings } from "./categories";
-import { discover } from "./customer";
+import { citySupply } from "./city-supply";
 
 export const activeGuides = cache(async () => {
   const categories = await listings();
@@ -23,13 +23,13 @@ const cities = [
 export const localPages = cache(async () => {
   const reviewed = new Set(process.env.SEO_REVIEWED_CITIES?.toLowerCase().split(",").map(s => s.trim()));
   const pages = [];
-  const providers = cities.some(([city]) => reviewed.has(city.toLowerCase()))
-    ? (await discover({})).filter(m => !m.id.startsWith("mnqa")) : [];
+  const enabled = cities.map(([city]) => city.toLowerCase()).filter(slug => reviewed.has(slug));
+  const providers = enabled.length ? await citySupply(enabled) : [];
   for (const [city, details] of cities) {
     const slug = city.toLowerCase();
     if (!reviewed.has(slug)) continue;
-    const local = providers.filter(m => m.area.trim().toLowerCase() === slug);
-    const services = [...new Set(local.flatMap(m => m.skills))].sort();
+    const local = providers.filter(m => m.slug === slug);
+    const services = [...new Set(local.map(m => m.service))].sort();
     if (services.length) pages.push({ city, slug, details, services });
   }
   return pages;

@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { FullScreenLoader } from "@/components/ui/Loader";
+import Link from "next/link";
 import {
   BadgeCheck,
   CheckCircle2,
@@ -47,7 +46,7 @@ const WHY: [typeof ShieldCheck, string, string][] = [
   [
     CreditCard,
     "Transparent pricing",
-    "Itemised estimate you approve before work starts.",
+    "Review the scope and total cost before approving work.",
   ],
   [
     MessageCircle,
@@ -66,12 +65,11 @@ import { homeTitle, pageMeta } from "@/lib/seo";
 import { activeGuides, localPages } from "@/server/seo";
 import { listings } from "@/server/categories";
 import { services } from "@/lib/catalog";
-export const metadata = pageMeta("/", homeTitle, "Find roadside help for cars, bikes and scooters. Compare verified mechanics, review repair estimates and follow your booking with MechNow.");
-export const dynamic = "force-dynamic";
-export default function Home() {
-  return <Suspense fallback={<FullScreenLoader />}><HomeContent /></Suspense>;
+export function generateMetadata() {
+  return pageMeta("/", homeTitle, "Find roadside help for cars, bikes and scooters. Compare verified mechanics, review repair estimates and follow your booking with MechNow.");
 }
-async function HomeContent() {
+export const dynamic = "force-dynamic";
+export default async function Home() {
   const [categories, cities, active] = await Promise.all([listings(), localPages(), activeGuides()]);
 
   const cats = categories.map(({name}) => ({
@@ -154,7 +152,7 @@ async function HomeContent() {
             </h2>
             <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {cats.slice(0, 12).map((c) => (
-                <a
+                <Link prefetch={false}
                   key={c.id}
                   href={"/find-mechanic?" + new URLSearchParams({ service: c.id })}
                   className="flex items-center gap-3 rounded-2xl border border-line p-4 transition-colors hover:border-brand-500 hover:bg-brand-50"
@@ -163,7 +161,7 @@ async function HomeContent() {
                     <Icon name={c.icon} />
                   </span>
                   <span className="text-sm font-semibold">{c.name}</span>
-                </a>
+                </Link>
               ))}
             </div>
             <div className="mt-6 text-center">
@@ -205,12 +203,14 @@ async function HomeContent() {
         {active.length > 0 && <section className="bg-white py-12">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="text-2xl font-bold">Plan your repair</h2>
+            <Link className="inline-block py-2 font-semibold text-brand-700 underline" href="/services">See all services</Link>
             <p className="mt-2 text-muted">See what to tell a mechanic and what to check in your estimate.</p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {active.map(g => <li key={g.slug}><a className="block rounded-xl border border-line p-4 font-semibold text-brand-700 hover:bg-brand-50" href={"/services/" + g.slug}>{g.label}</a></li>)}
+              {active.map(g => <li key={g.slug}><Link prefetch={false} className="block rounded-xl border border-line p-4 font-semibold text-brand-700 hover:bg-brand-50" href={"/services/" + g.slug}>{g.label}</Link></li>)}
             </ul>
             {cities.length > 0 && <><h2 className="mt-6 text-xl font-bold">Explore by city</h2>
-              {cities.map(c => <a className="inline-block py-3 pr-5 text-brand-700 underline" key={c.slug} href={"/locations/" + c.slug}>{c.city}</a>)}</>}
+              <Link href="/locations" className="mr-5 text-brand-700 underline">All service locations</Link>
+              {cities.map(c => <Link prefetch={false} className="inline-block py-3 pr-5 text-brand-700 underline" key={c.slug} href={"/locations/" + c.slug}>{c.city}</Link>)}</>}
           </div>
         </section>}
 
@@ -237,6 +237,7 @@ async function HomeContent() {
           </h2>
           <div className="space-y-3">
             <FaqList items={FAQS.slice(0, 5)} />
+            <Link href="/faq" className="inline-block py-3 font-semibold text-brand-700 underline">All frequently asked questions</Link>
           </div>
         </section>
       </main>

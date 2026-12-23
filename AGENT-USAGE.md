@@ -1,5 +1,11 @@
 # AGENT USAGE & DEVELOPMENT HISTORY
 
+## 2026-12-23 ? Runtime SEO validation
+
+Used-Agent: Codex
+
+Reproduced a stale localhost sitemap reference in robots.txt with runtime origin overrides. Build, typecheck, lint and local production SEO checks passed. Vitest passed 108 tests with nine skips. Edge checked 17 public pages at 375, 768 and 1440 pixels. Verified 105 internal links and local noindex mode. No live site changes.
+
 ## 2026-12-23 — Discovery origin
 
 Used-Agent: Codex
