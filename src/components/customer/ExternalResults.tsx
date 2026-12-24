@@ -4,7 +4,7 @@ import { MapPin, Navigation, Phone } from "lucide-react";
 import {consumeSearch} from "./searchIntent";
 import type { ExternalListing,GoogleShop } from "@/lib/external-listing";
 
-type Reply={externalMechanics:ExternalListing[];radius:number;enabled:boolean};
+type Reply={providers?:{osm:string};externalMechanics:ExternalListing[];radius:number;enabled:boolean};
 const empty:ExternalListing[]=[];
 const noPlaces:GoogleShop[]=[];
 export function useExternal(q:Record<string,string>,hasOrigin:boolean,google=false){
@@ -24,14 +24,16 @@ export function useExternal(q:Record<string,string>,hasOrigin:boolean,google=fal
       if(eligible && submitted){
         try{
           const endpoint=new URL(url,window.location.origin);
-          endpoint.searchParams.delete("type");
-          endpoint.searchParams.delete("service");
           const response=await fetch(endpoint.pathname+endpoint.search,{...options,method:"POST",
             cache:"no-store",headers:{"X-MechNow-Search":"places"}});
           if(response.ok){
             const data=await response.json();
             if(data.status==="ok" && data.googlePlaces?.length){
               if(!controller.signal.aborted) set({key,places:data.googlePlaces});
+              return;
+            }
+            if(data.providers){
+              if(!controller.signal.aborted) set(data.providers.osm==="unavailable"?{key}:{key,data});
               return;
             }
           }
@@ -42,7 +44,7 @@ export function useExternal(q:Record<string,string>,hasOrigin:boolean,google=fal
         const response=await fetch(url,options);
         if(!response.ok) throw new Error("External search failed");
         const data:Reply=await response.json();
-        if(!controller.signal.aborted) set({key,data});
+        if(!controller.signal.aborted) set(data.providers?.osm==="unavailable"?{key}:{key,data});
       }catch{
         if(!controller.signal.aborted) set({key});
       }

@@ -1906,3 +1906,9 @@ Centralized the emerald wrench icon links in root metadata and retained the prev
 Used-Agent: Codex
 
 Grouped the verified hybrid discovery, quota migration, tests and favicon work for main. Local credentials remain excluded. Deployment and Google Search recrawl are separate checks.
+
+## 2026-12-24 - Discovery provider resilience
+
+Used-Agent: Codex
+
+Unified partial responses with independent registered discovery, demo-safe Google fallback, endpoint-specific Overpass cooldown and correlated failure logs. Passed 28 focused tests, lint, TypeScript and production build. Local production smoke with simulated 504s returned HTTP 200 with two registered mechanics on both initial failure and open circuit. Public Vercel directory reported Google disabled before deployment. Private production credentials, quota, operator health and post-deployment behavior remain unverified.

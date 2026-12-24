@@ -202,3 +202,9 @@ Eligible submitted searches trigger Google once, show attributed listings below 
 Used-Agent: Codex
 
 Centralized the emerald wrench icon links in root metadata and retained the previous public SVG and Apple URLs. Production build passed. Local production HTTP checks returned 200 and expected MIME types for all six paths. Decoded ICO sizes 16, 32, 48 and 256. Edge at 1440 and emulated 390 pixels showed four unique link declarations and preserved canonical, Open Graph and Twitter image tags. Physical mobile, deployment and Google Search appearance remain unverified.
+
+## 2026-12-24 - Discovery provider resilience
+
+Used-Agent: Codex
+
+Unified partial responses with independent registered discovery, demo-safe Google fallback, endpoint-specific Overpass cooldown and correlated failure logs. Passed 28 focused tests, lint, TypeScript and production build. Local production smoke with simulated 504s returned HTTP 200 with two registered mechanics on both initial failure and open circuit. Public Vercel directory reported Google disabled before deployment. Private production credentials, quota, operator health and post-deployment behavior remain unverified.

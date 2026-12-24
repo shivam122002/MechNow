@@ -1,3 +1,4 @@
+import {requestId} from "./errors";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import type { GoogleShop } from "@/lib/external-listing";
@@ -66,21 +67,30 @@ export function googleNearby(center:{lat:number;lng:number},radius:number){
   const current=pending.get(body);
   if(current) return current;
   if(Date.now()<pauseUntil || pending.size>=2) return Promise.resolve(result("unavailable"));
+  const start=Date.now();
+  let httpStatus:number|null=null;
+  let category="budget";
+  const log=()=>console.warn("discovery",{provider:"google",category,httpStatus,
+    correlationId:requestId(),retryCount:0,timeoutMs:config.timeout,durationMs:Date.now()-start});
   const task=(async()=>{
     const day=await reserve(config.limit);
     if(!day) return result("limit");
+    category="network";
     const response=await fetch("https://places.googleapis.com/v1/places:searchNearby",{
       method:"POST",redirect:"error",cache:"no-store",body,signal:AbortSignal.timeout(config.timeout),
       headers:{"Content-Type":"application/json","X-Goog-Api-Key":config.key,"X-Goog-FieldMask":mask}
     });
+    httpStatus=response.status;
+    category=response.ok?"invalid_response":"http";
     if(response.status===429){
+      category="quota";log();
       pauseUntil=Date.now()+60000;
       await block(day);
       return result("limit");
     }
     if(!response.ok) throw new Error("Places unavailable");
     return result("ok",normalize(await response.json()));
-  })().catch(()=>{pauseUntil=Date.now()+60000;return result("unavailable")})
+  })().catch(error=>{if(error instanceof Error && error.name==="TimeoutError") category="timeout";log();pauseUntil=Date.now()+60000;return result("unavailable")})
     .finally(()=>pending.delete(body));
   pending.set(body,task);
   return task;

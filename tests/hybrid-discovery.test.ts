@@ -6,6 +6,7 @@ import { GET } from "@/app/api/external-mechanics/route";
 import { searchFilters } from "@/server/queries";
 import { isExternalId } from "@/lib/external-listing";
 
+vi.mock("@/server/customer",()=>({discover:vi.fn(async()=>[])}));
 const origin={lat:18.52,lng:73.85};
 const node={id:1,type:"node",lat:18.521,lon:73.85,tags:{name:"Test Motors",shop:"car_repair",phone:"+91 (000) 000-0000",website:"javascript:alert(1)"}};
 const data={elements:[node]};

@@ -5,9 +5,11 @@ import { profiles, user } from "@/db/schema";
 import { getDatabase } from "@/db";
 import { point } from "@/lib/distance";
 import { categories } from "@/lib/catalog";
-import { api } from "@/server/errors";
+import { discover } from "@/server/customer";
+import { publicMechanics } from "@/server/discovery-list";
+import { api,requestId } from "@/server/errors";
 import { matchesBusiness, nameKey, nearby } from "@/server/osm-listings";
-import { overpass, settings } from "@/server/overpass";
+import { overpass, settings, ProviderError } from "@/server/overpass";
 import type { ExternalListing } from "@/lib/external-listing";
 
 const schema=z.strictObject({
@@ -30,42 +32,67 @@ async function excludeMembers(rows:ExternalListing[]) {
   }));
 }
 
-// Global per-worker cap also protects installations without a trusted proxy.
-let windowEnd=0, requests=0;
-export const GET=api("external-mechanics","GET",async (request:Request)=>{
-  if(Date.now()>=windowEnd){windowEnd=Date.now()+60000;requests=0;}
-  if(++requests>120) return Response.json({error:"Retry later."},{status:429});
+// GET never spends a demo reservation. POST is an intentional search.
+let windowEnd=0, requests=0, googleStarts=0;
+async function search(request:Request,submitted:boolean){
+  if(Date.now()>=windowEnd){windowEnd=Date.now()+60000;requests=0;googleStarts=0;}
+  if(++requests>120 || (submitted && ++googleStarts>10))
+    return Response.json({error:"Retry later."},{status:429});
   const params=new URL(request.url).searchParams;
-  const parsed=schema.safeParse(Object.fromEntries(params));
-  if(!parsed.success || params.size!==new Set(params.keys()).size || !parsed.data.location)
+  const input=Object.fromEntries(params);
+  const parsed=schema.safeParse(input);
+  if((submitted && (request.headers.get("x-mechnow-search")!=="places" ||
+      request.headers.get("sec-fetch-site")==="cross-site")) ||
+     !parsed.success || params.size!==new Set(params.keys()).size || !parsed.data.location)
     return Response.json({error:"Invalid discovery filters."},{status:400});
-  const {location,service,type,range}=parsed.data;
-  const c=settings(),radius=range?Number(range):c.radius;
-  const reply=(externalMechanics:ExternalListing[])=>Response.json({
-    enabled:c.enabled==="true",radius,externalMechanics
-  },{headers:{"Cache-Control":"private, no-store"}});
-  if(c.enabled==="false" || (service && !["General Repair","Tyre Puncture"].includes(service)) ||
-     (type && !["Car","Bike"].includes(type))) return reply([]);
-  try {
-    const candidates=await overpass.search(location,radius,c);
-    const filtered=nearby(candidates,location,radius,service,type);
-    return reply((await excludeMembers(filtered)).slice(0,c.max));
-  } catch(error) {
-    console.warn("external-mechanics unavailable",{category:error instanceof Error ? error.name : "provider"});
-    return Response.json({error:"External nearby listings are temporarily unavailable."},{status:503});
-  }
-});
 
-let googleWindow=0, starts=0;
-export const POST=api("external-mechanics","POST",async (request:Request)=>{
-  if(Date.now()>=googleWindow){googleWindow=Date.now()+60000;starts=0;}
-  if(++starts>10) return Response.json({error:"Retry later."},{status:429});
-  const params=new URL(request.url).searchParams;
-  const parsed=schema.pick({location:true,range:true}).safeParse(Object.fromEntries(params));
-  if(request.headers.get("x-mechnow-search")!=="places" || request.headers.get("sec-fetch-site")==="cross-site"
-    || params.size!==new Set(params.keys()).size || !parsed.success || !parsed.data.location)
-    return Response.json({error:"Invalid request."},{status:400});
-  const {location,range}=parsed.data;
-  const response=await googleNearby(location,range?Number(range):settings().radius);
-  return Response.json(response,{headers:{"Cache-Control":"private, no-store"}});
-});
+  const {location,service,type,range}=parsed.data;
+  const correlationId=requestId();
+  const failures:{provider:string;category:string}[]=[];
+  function fail(provider:string,category:string){
+    failures.push({provider,category});
+    console.warn("discovery",{provider,category,correlationId});
+  }
+  const providers={registered:"ok",google:"skipped",osm:"skipped"};
+  const registered=discover(input).then(publicMechanics).catch(()=>{
+    providers.registered="unavailable";
+    fail("registered","database");
+    return [];
+  });
+  let config:ReturnType<typeof settings>|undefined;
+  try{config=settings()}catch{providers.osm="unavailable";fail("osm","configuration")}
+  const radius=range?Number(range):config?.radius??10;
+  const enabled=process.env.EXTERNAL_MECHANIC_DISCOVERY_ENABLED!=="false";
+  let google:Awaited<ReturnType<typeof googleNearby>>|undefined;
+  if(enabled && submitted && (!type || type==="Car") && (!service || service==="General Repair")){
+    try{
+      google=await googleNearby(location,radius);
+      providers.google=google.status;
+      if(google.status==="limit" || google.status==="unavailable") fail("google",google.status);
+    }catch{providers.google="unavailable";fail("google","unavailable")}
+  }
+  const googlePlaces=google?.googlePlaces??[];
+  let externalMechanics:ExternalListing[]=[];
+  if(enabled && config && !googlePlaces.length && (!service || ["General Repair","Tyre Puncture"].includes(service)) &&
+    (!type || ["Car","Bike"].includes(type))){
+    try{
+      const candidates=await overpass.search(location,radius,config);
+      const filtered=nearby(candidates,location,radius,service,type);
+      externalMechanics=(await excludeMembers(filtered)).slice(0,config.max);
+      providers.osm="ok";
+    }catch(error){
+      providers.osm="unavailable";
+      fail("osm",error instanceof ProviderError
+        ?error.category:"unavailable");
+    }
+  }
+  const registeredMechanics=await registered;
+  const unavailable=providers.registered!=="ok" && providers.osm!=="ok" && providers.google!=="ok";
+  return Response.json({
+    ...(submitted?{status:providers.google,allowed:google?.allowed??false}:{}),
+    enabled,radius,registeredMechanics,googlePlaces,externalMechanics,
+    providers,partial:failures.length>0,failures,correlationId
+  },{status:unavailable?503:200,headers:{"Cache-Control":"private, no-store","X-Correlation-ID":correlationId}});
+}
+export const GET=api("external-mechanics","GET",(request:Request)=>search(request,false));
+export const POST=api("external-mechanics","POST",(request:Request)=>search(request,true));

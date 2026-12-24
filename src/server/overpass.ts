@@ -1,3 +1,4 @@
+import { requestId } from "./errors";
 import { z } from "zod";
 import { normalizeOSM, type Candidate } from "./osm-listings";
 
@@ -23,14 +24,17 @@ export function settings() {
   });
 }
 type Config=ReturnType<typeof settings>;
-class ProviderError extends Error {
-  constructor(readonly retry:boolean){super("Overpass response unavailable");}
+export class ProviderError extends Error {
+  constructor(readonly retry:boolean,readonly category="invalid_response",readonly status?:number){super(category);}
 }
-async function fetchArea(url:string,query:string,timeout:number) {
+async function fetchArea(url:string,query:string,signal:AbortSignal) {
   const res=await fetch(url,{method:"POST",body:new URLSearchParams({data:query}).toString(),
-    cache:"no-store",redirect:"error",signal:AbortSignal.timeout(timeout),
+    cache:"no-store",redirect:"error",signal,
     headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json","User-Agent":"MechNow/1.0 ("+(process.env.EXTERNAL_MECHANIC_SITE_URL || process.env.SEO_SITE_URL || "MechNow automotive repair directory")+"; nearby automotive repair directory)"}});
-  if(!res.ok || !res.body) {console.warn("Overpass HTTP "+res.status);throw new ProviderError(res.status>=500);}
+  if(!res.ok || !res.body) {
+    await res.body?.cancel().catch(()=>undefined);
+    throw new ProviderError(res.status>=500,res.status===429?"rate_limit":"http",res.status);
+  }
   const reader=res.body.getReader(), decoder=new TextDecoder();
   let json="",bytes=0;
   for(;;){
@@ -40,13 +44,17 @@ async function fetchArea(url:string,query:string,timeout:number) {
     if(bytes>1500000){await reader.cancel();throw new ProviderError(false);}
     json+=decoder.decode(chunk.value,{stream:true});
   }
-  return normalizeOSM(JSON.parse(json+decoder.decode()));
+  const body=JSON.parse(json+decoder.decode());
+  if(typeof body?.remark==="string" && /timed? out|timeout|runtime error/i.test(body.remark))
+    throw new ProviderError(true,"upstream_timeout",res.status);
+  return normalizeOSM(body);
 }
 
 export class Overpass {
   private cache=new Map<string,{expires:number;rows:Candidate[]}>();
   private pending=new Map<string,Promise<Candidate[]>>();
-  private cooldown=0;
+  private health=new Map<string,{until:number;failures:number;probing:boolean}>();
+  private blockedUntil=0;
   private starts:number[]=[];
   async search(origin:{lat:number;lng:number},radius:number,c:Config){
     // A coarse cell plus a 1 km margin covers rounding at the equator.
@@ -57,7 +65,7 @@ export class Overpass {
     const flight=this.pending.get(key);
     if(flight) return flight;
     this.starts=this.starts.filter(t=>now-t<60000);
-    if(now<this.cooldown || this.pending.size>=2 || this.starts.length>=10) throw new ProviderError(false);
+    if(now<this.blockedUntil || this.pending.size>=2 || this.starts.length>=10) throw new ProviderError(false,"rate_limit");
     this.starts.push(now);
     // Use the spatial index first. nearby() applies the exact circle afterwards.
     const delta=(radius+1)/110;
@@ -74,25 +82,48 @@ export class Overpass {
       if(this.cache.size>=128) this.cache.delete(this.cache.keys().next().value!);
       this.cache.set(key,{rows,expires:Date.now()+c.ttl*1000});
       return rows;
-    }).catch(error=>{
-      this.cooldown=Date.now()+60000;
-      throw error;
     }).finally(()=>this.pending.delete(key));
     this.pending.set(key,load);
     return load;
   }
   private async request(c:Config,query:string) {
-    for(let attempt=0; ;attempt++){
-      try {
-        return await fetchArea(attempt && c.fallback ? c.fallback : c.url,query,c.timeout);
-      } catch(error) {
-        console.warn("Overpass lookup failed: "+(error instanceof Error ? error.name : "unknown"));
-        const transient=error instanceof ProviderError ? error.retry :
-          error instanceof TypeError || (error instanceof Error && error.name==="TimeoutError");
-        if(!transient || attempt>=1) throw error;
-        await new Promise(resolve=>setTimeout(resolve,300*2**attempt+Math.random()*200));
+    const endpoints=[...new Set([c.url,...(c.fallback?[c.fallback]:[])])];
+    let retries=0;
+    let backoff=300;
+    for(const url of endpoints){
+      const health=this.health.get(url) ?? {until:0,failures:0,probing:false};
+      if(health.until>Date.now() || health.probing) continue;
+      if(retries) await new Promise(resolve=>setTimeout(resolve,backoff+Math.random()*200));
+      if(health.until>Date.now() || health.probing || Date.now()<this.blockedUntil) continue;
+      health.probing=health.failures>0;
+      this.health.set(url,health);
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(new DOMException("Deadline exceeded","TimeoutError")),c.timeout);
+      const start=Date.now();
+      try{
+        const rows=await fetchArea(url,query,controller.signal);
+        health.failures=0;
+        health.until=0;
+        return rows;
+      }catch(error){
+        const timeout=controller.signal.aborted || (error instanceof Error && error.name==="TimeoutError");
+        const failure=error instanceof ProviderError?error:new ProviderError(true,
+          timeout?"timeout":error instanceof TypeError?"network":"invalid_response");
+        backoff=300*2**Math.min(health.failures,3);
+        health.failures++;
+        health.until=Date.now()+Math.min(900000,60000*2**Math.min(health.failures-1,4));
+        if(failure.status===429) this.blockedUntil=health.until;
+        console.warn("discovery", {provider:"overpass",endpoint:new URL(url).hostname,
+          category:failure.category,timeoutMs:c.timeout,durationMs:Date.now()-start,
+          httpStatus:failure.status??null,correlationId:requestId(),retryCount:retries});
+        if(!failure.retry || retries>=1 || url===endpoints.at(-1)) throw failure;
+        retries++;
+      }finally{
+        clearTimeout(timer);
+        health.probing=false;
       }
     }
+    throw new ProviderError(false,"circuit_open");
   }
 }
 export const overpass=new Overpass();

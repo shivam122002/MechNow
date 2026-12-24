@@ -567,7 +567,7 @@ Check [instance policies](https://wiki.openstreetmap.org/wiki/Overpass_API#Publi
 
 Run npm test -- tests/hybrid-discovery.test.ts. Against a seeded test instance run node scripts/check-discovery.mjs with DISCOVERY_TEST_ORIGIN set. Check /find-mechanic and /customer/find with a selected address, GPS, filters and reset. Confirm external pins, contact links and absence of booking, then test a failing interpreter on staging and confirm registered bookings remain reachable. Verify live results in a known mapped area before rollout.
 
-Set EXTERNAL_MECHANIC_SITE_URL to your public origin to identify Overpass requests without changing SEO settings. Local QA used https://maps.mail.ru/osm/tools/overpass/api/interpreter with Private.coffee as fallback and 15000 ms per attempt. Allow over 31 seconds plus database time with this configuration. An empty successful result indicates no matching mapped businesses in the search, while HTTP 503 indicates an unsuccessful lookup. Check the server log for upstream status codes. After an outage the worker waits 60 seconds before accepting new uncached searches.
+Set EXTERNAL_MECHANIC_SITE_URL to your public origin to identify Overpass requests without changing SEO settings. Local QA used https://maps.mail.ru/osm/tools/overpass/api/interpreter with Private.coffee as fallback and 15000 ms per attempt. Allow over 31 seconds plus database time with this configuration. Check providers.osm before interpreting an empty list. An unavailable lookup can return HTTP 200 with partial=true. See discovery reliability below.
 
 
 ## Google Places evaluation - 2026-12-24
@@ -592,3 +592,13 @@ Keep EXTERNAL_MECHANIC_DISCOVERY_ENABLED=true. Restart npm run dev. On /find-mec
 The local cap is 1-80 reservations per Pacific calendar day, including errors. Google documents 100 daily requests per supported Demo API, subject to change. Its demo guide does not specify a reset zone. Pacific midnight is an application convention. A 429 blocks that budget day. These counters are not Google billing meters.
 
 [Nearby Search field masks](https://developers.google.com/maps/documentation/places/web-service/nearby-search) list places.id, places.displayName, places.formattedAddress, places.googleMapsUri and places.attributions as Pro. places.nationalPhoneNumber and places.regularOpeningHours raise the request to Enterprise under standard billing. See [global pricing](https://developers.google.com/maps/billing-and-pricing/pricing) and [India pricing](https://developers.google.com/maps/billing-and-pricing/india/). No paid mode implemented. Any future launch requires separate approval, new credentials, cost controls and review of display, privacy and public terms requirements.
+
+## Discovery reliability - 2026-12-24
+
+Used-Agent: Codex
+
+GET /api/external-mechanics searches registered and eligible OSM sources without spending Google quota. Submitted POST searches use Google only in an explicitly confirmed local demo. Google remains disabled on all production builds. Do not install demo credentials in Vercel. No database change is needed for this reliability update.
+
+Use EXTERNAL_MECHANIC_OVERPASS_URL=https://overpass.private.coffee/api/interpreter with optional EXTERNAL_MECHANIC_FALLBACK_URL=https://maps.vk.com/osm/tools/overpass/api/interpreter after operator and data residency review. These are independent public instances without an SLA. A blank fallback disables retries. Start with a 10 km search, EXTERNAL_MECHANIC_REQUEST_TIMEOUT_MS=8000 per attempt and a function deadline allowing both attempts plus jitter and database time. Redeploy after editing environment values. Public upstream capacity is limited. Monitor request volumes and coordinate with operators before scaling.
+
+Smoke-test a known area with a GET query such as ?location=18.52,73.85&range=10. Inspect providers, partial, failures and X-Correlation-ID. Confirm the server-rendered directory continues to show eligible members. On staging use controlled upstream failures to verify HTTP 200 with registered data, no additional calls during cooldown and a recovery probe. Never log credentials, URLs with query parameters, or search coordinates. Roll back the deployment or disable external discovery with EXTERNAL_MECHANIC_DISCOVERY_ENABLED=false if needed.
