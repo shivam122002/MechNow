@@ -555,3 +555,40 @@ Set these variables on the Next.js server and restart or redeploy after changes.
 | GOOGLE_SITE_VERIFICATION | Optional public HTML verification token from Search Console. Supply only the content attribute value. DNS verification does not need this variable. |
 
 After npm run build, start with npm start. With the same SEO_SITE_URL set in the test shell run node scripts/check-seo.mjs on a local instance in indexable mode. Check that /robots.txt references the canonical /sitemap.xml and that /faq and /services appear. When no approved supply matches, /locations should return 404. On staging verify noindex and an empty sitemap instead. Never point SEO_TEST_ORIGIN at a live customer deployment for a bulk smoke run.
+
+
+## Hybrid mechanic discovery (2026-12-24)
+
+Used-Agent: Codex
+
+Server environment defaults in .env.example require no key or migration. EXTERNAL_MECHANIC_DISCOVERY_ENABLED=false disables external lookup. EXTERNAL_MECHANIC_OVERPASS_URL defaults to https://overpass.private.coffee/api/interpreter and EXTERNAL_MECHANIC_FALLBACK_URL is optional. Use approved HTTPS interpreter endpoints only. Set SEO_SITE_URL to the public origin. EXTERNAL_MECHANIC_CACHE_TTL_SECONDS defaults to 3600, EXTERNAL_MECHANIC_SEARCH_RADIUS_KM to 10, EXTERNAL_MECHANIC_MAX_RESULTS to 50 and EXTERNAL_MECHANIC_REQUEST_TIMEOUT_MS to 8000 per attempt. Allow over 17 seconds plus database time or reduce timeout for shorter hosting limits.
+
+Check [instance policies](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances) and [fair use](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html). Contact the operator before scaling. Public capacity and coverage vary. Cold starts reset local limits and caches. Apply aggregate edge quotas across replicas or use a dedicated instance for sustained demand.
+
+Run npm test -- tests/hybrid-discovery.test.ts. Against a seeded test instance run node scripts/check-discovery.mjs with DISCOVERY_TEST_ORIGIN set. Check /find-mechanic and /customer/find with a selected address, GPS, filters and reset. Confirm external pins, contact links and absence of booking, then test a failing interpreter on staging and confirm registered bookings remain reachable. Verify live results in a known mapped area before rollout.
+
+Set EXTERNAL_MECHANIC_SITE_URL to your public origin to identify Overpass requests without changing SEO settings. Local QA used https://maps.mail.ru/osm/tools/overpass/api/interpreter with Private.coffee as fallback and 15000 ms per attempt. Allow over 31 seconds plus database time with this configuration. An empty successful result indicates no matching mapped businesses in the search, while HTTP 503 indicates an unsuccessful lookup. Check the server log for upstream status codes. After an outage the worker waits 60 seconds before accepting new uncached searches.
+
+
+## Google Places evaluation - 2026-12-24
+
+Used-Agent: Codex
+
+For local evaluation only. Review the [Demo Key terms](https://cloud.google.com/terms/maps-platform/demo-project-terms) and [Places policies](https://developers.google.com/maps/documentation/places/web-service/policies). Use a personal account at [Google Maps Demo Key](https://developers.google.com/maps/demo-key). Verify the project has no billing attached. Restrict the key to Places API (New) and server IPs if supported. Do not upgrade or reuse this key elsewhere. The app cannot inspect billing status. Disable before changing credentials. Production builds always disable this provider.
+
+Check DATABASE_URL points to a dedicated development database. Run npm run db:migrate after reviewing outstanding migrations. Set these server-only values in .env.local, filling the blank with the demo credential. Enable both flags only after verification.
+
+```dotenv
+GOOGLE_PLACES_ENABLED=false
+GOOGLE_PLACES_API_KEY=
+GOOGLE_PLACES_MODE=demo
+GOOGLE_PLACES_UNBILLED_CONFIRMED=false
+GOOGLE_PLACES_DAILY_REQUEST_LIMIT=80
+GOOGLE_PLACES_REQUEST_TIMEOUT_MS=8000
+```
+
+Keep EXTERNAL_MECHANIC_DISCOVERY_ENABLED=true. Restart npm run dev. On /find-mechanic or /customer/find select a GPS or manual point, leave filters clear and press Search or Apply. The homepage Find a Mechanic form also triggers discovery. Google results appear below the directory. A refresh or shared link only loads MechNow and OSM, protecting the demo budget. For mocked checks run npm test -- tests/google-places.test.ts tests/google-card.test.tsx tests/hybrid-discovery.test.ts.
+
+The local cap is 1-80 reservations per Pacific calendar day, including errors. Google documents 100 daily requests per supported Demo API, subject to change. Its demo guide does not specify a reset zone. Pacific midnight is an application convention. A 429 blocks that budget day. These counters are not Google billing meters.
+
+[Nearby Search field masks](https://developers.google.com/maps/documentation/places/web-service/nearby-search) list places.id, places.displayName, places.formattedAddress, places.googleMapsUri and places.attributions as Pro. places.nationalPhoneNumber and places.regularOpeningHours raise the request to Enterprise under standard billing. See [global pricing](https://developers.google.com/maps/billing-and-pricing/pricing) and [India pricing](https://developers.google.com/maps/billing-and-pricing/india/). No paid mode implemented. Any future launch requires separate approval, new credentials, cost controls and review of display, privacy and public terms requirements.

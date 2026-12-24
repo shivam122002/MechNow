@@ -367,3 +367,45 @@ Updated public navigation and design tokens, split customer and mechanic flows, 
 - Used-Agent: Codex.
 - Verification: `git diff --check` passed.
 
+
+## 2026-12-24 - Hybrid discovery
+
+Used-Agent: Codex
+
+Added optional OpenStreetMap repair listings to guest and customer discovery, shared map selection, attribution, bounded provider caching, conservative deduplication and external ID booking guards. No schema changes. TypeScript, lint and production build passed. Vitest passed 114 with 9 skipped. Edge with controlled Overpass responses showed two registered and two external results, external-only results, contact and directions controls, marker selection, 375px layout, authenticated booking dialog and registered fallback on outage. Discovery regression passed manual search, filters, reset, simulated GPS and Pune/Mandsaur geocoding. Live Overpass probes returned HTTP 504. Live listings, full booking submission and production capacity remain unverified. Pending owner review.
+
+## 2026-12-24 - Live external discovery diagnostics
+
+Used-Agent: Codex
+
+Changed Overpass to bounded indexed searches and explicit form encoding with HTTP diagnostics. Configured local primary and fallback providers. Real localhost API returned 200 with 38 external results in Pune and zero near Mandsaur at 10 km. Mandsaur at 50 km returned 503 after upstream 504 responses. Six focused tests passed. TypeScript and targeted lint produced no errors. Wider searches and public provider reliability remain open.
+
+## Google Places demo evaluation - 2026-12-24
+
+Used-Agent: Codex
+
+Added opt-in development-only car repair search, separate attributed Google results, external booking guards and Drizzle migration 0014 for shared daily admission. Registered and OSM discovery remain independent. Production build succeeded. TypeScript and lint reported no errors. Vitest passed 128 tests with 9 skipped. Isolated PostgreSQL 19 migration test admitted 80 of 100 concurrent attempts and denied 20. No live Google requests or changes to the configured database. Pending owner review, target development migration, unbilled demo credential and live browser verification.
+
+## Local discovery verification - 2026-12-24
+
+Used-Agent: Codex
+
+Re-enabled the local external discovery master switch after both demo flags were enabled. Verified the guest directory HTML includes the Google search button. One live Mandsaur search via the local API returned HTTP 200, status ok and 20 Google listings at the configured 50 km radius. No listing contents recorded. Visual and authenticated browser verification remain pending.
+
+## Unified mechanic search - 2026-12-24
+
+Used-Agent: Codex
+
+Eligible submitted searches trigger Google once, show attributed listings below the directory and fall back to OSM without a provider-specific warning. Edge with mocked providers verified homepage, desktop (1440px), mobile (375px) and reload behavior. 22 focused tests, lint, production build and typecheck passed. Authenticated portal and live Google were not retested in this pass.
+
+## 2026-12-24 - App Router favicon assets
+
+Used-Agent: Codex
+
+Centralized the emerald wrench icon links in root metadata and retained the previous public SVG and Apple URLs. Production build passed. Local production HTTP checks returned 200 and expected MIME types for all six paths. Decoded ICO sizes 16, 32, 48 and 256. Edge at 1440 and emulated 390 pixels showed four unique link declarations and preserved canonical, Open Graph and Twitter image tags. Physical mobile, deployment and Google Search appearance remain unverified.
+
+## 2026-12-24 - Release preparation
+
+Used-Agent: Codex
+
+Grouped the verified hybrid discovery, quota migration, tests and favicon work for main. Local credentials remain excluded. Deployment and Google Search recrawl are separate checks.

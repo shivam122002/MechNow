@@ -1,3 +1,4 @@
+import { isExternalId } from "@/lib/external-listing";
 import { api } from "@/server/errors";
 import { after } from "next/server";
 import { warmTranslation } from "@/server/translations";
@@ -155,7 +156,7 @@ async function submit(request: Request) {
     }
     const details = z
       .object({
-        mechanic: field,
+        mechanic: field.refine(id => !isExternalId(id)),
         service: field,
         problem: z.string().trim().min(3).max(500),
       })

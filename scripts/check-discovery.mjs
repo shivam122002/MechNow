@@ -6,7 +6,7 @@ const browser = await chromium.launch({channel:process.env.DISCOVERY_BROWSER || 
 try {
   const p = await browser.newPage({viewport:{width:1440,height:900}, permissions:["geolocation"], geolocation:{latitude:24.08,longitude:75.078}});
   const area = p.locator('input[aria-label="Area or city"]:visible');
-  const cards = p.locator('article[id^="shop-"]');
+  const cards = p.locator('article[id^="shop-"]:not([id^="shop-osm-"])');
   const timeout = 20000;
   const button = name => p.getByRole("button",{name,exact:true});
   const choose = async (query, suggestion) => {
@@ -21,7 +21,7 @@ try {
     return ids;
   };
   const pins = async n => {
-    await expect(p.locator('button.maplibregl-marker')).toHaveCount(n,{timeout});
+    await expect(p.locator('button.maplibregl-marker[aria-label^="Show MechNow:"]')).toHaveCount(n,{timeout});
     await expect(p.locator('div.maplibregl-marker')).toHaveCount(1,{timeout});
   };
   const label="Tigariya, Mandsaur Nagar Tahsil, Mandsaur, Madhya Pradesh, India";

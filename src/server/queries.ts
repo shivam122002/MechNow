@@ -1,3 +1,4 @@
+import { isExternalId } from "@/lib/external-listing";
 import { point } from "@/lib/distance";
 import { z } from "zod";
 import { categories } from "@/lib/catalog";
@@ -7,7 +8,8 @@ export function pageNumber(value: unknown) {
 }
 
 export const searchFilters = z.object({
-  mechanic: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/).optional(),
+  mechanic: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/).refine(id => !isExternalId(id)).optional(),
+  searchId: z.string().uuid().or(z.literal("")).optional(),
   label: z.string().trim().min(1).max(512).optional(),
   source: z.enum(["manual","gps"]).optional(),
   location: z.string().trim().max(180).optional(),

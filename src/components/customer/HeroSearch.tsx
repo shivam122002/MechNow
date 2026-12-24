@@ -1,4 +1,5 @@
 "use client";
+import {submitDiscovery} from "./searchIntent";
 import { Search } from "lucide-react";
 import { Locate } from "./Locate";
 import { Button } from "@/components/ui/button";
@@ -14,9 +15,10 @@ export function HeroSearch({
 }) {
   return (
     <form
-      action="/find-mechanic"
+      action="/find-mechanic" onSubmit={submitDiscovery}
       className="grid items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-card sm:grid-cols-[1fr_1fr_auto]"
     >
+      <input type="hidden" name="searchId" />
       <Locate hero query={{location:area}}/>
       <select
         defaultValue={service}

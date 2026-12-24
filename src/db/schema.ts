@@ -237,3 +237,9 @@ export const audit = pgTable("admin_audit", {
   note: text("note").notNull(),
   created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const placesBudget = pgTable("places_budget", {
+  day: text("day").primaryKey(),
+  requests: integer("requests").notNull(),
+  blocked: boolean("blocked").notNull().default(false),
+});

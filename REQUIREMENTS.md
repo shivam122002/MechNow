@@ -74,3 +74,17 @@ Code exists for Better Auth, SMTP/Resend-compatible mail, optional Turnstile/OTP
 
 ## MVP acceptance
 The MVP is accepted only when the complete customer-to-mechanic journey is verified with persistent data, server authorization, race-safe transitions, trusted mock payment, one eligible review, admin verification, responsive accessibility checks and reproducible evidence.
+
+
+## Hybrid mechanic discovery (2026-12-24)
+
+Used-Agent: Codex
+
+Guests and customers can combine eligible MechNow mechanics with nearby public OSM businesses after selecting an address or GPS. Only registered profiles support booking. External listings must identify their source and offer directions and validated public contact options without implying verification, availability or ratings. Provider outages must preserve registered results.
+
+
+## Google Places evaluation - 2026-12-24
+
+Used-Agent: Codex
+
+Google Places is an optional development-only search for nearby car repair businesses. Keep Google results off MapLibre, outside platform booking and distinct from registered mechanics and OSM. No automatic billing, key rotation, paid mode or production demo usage.

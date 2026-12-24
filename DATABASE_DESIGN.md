@@ -714,3 +714,10 @@ erDiagram
 The former design proposed separate customer/mechanic profiles, mechanic documents, booking status history, estimate and estimate-line tables. These are proposals, not implemented tables. Current profiles/files JSON and admin_audit serve parts of that scope. Remaining design decisions include PostGIS versus indexed coordinates, retention, currency precision, cancellation policy and service-radius evolution. Planned safeguards include nonnegative money checks, coordinate-range constraints and workload indexes; do not assume they exist merely because validation runs in application code. Sensitive documents must remain private, and provider/webhook persistence requires a reviewed migration when implemented.
 
 For any schema change update this inventory, relationships, indexes, migration history and diagram. Keep planned schema separate. Current migration-by-migration interpretation and complete database connection review are pending documentation reconstruction. No migrations were executed during reconstruction. Never infer database restore success from migration generation or a local migration command alone.
+
+
+## Google Places evaluation - 2026-12-24
+
+Used-Agent: Codex
+
+Migration 0014_places_budget creates places_budget with a Pacific calendar day text primary key, integer requests and boolean blocked. No business, location or user data. Atomic PostgreSQL upsert reserves one slot before each outbound attempt and never refunds failures. Share one database across all workers using this demo key.
