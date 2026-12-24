@@ -549,7 +549,7 @@ Set these variables on the Next.js server and restart or redeploy after changes.
 
 | Variable | Configuration |
 | --- | --- |
-| SEO_SITE_URL | Canonical public HTTPS origin, e.g. https://mehcnow.online with no path, credentials or query. Defaults to BETTER_AUTH_URL then localhost. Check the exact domain before release. |
+| SEO_SITE_URL | Set https://www.mehcnow.online in production. The apex is normalized to www. Vercel production defaults to www when unset. Other environments fall back to BETTER_AUTH_URL then localhost. Check the exact domain before release. |
 | SEO_NOINDEX | Set true on test and staging. Set false only on the intended public site. Preview deployments on Vercel also disable indexing. |
 | SEO_REVIEWED_CITIES | Leave empty until editorial and supply review. Comma-separated approved city names enable eligible location pages. |
 | GOOGLE_SITE_VERIFICATION | Optional public HTML verification token from Search Console. Supply only the content attribute value. DNS verification does not need this variable. |

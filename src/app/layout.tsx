@@ -9,11 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: site(),
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "16x16 32x32 48x48 256x256", type: "image/x-icon" },
-        { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
-        { url: "/icon.png", sizes: "192x192", type: "image/png" },
+        { url: "/icon.png", sizes: "512x512", type: "image/png" },
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48 256x256" },
       ],
-      apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
     },
     robots: hidden,
     verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },

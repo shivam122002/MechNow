@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 
 export function site() {
-  const origin = new URL(process.env.SEO_SITE_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000");
+  const origin = new URL(process.env.SEO_SITE_URL ||
+    (process.env.VERCEL_ENV === "production" ? "https://www.mehcnow.online" : process.env.BETTER_AUTH_URL || "http://localhost:3000"));
   if (!["http:", "https:"].includes(origin.protocol) || origin.username || origin.password) {
     throw new Error("Configure a public HTTP(S) origin for SEO_SITE_URL");
+  }
+  if (["mehcnow.online", "www.mehcnow.online"].includes(origin.hostname)) {
+    return new URL("https://www.mehcnow.online");
   }
   return new URL(origin.origin);
 }

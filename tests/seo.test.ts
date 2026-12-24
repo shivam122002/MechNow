@@ -12,6 +12,22 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+it("consolidates the production homepage, social URLs and robots sitemap on www", async () => {
+  const { pageMeta, site } = await import("@/lib/seo");
+  const { default: robots } = await import("@/app/robots");
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("SEO_NOINDEX", "false");
+  for (const origin of ["", "https://mehcnow.online", "https://www.mehcnow.online"]) {
+    vi.stubEnv("SEO_SITE_URL", origin);
+    const base = "https://www.mehcnow.online";
+    expect(site().origin).toBe(base);
+    const meta = pageMeta("/", "MechNow", "Repair");
+    expect(meta.alternates?.canonical).toBe(base + "/");
+    expect(meta.openGraph?.url).toBe(base + "/");
+    expect(robots().sitemap).toBe(base + "/sitemap.xml");
+  }
+});
+
 it("limits service pages to active categories and compatible vehicles", async () => {
   expect(guides.every(g => services.includes(g.category))).toBe(true);
   expect(new Set(guides.map(g => g.slug)).size).toBe(guides.length);

@@ -208,3 +208,9 @@ Centralized the emerald wrench icon links in root metadata and retained the prev
 Used-Agent: Codex
 
 Unified partial responses with independent registered discovery, demo-safe Google fallback, endpoint-specific Overpass cooldown and correlated failure logs. Passed 28 focused tests, lint, TypeScript and production build. Local production smoke with simulated 504s returned HTTP 200 with two registered mechanics on both initial failure and open circuit. Public Vercel directory reported Google disabled before deployment. Private production credentials, quota, operator health and post-deployment behavior remain unverified.
+
+## 2026-12-24 - Favicon and canonical hostname
+
+Used-Agent: Codex
+
+Live www homepage and icon probes returned 200, but both hosts served the homepage and all 17 sitemap URLs used the apex. Rendered a 512px wrench PNG from the original SVG, reused ICO and Apple assets and consolidated public SEO routes on www. Production build, five SEO tests and targeted lint passed. Local production checks verified three icon links, 200 image responses, apex 308 redirects, canonical, social metadata and 17 www sitemap entries. Deployment and Google recrawl remain pending.
